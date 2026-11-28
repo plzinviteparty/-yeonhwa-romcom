@@ -791,7 +791,7 @@ const approvedDailyTalks = {
     },
     "02": {
       stage: "growing",
-      opening: "오늘 강의실에서 옆자리 애가 제 방송 보는 거 발견했어요. 진짜 식겁함.",
+      opening: "오늘 강의실에서 옆자리 애가 제 방송 보는 거 발견했어요. 진짜 식겁했어요.",
       choices: [
         {label: "재희 씨인 줄 알아봤어요?", reply: [
           ["npc", "아직 모르는 것 같아요. 제발 졸업할 때까지 몰랐으면 좋겠어……."],
@@ -803,7 +803,7 @@ const approvedDailyTalks = {
     },
     "03": {
       stage: "growing",
-      opening: "어제 방송하다가 배고파서 라면 끓였거든요? 근데 먹방 할 때 시청자가 더 많았어요. 개억울해.",
+      opening: "어제 방송하다가 배고파서 라면 끓였거든요? 근데 라면 먹을 때 시청자가 더 많더라고요. 아, 진짜 억울해요.",
       choices: [
         {label: "맛있게 먹었나 봐요.", reply: [
           ["npc", "아니, 그럼 여태 게임 열심히 한 저는 뭐가 돼요ㅋㅋ"],
@@ -1162,7 +1162,7 @@ const approvedDailyTalks = {
       stage: "growing",
       opening: "저는 여행 가면 계획을 별로 안 짜는 편이에요. 숙소랑 돌아오는 교통편만 정해 두고요.",
       choices: [
-        {label: "즉흥적인 여행을 좋아하는구나.", reply: [
+        {label: "여행 가면 그날 기분 따라 움직이는 게 좋아요?", previousLabel: "즉흥적인 여행을 좋아하는구나.", reply: [
           ["npc", "평소에는 시간을 맞춰서 사니까요. 놀러 가서까지 시계 보고 싶진 않더라고요."],
         ]},
         {label: "저는 계획을 꼼꼼하게 짜는 편이에요.", reply: [
@@ -1222,7 +1222,7 @@ const approvedDailyTalks = {
     "16": {
       stage: "dating",
       place: "cafe",
-      opening: "오늘따라 손님들이 왜 이렇게 안 가시지.",
+      opening: "오늘따라 손님들이 오래 있네. 마감만 기다리고 있는데.",
       choices: [
         {label: "빨리 퇴근하고 싶어?", reply: [
           ["npc", "응. 아까부터 보고 싶은 사람이 눈앞에 있는데 제대로 안아 보지도 못했잖아."],
@@ -1831,8 +1831,8 @@ const approvedDailyTalks = {
         {label: "인정하기 싫었겠네요.", reply: [
           ["npc", "조금요. 그래도 맞는 건 맞는 거니까 바로 사과했어요."],
         ]},
-        {label: "시우 씨도 진지할 때가 있네요.", reply: [
-          ["npc", "엥? 저 일할 때는 엄청 진지한데요!"],
+        {label: "다시 보고 바로 팀원한테 말했어요?", previousLabel: "시우 씨도 진지할 때가 있네요.", reply: [
+          ["npc", "네. 다음 연습 때까지 기다렸다가는 저도 모르게 모른 척할 것 같아서요. 영상 끄자마자 전화했어요."],
         ]},
       ]
     },

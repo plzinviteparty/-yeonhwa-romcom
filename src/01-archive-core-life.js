@@ -669,7 +669,7 @@ function renderTrip(ev){
   const atLodge=soloLodge&&i===scenes.length-1;
   const decision=o.steps[i];
   const newArrival=atLodge&&(o.lodging||decision?.lodgingExit||(!decision&&!o.night?.kiss&&!o.answer));
-  const opening=o.group==='agreed'&&o.stage===2?'세 사람이 짐을 한곳에 모아 놓고 창가에 앉았다. 돌아가기 전에 잠깐 더 같이 있고 싶었다.':newArrival?'숙소에 돌아와 가방을 내려놓았다.':sharedMorning&&!trip.loveNight?'빈 베개 옆에 손을 짚고 일어나니 창가에 선 '+p+'의 뒷모습이 보였다. 돌아보는 얼굴에 아직 잠이 조금 남아 있었다.':scene.description;
+  const opening=o.group==='agreed'&&o.stage===2?'현관에 가방 세 개가 나란히 놓였다. 마지막으로 창문을 닫으러 갔다가, 두 사람을 불러 창밖을 같이 봤다.':newArrival?'숙소에 돌아와 가방을 내려놓았다.':sharedMorning&&!trip.loveNight?'빈 베개 옆에 손을 짚고 일어나니 창가에 선 '+p+'의 뒷모습이 보였다. 돌아보는 얼굴에 아직 잠이 조금 남아 있었다.':scene.description;
   add('이야기',scene.title+' — '+opening);
   const eveningArrival=o.stage===1&&o.departureSlot===3;
   for(const q of o.people){
@@ -700,7 +700,7 @@ function renderTrip(ev){
    else add('이야기',decision.reply);
   }else{
    add('이야기',decision.label);
-   add('이야기',decision.reply);
+   if(decision.reply)add('이야기',decision.reply);
   }
  }
  if(step>=scenes.length){
@@ -772,7 +772,7 @@ function renderTrip(ev){
  for(const [i,label] of scenes[step].opts.entries()){
   choiceButton(label,()=>{
    if(v.activeEvent!==ev||o.steps.length!==step||o.answer)return;
-   const reply=lodging?(i===scenes[step].opts.length-1?'각자의 휴식 시간을 존중하며 하루를 마쳤다.':'늦은 시간까지 이야기하다 각자 편안히 쉬었다.'):'함께 보낸 순간을 기억에 남겼다.';
+   const reply=lodging?(i===scenes[step].opts.length-1?'먼저 누운 사람 쪽부터 등을 껐다.':'자정이 다 돼서야 탁자 위 빈 컵을 치웠다.'):'';
    o.steps.push({label,reply});refresh();
   });
  }

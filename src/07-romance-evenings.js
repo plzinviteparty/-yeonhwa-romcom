@@ -96,7 +96,7 @@ const kissEveningScenes = {
   },
   '백지한': {
     light: [
-      '지한이 시선을 내 입술에 뒀다가 다시 눈을 맞췄다. 먼저 짧게 입을 맞추고 물러서니, 조금 전까지 여유롭던 얼굴이 한 박자 늦게 따라왔다.',
+      '지한이가 내 입술을 내려다봤다. 내가 먼저 입을 맞췄다. 떨어지고 나서도 지한이는 한동안 고개를 내 쪽으로 기울인 채였다.',
       '제가 기다리고 있었던 거, 그렇게 티 났어요?',
       '내가 기다리고 있었던 거, 그렇게 티 났어?',
       '고개를 끄덕였더니 지한이 소리 없이 웃었다. 이번엔 딴 데 보는 척도 하지 않고 나를 바라봤다.'
@@ -243,7 +243,7 @@ const kissEveningScenes = {
   },
   '차유리': {
     light: [
-      '유리가 내 앞머리를 가볍게 쓸어 올렸다. 내가 그 틈을 타 입을 맞추자, 와닿았던 손끝이 이마 한가운데서 멈췄다.',
+      '유리가 내 앞머리를 쓸어 올렸다. 내가 입을 맞추는 바람에 유리는 머리칼을 쥔 채 웃었다. 손을 놓자 한쪽만 다시 이마로 내려왔다.',
       '이건 좀 예상 밖인데요. 마음에 들어요.',
       '이건 좀 예상 밖인데. 마음에 들어.',
       '유리가 나머지 머리카락도 마저 넘겨 주었다. 얼굴이 훤히 보이는 게 좋다며 손끝으로 이마를 살짝 짚고 물러났다.'
@@ -744,8 +744,8 @@ const menNightRoutes = {
  },
  '한시우': {
   close: {
-   firstStart:'내가 오라고 하자 시우가 베개를 옆으로 밀었다. 시우의 무릎이 내 무릎 사이로 들어왔다. 숨이 한 박자 늦게 나왔다.',
-   repeatStart:'시우가 내 옆에 앉자 내가 먼저 그의 옷깃을 잡았다. 아까부터 그러고 싶었냐며 웃었는데, 내가 고개를 끄덕이자 바로 입을 다물었다. 시우의 무릎이 내 무릎 사이로 들어왔다. 숨이 한 박자 늦게 나왔다.',
+   firstStart:'내가 오라고 하자 시우가 베개를 옆으로 밀었다. 시우의 무릎이 내 무릎 사이로 들어왔다. 내가 짧게 숨을 내쉬자 시우가 내 얼굴을 올려다봤다.',
+   repeatStart:'시우가 내 옆에 앉자 내가 먼저 그의 옷깃을 잡았다. 아까부터 그러고 싶었냐며 웃었는데, 내가 고개를 끄덕이자 바로 입을 다물었다. 시우의 무릎이 내 무릎 사이로 들어왔다. 내가 짧게 숨을 내쉬자 시우가 내 얼굴을 올려다봤다.',
    aside:['……아직도 내가 장난치는 것 같아요?','……아직도 내가 장난치는 것 같아?'],
    lastCall:{side:'npc',lead:'내가 고개를 저었다. 시우가 입술이 닿기 직전에 멈췄다.',line:['그럼 이쪽 봐요.','그럼 이쪽 봐.']},
    last:'내가 시우를 올려다봤다. 시우가 내 옷깃을 조금 더 세게 쥐었다. 입술이 닿는 순간 내가 옆으로 손을 뻗어 스탠드를 껐다.',
@@ -887,7 +887,7 @@ function renderNightPassage(p,story,part){
 // v0.204: A brief emotional through-line keeps affection, invitation and fade-out connected.
 const nightFlowScenes={
  '서이준':{
-  opening:'이준이 말없이 내 손등을 바라봤다. 손끝이 맞닿자 손을 거두는 대신 천천히 깍지를 꼈다.',
+  opening:'이준이 내 옆에 손을 내려놨다. 새끼손가락이 먼저 닿았다. 내가 손바닥을 위로 돌리자 이준이 손가락을 하나씩 끼워 넣었다.',
   afterKiss:'입술이 떨어진 뒤에도 이준은 멀어지지 않았다. 이마를 가볍게 맞댄 채 내 대답을 기다렸다.',
   linger:'이준이 내 손을 조금 고쳐 잡았다. 우리는 서로의 호흡이 차분해질 때까지 가까이 앉아 오늘 있었던 일을 하나씩 떠올렸다.',
   stay:'이준은 내 표정을 다시 확인하고서야 어깨에 팔을 둘렀다. 서두르지 않는 그 동작에 나도 조금 더 가까이 기댔다.',
@@ -935,7 +935,7 @@ const nightFlowScenes={
   affirm:'하나가 고개를 끄덕이며 나를 바라봤다. 잠깐의 망설임 뒤에는 내가 아니라 하나가 먼저 다가왔다.'
  },
  '차유리':{
-  opening:'유리가 휴대전화를 뒤집어 놓았다. 작은 불빛마저 사라지자 나를 보는 시선이 더 또렷해졌다.',
+  opening:'유리가 휴대전화를 엎어 소파 끝으로 밀어 놓았다. 내가 하던 말을 잊고 가만있자, 유리가 무슨 얘기 하던 중이었냐고 물었다.',
   afterKiss:'유리가 멀어진 만큼만 다시 고개를 기울였다. 손끝으로 내 뺨을 가볍게 쓸며 웃었다.',
   linger:'유리가 내 손가락 사이로 손을 끼웠다. 두 사람은 어깨를 맞댄 채 오늘 마음에 들었던 풍경을 이야기했다.',
   stay:'유리가 서두르지 않고 나를 끌어안았다. 나도 팔을 두르자 두 사람의 웃음소리가 조금씩 잦아들었다.',
@@ -1268,7 +1268,7 @@ const homeEveningVoices={
  '백지한':['지한이 손을 내밀었다. 잡으려 하자 손바닥을 위로 돌려 내 손이 닿을 때까지 기다렸다.','좀 더 가까이 와 줄래요? 이만큼 떨어져 있으니까 자꾸 욕심나는데.','좀 더 가까이 와 줄래? 이만큼 떨어져 있으니까 자꾸 욕심나는데.','그 말, 이렇게 가까이서 들으니까 더 좋네요.','그 말, 이렇게 가까이서 들으니까 더 좋네.','좋아요. 내일 아침까지는 바로 옆에서 보고 싶어요.','좋아. 내일 아침까지는 바로 옆에서 보고 싶어.'],
  '정태오':['태오가 손목시계를 풀었다. 작은 버클이 탁자에 닿는 소리가 유난히 크게 들렸다.','시간을 자꾸 확인하는 게 실례인 것 같아서요. 저도 조금 더 있고 싶습니다.','시간을 자꾸 확인하는 게 마음에 걸려서. 나도 조금 더 있고 싶어.','예. 저도 그러고 싶었습니다.','그래. 나도 그러고 싶었어.','좋습니다. 내일 아침은 제가 차려도 되겠습니까?','좋아. 내일 아침은 내가 차려도 돼?'],
  '임하나':['하나가 비어 있는 옆자리에 손을 짚었다. 손끝이 내 소매에 닿았는데도 이번에는 거두지 않았다.','……벌써 인사할 시간이네요. 저는 조금 더 같이 있고 싶어요.','……벌써 인사할 시간이네. 난 조금 더 같이 있고 싶어.','네. 이번엔 제가 먼저 다가갈게요.','응. 이번엔 내가 먼저 다가갈게.','……같이 있고 싶어요. 방금 말해 줘서 기뻐요.','……같이 있고 싶어. 방금 말해 줘서 기뻐.'],
- '차유리':['유리가 머리카락을 한쪽 귀 뒤로 넘겼다. 고개를 돌리자 시선이 머물던 곳이 내 입술이었다.','방금 어디 보고 있었는지 들켰죠?','방금 어디 보고 있었는지 들켰지?','좋아요. 딱 내가 하려던 말인데.','좋아. 딱 내가 하려던 말인데.','좋지. 내일 아침에 둘 다 머리 엉망이어도 봐주기예요.','좋지. 내일 아침에 둘 다 머리 엉망이어도 봐주기야.'],
+ '차유리':['유리가 머리카락을 한쪽 귀 뒤로 넘겼다. 내가 고개를 돌렸는데 유리는 아직 내 입 쪽을 보고 있었다.','방금 어디 보고 있었는지 들켰죠?','방금 어디 보고 있었는지 들켰지?','좋아요. 딱 내가 하려던 말인데.','좋아. 딱 내가 하려던 말인데.','좋지. 내일 아침에 둘 다 머리 엉망이어도 봐주기예요.','좋지. 내일 아침에 둘 다 머리 엉망이어도 봐주기야.'],
  '오세린':['세린은 창에 비친 두 사람을 보다가 천천히 내 쪽으로 돌아앉았다.','저기 비치는 모습이 예뻐서요. 그런데 얼굴은 이쪽이 더 잘 보이네요.','저기 비치는 모습이 예뻐서. 그런데 얼굴은 이쪽이 더 잘 보이네.','그래요. 눈 감아 줄래요?','그래. 눈 감아 줄래?','나도 오늘은 여기서 밤이 새는 걸 같이 보고 싶어요.','나도 오늘은 여기서 밤이 새는 걸 같이 보고 싶어.'],
  '유지안':['지안이 울리던 휴대전화를 무음으로 돌렸다. 화면이 꺼지자 그 너머로 마주친 눈이 웃었다.','시간 물어보려다가 말았어요. 대답 들으면 일어나야 될 것 같아서.','시간 물어보려다가 말았어. 대답 들으면 일어나야 될 것 같아서.','그럼 이쪽으로 와요.','그럼 이쪽으로 와.','그래요. 아침에 뭐 먹을지는 일어나서 같이 정해요.','그래. 아침에 뭐 먹을지는 일어나서 같이 정하자.'],
  '공재희':['재희가 안고 있던 쿠션을 슬며시 옆으로 밀었다. 장난을 칠 때와 달리 눈을 깜빡이는 속도가 조금 빨랐다.','나 지금 웃으면 놀리는 줄 알겠죠? 좋아서 그러는 건데.','나 지금 웃으면 놀리는 줄 알지? 좋아서 그러는 건데.','웅. 나도 아까부터 그러고 싶었어요.','웅. 나도 아까부터 그러고 싶었어.','그럼 내일 일어나서도 옆에 있는 거죠? 나 그거 되게 좋아요.','그럼 내일 일어나서도 옆에 있는 거지? 나 그거 되게 좋아.']
@@ -1350,12 +1350,12 @@ const coupleChapters={
    setting:'지한이 무슨 생각을 하나 궁금해서 가만히 마주 봤더니 그도 턱을 괴고 버텼다. 먼저 웃은 건 나였고, 먼저 눈을 피한 건 지한이었다.',
    ask:['왜 피했는지 궁금해요? 한 번 더 해 보면 들킬 것 같은데.','왜 피했는지 궁금해? 한 번 더 해 보면 들킬 것 같은데.'],
    choices:[
-    {say:['한 번 더요. 이번엔 어디 보는지 제가 먼저 맞힐래요.','한 번 더. 이번엔 어디 보는지 내가 먼저 맞힐래.'],action:'거리를 조금 좁혔다. 이번엔 지한의 시선이 내 입술에 멎는 걸 똑똑히 봤다. 내게 들킨 걸 알고도 지한은 바로 고개를 들지 않았다.',reply:['……이번 판은 제가 졌네요.','……이번 판은 내가 졌네.']},
+    {say:['한 번 더요. 이번엔 어디 보는지 제가 먼저 맞힐래요.','한 번 더. 이번엔 어디 보는지 내가 먼저 맞힐래.'],action:'내가 가까이 앉자 지한이 말을 줄였다. 무슨 말이냐고 다시 묻기도 전에, 그가 내 입술을 보고 있다는 걸 알아챘다.',reply:['……이번 판은 제가 졌네요.','……이번 판은 내가 졌네.']},
     {say:['궁금한데, 오늘은 그냥 말로 알려 줘요.','궁금한데, 오늘은 그냥 말로 알려 줘.'],action:'지한이 턱을 괴었던 손을 내렸다. 대답하기까지 시간이 꽤 걸려서 이번엔 나도 웃지 않고 기다렸다.',reply:['조금 더 보고 싶다는 게 얼굴에 다 써 있을까 봐요.','조금 더 보고 싶다는 게 얼굴에 다 써 있을까 봐.']}
    ]
   },{
    title:'이번엔 내 차례',
-   recall:['저번에 지한의 시선이 어디에 멎었는지 기억하고 있었다. 지한도 내 눈길을 읽었는지 웃는 입술을 손으로 가렸다.','지한은 더 보고 싶다는 말을 꺼냈던 날처럼 눈을 피하지 않았다. 속내를 맞혀 보라는 장난도 하지 않았다.'],
+   recall:['지난번에 나를 빤히 보던 게 생각나 이번엔 내가 지한의 입술을 봤다. 그가 웃음을 터뜨리며 손등으로 입을 가렸다.','지한은 더 보고 싶다는 말을 꺼냈던 날처럼 눈을 피하지 않았다. 속내를 맞혀 보라는 장난도 하지 않았다.'],
    setting:'지한이 한쪽 손을 내밀다가 둘 사이에서 멈췄다. 내가 그 손을 보자 손가락을 느슨하게 펴 보였다.',
    ask:['오늘은 먼저 골라 줘요. 제가 어디까지 가까이 오면 좋겠어요?','오늘은 먼저 골라 줘. 내가 어디까지 가까이 오면 좋겠어?'],
    choices:[
@@ -1379,7 +1379,7 @@ const coupleChapters={
    setting:'서로 할 말이 있다고 했다가 둘 다 입을 다물었다. 시우가 손가락 셋을 펼쳤다. 꼭 웃긴 얘기를 먼저 꺼낼 것 같은 얼굴이었다.',
    ask:['셋 하면 동시에 말할래요? 그래야 저도 안 쫄고 얘기할 것 같아서요.','셋 하면 동시에 말할래? 그래야 나도 안 쫄고 얘기할 것 같아서.'],
    choices:[
-    {say:['셋까지 안 기다릴래요. 오늘 보고 싶었어요.','셋까지 안 기다릴래. 오늘 보고 싶었어.'],action:'시우의 손가락이 하나도 안 접힌 채 멎었다. 아, 하고 뒤늦게 입을 벌리는 게 우스워서 나도 모르게 그 손을 잡았다.',reply:['저도 그 말 하려고 했어요. 진짜예요. 지금 따라 하는 거 아니고.','나도 그 말 하려고 했어. 진짜야. 지금 따라 하는 거 아니고.']},
+    {say:['셋까지 안 기다릴래요. 오늘 보고 싶었어요.','셋까지 안 기다릴래. 오늘 보고 싶었어.'],action:'시우가 손바닥을 쫙 편 채 내려다봤다. 아, 하고 뒤늦게 입을 벌리는 게 우스워서 나도 모르게 그 손을 잡았다.',reply:['저도 그 말 하려고 했어요. 진짜예요. 지금 따라 하는 거 아니고.','나도 그 말 하려고 했어. 진짜야. 지금 따라 하는 거 아니고.']},
     {say:['좋아요. 셋은 제가 셀게요.','좋아. 셋은 내가 셀게.'],action:'셋에 내 목소리와 시우의 목소리가 겹쳤다. 나는 오늘 같이 있어서 좋다고, 시우는 오늘 좀 더 같이 있고 싶다고 했다. 둘 다 알아들었다는 게 웃겨서 한참 웃었다.',reply:['잠깐, 겹쳐도 다 들리네요. 다음에도 이렇게 할까요?','잠깐, 겹쳐도 다 들리네. 다음에도 이렇게 할까?']}
    ]
   },{
@@ -1574,7 +1574,7 @@ const coupleChapters={
   },
   {
    "title": "답은 한 획",
-   "setting": "유리가 허공에 커다란 물음표를 그렸다. 점을 찍을 차례에 손끝이 멈췄다. 그때부터는 나도 그 손보다 유리의 얼굴을 보고 있었다.",
+   "setting": "유리가 검지로 허공에 물음표를 그렸다. 끝에 점까지 찍고는 눈썹을 올렸다. 내가 웃자 유리도 손을 내리며 웃었다.",
    "ask": [
     "오늘은 글자로 물어보려니 너무 길어요. 얼굴 좀 만져 봐도 돼요?",
     "오늘은 글자로 물어보려니 너무 길어. 얼굴 좀 만져 봐도 돼?"
@@ -1895,7 +1895,7 @@ const coupleChapters={
   },
   {
    "title": "오늘은 이쪽",
-   "setting": "재희의 손끝이 내 소매 곁을 맴돌았다. 이번엔 천을 건드리기 전에 멈췄다. 손바닥을 위로 뒤집고 내 앞에 내민 재희는 나를 보다가 제 귀가 빨개진 걸 아는 사람처럼 고개를 살짝 숙였다.",
+   "setting": "재희가 소매 쪽으로 손을 뻗었다가 내 팔 옆에 내려놓았다. 손바닥을 위로 뒤집고 내 앞에 내민 재희는 나를 보다가 제 귀가 빨개진 걸 아는 사람처럼 고개를 살짝 숙였다.",
    "ask": [
     "실밥 핑계는 한 번밖에 못 쓰겠더라고요. 오늘은 손 잡고 싶어요. 줘도 되고, 그냥 옆에 있어도 돼요.",
     "실밥 핑계는 한 번밖에 못 쓰겠더라. 오늘은 손 잡고 싶어. 줘도 되고, 그냥 옆에 있어도 돼."
@@ -2598,7 +2598,7 @@ function renderPairItemQuestion(ev,p){
  const voice=pairItemQuestions[p],ring=o.kind==='ring',object=ring?'반지':'팔찌';
  const live=()=>v.activeEvent===ev&&ev.pairItemQuestion===o&&v.day===day;
  $('progress').textContent='홈데이트 · 눈에 띈 '+object;
- add('이야기',ring?'물잔을 건네다가 잔 옆면에 반지가 톡 부딪혔다. 잔을 받던 손이 잠깐 멎었다.':'물잔을 건네려고 팔을 뻗자 소매 아래로 팔찌가 흘러내렸다. 잔을 받으려던 연인의 시선이 내 손목에 머물렀다.');
+ add('이야기',ring?'물잔을 건네다가 잔 옆면에 반지가 톡 부딪혔다. 상대가 물잔을 받자마자 내 손에 낀 반지를 내려다봤다.':'물잔을 건네려고 팔을 뻗자 소매 아래로 팔찌가 흘러내렸다. 상대는 잔을 받아 놓고도 내 손목 쪽을 한 번 더 봤다.');
  if(o.ourKind)add('이야기',o.ourKind==='ring'?'맞은편에서 엄지로 반지를 한 바퀴 돌렸다. 그 손에 낀 건 지난번 나와 맞춘 반지였다.':'잔을 받아 든 손목에는 지난번 나와 맞춘 팔찌가 걸려 있었다.');
  const ask=voice[npc].replace('{물건}',object);
  add(p,addressTurn(p,o.day)%3===0?spokenCall(p,'npc',o.day,ask):ask);
@@ -2973,7 +2973,7 @@ const alleyDateVoices={
  },
  '정태오':{
   walk:['같이 걷겠습니다. 서두를 일도 없습니다.', '같이 걷자. 서두를 일도 없어.'],
-  arrival:'태오가 갈림길 앞에서 걸음을 늦췄다. 늘 먼저 건네던 귀가 인사가 오늘은 나오지 않았다. 시선이 잠깐 내 입술에 머물렀고, 태오는 들킨 뒤에도 굳이 눈을 피하지 않았다.',
+  arrival:'태오가 갈림길 앞에서 걸음을 늦췄다. 늘 먼저 건네던 귀가 인사가 오늘은 나오지 않았다. 태오가 내 입 쪽을 봤다. 내가 눈썹을 들어 올리자 그제야 내 눈을 봤다.',
   invite:['여기서 인사하기가 아쉽습니다. 입 맞춰도 되겠습니까?','여기서 인사하기 아쉬워. 입 맞춰도 돼?'],
   kiss:'내가 한 발 가까이 서자 태오가 내 키에 맞춰 천천히 고개를 숙였다. 따뜻한 입술이 닿고, 등에 가만히 얹힌 손바닥이 나를 받쳐 줬다. 내가 옷깃을 놓자 한동안 꼭 다물려 있던 그의 입술 사이로 긴 숨이 새어 나왔다.',
   part:['조심히 들어가십시오. 저도 오늘 즐거웠습니다.','조심히 들어가. 나도 오늘 즐거웠어.'],
@@ -3237,7 +3237,7 @@ function souvenirList(){const v=initSim();return v.dateSouvenirs||(v.dateSouveni
 function renderDateSouvenir(ev,p){const v=initSim(),venue=ev.venue||dateLines[p][0],a=dateSouvenirs[p]?.find(x=>x[0]===venue);if(!a)return false;const items=souvenirList();if(!ev.souvenirOffer&&items.some(x=>x.person===p&&x.venue===venue))return false;if(!ev.souvenirOffer){ev.souvenirOffer={name:a[1],line:a[2]};save()}const o=ev.souvenirOffer;add('이야기','오늘을 기억할 작은 기념품이 눈에 들어왔다.');add(p,o.line);if(o.answer){add(state.name,o.answer==='keep'?'기념으로 간직할게요.':'오늘은 추억만 간직할게요.',true);return false}for(const [label,answer] of [['기념으로 간직할게요.','keep'],['오늘은 추억만 간직할게요.','skip']])choiceButton(label,()=>{if(o.answer)return;o.answer=answer;if(answer==='keep'){items.push({person:p,venue,name:o.name,day:v.day,line:o.line,choices:(ev.dateSteps||[]).map(x=>({label:x.label,reply:x.reply}))});writeJournal(p+' · 기념품 '+o.name)}save();renderChoiceEvent();renderSim()});return true}
 const souvenirReactions={"서이준":["…아직 가지고 있었네요. 다음에 또 가요.","…다른 분이랑 맞춘 거예요? 그냥 궁금해서요."],"강도윤":["그날 생각나네요. 아직 간직하고 계셨구나.","아, 저도 다음에는 기억에 남을 걸 골라 드려야겠네요. 하하."],"한시우":["와, 아직 있어요? 다음에 기록 깨러 가죠!","뭐야, 다른 사람이랑도 재밌게 놀았네요? 다음엔 저도 데려가요."],"백지한":["아직 가지고 계시네요. 기분 좋은데요.","어라, 다른 분과의 기념품이에요? 저랑도 하나 맞추고 싶은데."],"임하나":["아직 가지고 계셨구나. ……저도 잘 간직하고 있어요.","예쁘네요. ……저도 다음에 같이 고르고 싶어요."],"차유리":["오, 아직 갖고 있네요! 다음엔 다른 것도 만들어 봐요.","오, 예쁘다. 다음엔 저랑도 하나 골라요."],"오세린":["그날 참 편안했죠. 기억해 주셔서 좋아요.","좋은 추억인가 봐요. 저와도 많이 만들면 좋겠네요."],"정태오":["잘 보관하고 계셨군요. 저도 그날을 기억합니다.","다른 분과의 기념품입니까? 아, 그저 궁금했습니다."],"유지안":["헐 아직 있어요? 그날 진짜 재밌었는데!","와, 재밌었겠다! 다음엔 저랑도 신나게 놀아요."],"공재희":["헐 아직 갖고 다녀요? 기분 개좋아 ㅋㅋ","엥, 다른 사람이랑 맞춘 거예요? ……나랑도 맞추면 안 돼요?"]};
 const souvenirChoiceReplies={"서이준":["…다음엔 제가 고를게요.","그날이 좋았다면 간직할 만하죠.","네. 제가 참견할 일은 아니죠.","…알겠어요. 다른 얘기 해요.","저도 가끔 그날 생각나요.","그럼 다음엔 좀 특이한 걸 찾아봐요."],"강도윤":["이번에는 오래 기억할 만한 걸 찾아볼게요.","좋은 기억이 있다는 건 좋은 일이죠.","제가 조금 욕심을 냈네요.","하하, 차라도 한 잔 할까요?","그 말을 들으니 선물한 보람이 있네요.","그럼 작은 기념품 가게도 찾아봐야겠네요."],"한시우":["오케이! 이번엔 제가 멋진 거 골라 볼게요.","오, 그렇게 소중한 거였구나.","맞죠. 제가 뭐라고 정하겠어요.","앗, 화제 전환! 뭐 얘기할까요?","와, 나도 그날 생각하면 웃겨요.","수집 취미였어요? 다음에 같이 찾아봐요."],"백지한":["좋아요. 볼 때마다 제 생각 나는 걸로요.","그렇군요. 저도 그런 추억을 만들고 싶네요.","맞는 말이에요. 제가 좀 신경 쓰였나 봐요.","…좋아요. 굳이 더 묻지는 않을게요.","그날이 저한테만 특별했던 건 아니네요.","그럼 다음에는 제가 하나 골라 드리죠."],"임하나":["정말요? 저도 예쁜 걸 찾아볼게요.","아…… 그만큼 좋은 날이었군요.","네. 제가 괜한 말을 했어요.","네! 다른 이야기 해요.","저도 그날 사진을 자주 봐요.","그럼 작은 것부터 하나씩 모아요."],"차유리":["좋다. 다음엔 직접 만들어 볼까요?","추억이 담긴 물건은 버리기 어렵죠.","당연하죠. 그냥 궁금해서 물었어요.","오케이. 다른 얘기 하죠.","오, 아직도 좋게 기억한다니 기분 좋네요.","수집하는 재미가 있죠. 예쁜 거 보면 알려 줄게요."],"오세린":["어머, 좋네요. 천천히 골라 봐요.","아아, 물건마다 사연이 있겠군요.","네. 각자의 추억은 존중해야죠.","으음, 그럼 요즘 어떻게 지내셨어요?","그날의 편안함이 저도 기억나요.","작은 물건들이 모이면 이야기가 되겠네요."],"정태오":["다음 외출 때 기념품 가게를 찾아보겠습니다.","소중히 보관하시는 이유가 있었군요.","옳은 말씀입니다. 실례했습니다.","알겠습니다. 다른 주제로 넘어가지요.","저 역시 좋은 기억으로 남아 있습니다.","수집하시는군요. 다음에 참고하겠습니다."],"유지안":["와, 좋아요! 엄청 귀여운 걸로 골라요!","아, 그럼 볼 때마다 기분 좋겠다!","앗, 맞아요! 제가 괜히 물었네.","오케이! 요즘 재밌는 일 없어요?","헐, 나도 그날 생각하면 신나요!","와, 모아 놓은 거 나중에 보여 줘요!"],"공재희":["헐 진짜? 그럼 커플템 같은 거 골라요 ㅋㅋ","아… 그렇게 좋았어요? 글쿠나.","웅. 맞는데… 걍 좀 신경 쓰였음.","아 ㅇㅋ. 딴 얘기 해요.","헐 나도! 아직 책상에 올려 놨어요 ㅋㅋ","오 수집러였음? 담에 귀여운 거 찾아봐요."]};
-function renderSouvenirReaction(ev,p,mode='outing'){const v=initSim(),m=memoryFor(p),seen=m.souvenirSeen||(m.souvenirSeen={});if(!ev.souvenirReaction){const visible=souvenirList().filter(x=>!x.disposed&&x.day<v.day&&(mode==='home'?x.display==='방에 전시':x.display==='가방에 달기')&&!seen[x.person+'|'+x.venue]);const own=visible.find(x=>x.person===p),other=flirtRecord(p).interest>=6&&visible.find(x=>x.person!==p&&npcProfiles[x.person]?.gender===npcProfiles[p]?.gender);const x=own||other;if(!x)return false;ev.souvenirReaction={key:x.person+'|'+x.venue,name:x.name,other:x.person!==p};save()}const o=ev.souvenirReaction;add('이야기',p+'의 시선이 '+o.name+'에 머물렀다.');add(p,souvenirReactions[p][o.other?1:0]);if(o.answer){add(state.name,o.answer.label,true);add(p,o.answer.reply);return false}const opts=o.other?[['다음엔 우리도 기념품을 골라요.',souvenirChoiceReplies[p][0],{security:2,jealousy:-2}],['소중한 추억이라 간직하는 거예요.',souvenirChoiceReplies[p][1],{awareness:2}],['누구와 무엇을 간직할지는 제 자유예요.',souvenirChoiceReplies[p][2],{awareness:2}],['다른 이야기로 넘어간다',souvenirChoiceReplies[p][3],{}]]:[['그날이 좋아서 간직하고 있어요.',souvenirChoiceReplies[p][4],{security:2}],['기념품 모으는 걸 좋아해요.',souvenirChoiceReplies[p][5],{}]];for(const [label,reply,effect] of opts)choiceButton(label,()=>{if(o.answer)return;o.answer={label,reply};seen[o.key]=v.day;if(o.other)feel(p,{jealousy:2});feel(p,effect);save();renderChoiceEvent();renderSim()});return true}
+function renderSouvenirReaction(ev,p,mode='outing'){const v=initSim(),m=memoryFor(p),seen=m.souvenirSeen||(m.souvenirSeen={});if(!ev.souvenirReaction){const visible=souvenirList().filter(x=>!x.disposed&&x.day<v.day&&(mode==='home'?x.display==='방에 전시':x.display==='가방에 달기')&&!seen[x.person+'|'+x.venue]);const own=visible.find(x=>x.person===p),other=flirtRecord(p).interest>=6&&visible.find(x=>x.person!==p&&npcProfiles[x.person]?.gender===npcProfiles[p]?.gender);const x=own||other;if(!x)return false;ev.souvenirReaction={key:x.person+'|'+x.venue,name:x.name,other:x.person!==p};save()}const o=ev.souvenirReaction;add('이야기',p+'에게 '+o.name+'을 보여 줬다.');add(p,souvenirReactions[p][o.other?1:0]);if(o.answer){add(state.name,o.answer.label,true);add(p,o.answer.reply);return false}const opts=o.other?[['다음엔 우리도 기념품을 골라요.',souvenirChoiceReplies[p][0],{security:2,jealousy:-2}],['소중한 추억이라 간직하는 거예요.',souvenirChoiceReplies[p][1],{awareness:2}],['누구와 무엇을 간직할지는 제 자유예요.',souvenirChoiceReplies[p][2],{awareness:2}],['다른 이야기로 넘어간다',souvenirChoiceReplies[p][3],{}]]:[['그날이 좋아서 간직하고 있어요.',souvenirChoiceReplies[p][4],{security:2}],['기념품 모으는 걸 좋아해요.',souvenirChoiceReplies[p][5],{}]];for(const [label,reply,effect] of opts)choiceButton(label,()=>{if(o.answer)return;o.answer={label,reply};seen[o.key]=v.day;if(o.other)feel(p,{jealousy:2});feel(p,effect);save();renderChoiceEvent();renderSim()});return true}
 
 function souvenirPanel(root){const h=document.createElement('h2');h.textContent='추억 상자 · 데이트 기념품';root.append(h);const items=souvenirList().filter(x=>!x.disposed);if(!items.length){const t=document.createElement('small');t.textContent='함께 보낸 날의 기념품이 이곳에 모입니다.';root.append(t)}for(const x of items){const d=document.createElement('details'),s=document.createElement('summary');s.textContent=x.name+' · '+x.person+' · '+calendarDate(x.day).label;d.append(s);const sel=document.createElement('select');const modes=['추억 상자에 보관','방에 전시'];if(/키링|열쇠고리|배지/.test(x.name))modes.push('가방에 달기');if(/사진|포토티켓/.test(x.name))modes.push('휴대전화 배경화면');for(const mode of modes){const opt=document.createElement('option');opt.value=mode;opt.textContent=mode;sel.append(opt)}if(x.exMarked)modes.push('따로 보관');if(x.exMarked){for(const mode of ['따로 보관']){const opt=document.createElement('option');opt.value=mode;opt.textContent=mode;sel.append(opt)}const b=document.createElement('button');b.className='secondary';b.textContent='기념품 정리하기';b.onclick=()=>{if(!confirm(x.name+'을(를) 정리할까요?'))return;x.disposed=true;x.display='정리함';save();renderSim()};d.append(b)}sel.value=x.display||modes[0];sel.onchange=()=>{x.display=sel.value;save()};d.append(sel);const t=document.createElement('p');t.textContent=x.venue+' — '+chatSpacing(x.line);d.append(t);for(const q of x.choices||[]){const p=document.createElement('p');p.textContent=chatSpacing(q.label+' / '+q.reply);d.append(p)}root.append(d)}}
 

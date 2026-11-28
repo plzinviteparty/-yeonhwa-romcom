@@ -43,7 +43,6 @@
 #storyScene #storyArt img{height:clamp(178px,38vh,330px);object-fit:cover;object-position:center 54%}
 #storyStanding{min-width:0;margin:0;position:relative;display:grid;place-items:end center;background:radial-gradient(ellipse at top,var(--paper),#e0e9df)}
 #storyStanding[hidden]{display:none}
-#storyScene.has-backdrop #storyStanding{background:linear-gradient(0deg,#233a3269,transparent 56%)}
 #standingZoom{position:relative;display:block;width:100%;height:clamp(178px,38vh,330px);margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:transparent;color:var(--ink)}
 #standingPortrait{display:block;width:clamp(136px,43%,255px);height:100%;margin:auto;object-fit:cover;object-position:center 14%;mask-image:linear-gradient(#000 86%,transparent)}
 #standingName{position:absolute;bottom:10px;left:12px;border-radius:7px;padding:5px 12px;background:#203d32;color:#fff;font-size:13px;font-weight:700;line-height:1.25}
@@ -104,3 +103,153 @@
 #schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
 .schedule-slot { display: grid; grid-template-columns: 2.5rem minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: .4rem; }
 .schedule-slot select { width: 100%; min-width: 0; margin: 0; }
+
+/* Only the story uses the visual-novel stage. */
+#storyScene {
+ --player-green:#244536;
+ --character-color:#585961;
+ --choice-width:min(78%,26rem);
+ /* Three dialogue lines plus the affection notice and panel padding. */
+ --dialogue-height:calc(5.9rem + 54px);
+ --portrait-height:min(61.48cqw,20.75rem);
+ --choice-clearance:calc(var(--portrait-height) * .89 + 8px);
+ --dialogue-bottom:28px;
+ position:relative;
+ display:grid;
+ grid-template:1fr / minmax(0,1fr);
+ min-height:clamp(560px,84svh,820px);
+ isolation:isolate;
+ container-type:inline-size;
+ background:#31405b url('assets/sky-evening.webp') center / cover;
+}
+/* Align the portraits by their eyes and face scale within a shared frame. */
+#storyScene[data-person="서이준"]{--character-color:#62636a;--portrait-width:79.28%;--portrait-x:3.04%;--portrait-y:25.13%}
+#storyScene[data-person="백지한"]{--character-color:#704c40;--portrait-width:73.98%;--portrait-x:4.25%;--portrait-y:28.59%}
+#storyScene[data-person="강도윤"]{--character-color:#b39447;--portrait-width:73.50%;--portrait-x:9.08%;--portrait-y:25.44%}
+#storyScene[data-person="정태오"]{--character-color:#314967;--portrait-width:74.81%;--portrait-x:0.87%;--portrait-y:30.67%}
+#storyScene[data-person="한시우"]{--character-color:#d04e51;--portrait-width:89.12%;--portrait-x:1.84%;--portrait-y:27.11%}
+#storyScene[data-person="차유리"]{--character-color:#af97cd;--portrait-width:93.75%;--portrait-x:-7.71%;--portrait-y:17.61%}
+#storyScene[data-person="유지안"]{--character-color:#ec8580;--portrait-width:69.79%;--portrait-x:2.53%;--portrait-y:20.03%}
+#storyScene[data-person="공재희"]{--character-color:#ed59a7;--portrait-width:72.09%;--portrait-x:2.80%;--portrait-y:14.25%}
+#storyScene[data-person="임하나"]{--character-color:#608fca;--portrait-width:63.11%;--portrait-x:-9.17%;--portrait-y:11.36%}
+#storyScene[data-person="오세린"]{--character-color:#96b65f;--portrait-width:77.76%;--portrait-x:0.16%;--portrait-y:20.81%}
+#storyScene #storyArt{position:absolute;inset:0;grid-area:1/1}
+#storyScene #storyArt .scene-art,#storyScene #storyArt img{height:100%}
+#storyScene #storyStanding{
+ position:absolute;
+ inset:auto auto calc(var(--dialogue-bottom) + var(--dialogue-height) - 4px) 0;
+ width:min(80%,27rem);
+ aspect-ratio:432 / 332;
+ display:block;
+ background:none;
+}
+#storyScene #storyStanding[hidden]{display:none}
+#storyScene #standingZoom{position:absolute;inset:0;height:auto;overflow:hidden}
+#storyScene #standingPortrait{
+ position:absolute;
+ display:block;
+ left:var(--portrait-x);
+ top:var(--portrait-y);
+ margin:0;
+ width:var(--portrait-width);
+ max-width:none;
+ height:auto;
+ mask-image:none;
+ filter:drop-shadow(2px 0 var(--character-color)) drop-shadow(-2px 0 var(--character-color))
+        drop-shadow(0 2px var(--character-color)) drop-shadow(0 -2px var(--character-color))
+        drop-shadow(0 3px 3px #18141255);
+}
+#storyScene :is(#standingName,.standing-expand,#storyParticipants){display:none}
+.story-stage-header{
+ position:absolute;inset:12px 12px auto;z-index:2;pointer-events:none;
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+#storyLocation,#game #storyScene #storyLogOpen{
+ margin:0;padding:7px 12px;border:1px solid #c1d5c5a0;border-radius:9px;color:#fff;background:var(--player-green);
+}
+#storyLocation{font-weight:700;max-width:70%;overflow-wrap:anywhere}
+#game #storyScene #storyLogOpen{width:auto;min-height:42px;pointer-events:auto}
+#storyPlayback{
+ grid-area:1/1;align-self:end;z-index:1;min-width:0;
+ margin:275px clamp(8px,2%,16px) var(--dialogue-bottom);
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;
+}
+#story:not(.reading-script) #storyPlayback:has(#suggest > :not([hidden])){
+ margin-top:calc(var(--choice-clearance) + 228px);
+}
+#currentLine{
+ grid-column:1/-1;
+ box-sizing:border-box;width:100%;min-height:var(--dialogue-height);
+ overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6;
+ color:#27252b;background:#fffaf4fa;border:1px solid #fff8ed;border-radius:14px;
+ box-shadow:0 3px 13px #23182545;
+}
+#currentLine .bubble{
+ position:relative;
+ display:block;margin:0;padding:24px 15px 17px;
+ background:none;color:inherit;
+}
+#currentLine strong{
+ position:absolute;top:-16px;right:13px;
+ padding:4px 11px;margin:0;border-radius:7px;border:1px solid #fff5e1a0;
+ background:var(--character-color);
+ background:color-mix(in srgb,var(--character-color),#231e23 35%);
+ color:#fff;font-size:.85rem;
+}
+#currentLine .bubble.me strong{background:var(--player-green)}
+#currentLine .story-affection{
+ display:table;margin:0 15px 12px;padding:3px 8px;border-radius:5px;
+ font-size:.78rem;font-weight:700;line-height:1.4;
+ color:#28563d;background:#e3eee4;
+}
+#currentLine .story-affection[data-direction="down"]{color:#8a3e47;background:#f5e6e7}
+#currentLine:has(.story-affection) .bubble{padding-bottom:7px}
+
+#currentLine .dialogue-expression,#currentLine .bubble:is([data-voice="narration"],[data-voice="system"]) strong{display:none}
+#game #storyAdvance{
+ position:absolute;top:70px;left:50%;transform:translateX(-50%);
+ margin:0;width:auto;min-height:42px;
+}
+#story.reading-script :is(#suggest,#next,#send,#message,label[for="message"]){display:none}
+#storyPlayback #suggest{
+ position:absolute;
+ bottom:calc(var(--dialogue-bottom) + var(--dialogue-height) + var(--choice-clearance));
+ left:50%;transform:translateX(-50%);
+ display:grid;grid-template-columns:minmax(0,1fr);gap:7px;
+ width:var(--choice-width);max-height:min(26svh,172px);
+ overflow:auto;margin:0;padding:2px 3px 6px;
+}
+#game #storyPlayback #suggest button{
+ width:100%;min-height:42px;margin:0;padding:7px 10px;
+ background:#fffaf4fa;color:#292632;border:1px solid #eeddd2;border-radius:12px;
+ box-shadow:0 2px 7px #23182542;text-align:center;
+}
+#game #storyPlayback #suggest button:hover,#game #storyPlayback #suggest button:focus-visible{
+ background:#ece4df;border-color:#7c666d;
+}
+#scheduleResult:not([hidden]){
+ display:grid;place-items:center;padding:26px 15px;
+ min-height:clamp(460px,72svh,700px);
+ background:#31405b center / cover no-repeat;border-radius:16px;
+}
+#story.showing-schedule-result > :not(#scheduleResult){display:none}
+.schedule-result-window{
+ box-sizing:border-box;width:min(100%,25rem);padding:18px;
+ color:#242923;background:#fffaf2f7;border:1px solid #fbf5ed;border-radius:15px;
+ box-shadow:0 5px 18px #1c22365c;
+}
+.schedule-result-window h2{margin:0 0 10px;font-size:1.125rem}
+.schedule-result-window dl{
+ display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 12px;
+}
+.schedule-result-window dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.schedule-result-window small{font-weight:700}
+.schedule-gain{color:#2d6547}
+.schedule-loss{color:#943a3d}
+.schedule-result-window details{margin:12px 0;font-size:.9rem}
+.schedule-result-window ul{padding-left:20px;margin-bottom:0}
+#storyLogDialog{width:min(90vw,620px);max-height:85svh;background:#2f2334;color:#fff8f5;border:1px solid #b98d9d;border-radius:16px}
+#storyLogDialog::backdrop{background:#1e1728ad}
+.story-log-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#storyLogDialog #log{max-height:60svh;overflow:auto}
+#log .bubble[hidden],#storyAdvance[hidden]{display:none}

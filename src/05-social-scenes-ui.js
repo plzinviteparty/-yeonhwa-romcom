@@ -73,37 +73,55 @@ function renderFarewell(ev,p){if(!ev.farewell)return false;const v=initSim(),s=s
 function renderCrossQuestion(ev){const v=initSim(),p=ev.person;$('progress').textContent='개인 이야기 · 지난번 편의점';add('이야기',p==='서이준'?'한시우의 이름이 나오자 이준이 잠시 말을 멈췄다. 지난번 편의점에서 보았던 표정이 떠올랐다.':'이준의 이름을 듣자 시우의 웃음이 조금 어색해졌다.');if(ev.crossDeferred){add(state.name,'다른 이야기를 한다.',true);choiceButton('일정 계속하기',finishEvent);return}choiceButton(p==='서이준'?'혹시 시우 씨랑 무슨 일 있었어요?':'혹시 이준 씨랑 무슨 일 있었어요?',()=>{if(ev.crossAsked||ev.crossDeferred)return;ev.crossAsked=true;save();renderChoiceEvent()});choiceButton('다른 이야기를 한다.',()=>{if(ev.crossAsked||ev.crossDeferred)return;ev.crossDeferred=true;v.crossDeferredDays=v.crossDeferredDays||{};v.crossDeferredDays[p]=v.day;save();renderChoiceEvent()})}
 function renderCrossIntro(ev){const v=initSim();$('progress').textContent='교차 이야기 · 어색한 인사';add('한시우','……안녕하세요, 형.');add('서이준','네.');add('한시우','요즘 잘 지내시죠?');add('서이준','뭐, 그렇죠.');add('이야기','한시우가 어색하게 웃었다. 서이준은 냉장고에서 음료를 꺼냈다.');if(ev.answered){add(state.name,ev.selected,true);for(const [p,line] of ev.crossReplies)add(p,line);choiceButton('일정 계속하기',finishEvent);return}for(const [label,replies] of [['두 사람에게 반갑게 인사한다.',[['한시우','어, 왔어요? 뭐 사러 왔어요?'],['서이준','안녕하세요.']]],['두 분은 원래 아는 사이예요?',[['한시우','아, 예전에 몇 번 뵀어요.'],['서이준','네. 그 정도예요.']]],['모른 척하고 물건을 고른다.',[['이야기','두 사람은 별다른 말을 나누지 않고 각자 계산대로 향했다.']]]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.crossReplies=replies;v.ijunSiwooIntro={day:v.day,choice:label};remember('서이준','cross-store','한시우와 어색하게 인사하는 모습을 봄');remember('한시우','cross-store','서이준과 어색하게 인사하는 모습을 봄');writeJournal('교차 이야기 · 서이준과 한시우의 어색한 인사');save();renderChoiceEvent()})}
 function renderJaeheeGift(ev){const v=initSim();$('progress').textContent='공재희 · 흰색 곰인형';add('이야기','집게에 매달린 흰색 곰인형이 경품 출구로 떨어졌다. 재희가 인형을 꺼내 당신에게 내밀었다.');add('공재희','이거 가져요. 나 집에 인형 너무 많아서.');if(ev.answered){add(state.name,ev.selected,true);add('공재희',ev.response);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,n] of [['고마워요. 잘 간직할게요.','웅ㅋㅋ 잃어버리지 마요.',3],['볼 때마다 재희 씨 생각나겠네요.','뭐야. ……그럼 더 잘 보이는 데 둬요.',4]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.response=reply;v.jaeheeBear={day:v.day,name:'흰색 곰인형'};remember('공재희','claw-bear','흰색 곰인형을 선물함');v.affection['공재희']=Math.min(999,v.affection['공재희']+n);if(n===4)socialRecord('공재희').interest++;writeJournal('공재희에게 흰색 곰인형을 받았다.');save();renderChoiceEvent();renderSim()})}
-function renderJaeheeIntro(ev){const v=initSim();$('progress').textContent='첫 만남 · 공재희';add('공재희','아싸ㅋㅋ 또 뽑았어.');add('공재희','왜요? 이거 갖고 싶어요?');if(ev.answered){add(state.name,ev.selected,true);add('공재희',ev.response);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,score] of [['인형뽑기 진짜 잘하시네요.','그쵸? 나 이거 좀 잘해요ㅋㅋ',3],['저도 뽑는 법 좀 알려 주세요.','어디 봐요. 일단 저 인형부터 노려 봐요.',3],['저 정도면 저도 뽑을 수 있겠는데요?','오? 해 봐요. 궁금한데ㅋㅋ',1]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.response=reply;v.jaeheeIntro={day:v.day,choice:label,affection:score};v.met['공재희']=true;v.affection['공재희']=score;v.talkCount['공재희']=1;socialRecord('공재희').lastSeen=v.day;writeJournal('공재희 · 오락실에서 처음 만났다');save();renderChoiceEvent();renderSim()})}
+function renderJaeheeIntro(ev){const v=initSim();$('progress').textContent='첫 만남 · 공재희';add('공재희','아싸ㅋㅋ 또 뽑았어.');add('공재희','왜요? 이거 갖고 싶어요?');if(ev.answered){add(state.name,ev.selected,true);add('공재희',ev.response);const delta=v.jaeheeIntro?.affection;if(delta)add('시스템','공재희 호감도 +'+delta);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,score] of [['인형뽑기 진짜 잘하시네요.','그쵸? 나 이거 좀 잘해요ㅋㅋ',3],['저도 뽑는 법 좀 알려 주세요.','어디 봐요. 일단 저 인형부터 노려 봐요.',3],['저 정도면 저도 뽑을 수 있겠는데요?','오? 해 봐요. 궁금한데ㅋㅋ',1]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.response=reply;v.jaeheeIntro={day:v.day,choice:label,affection:score};v.met['공재희']=true;v.affection['공재희']=score;v.talkCount['공재희']=1;socialRecord('공재희').lastSeen=v.day;writeJournal('공재희 · 오락실에서 처음 만났다');save();renderChoiceEvent();renderSim()})}
 const standingPortraitFiles={
  '공재희':'jaehee','유지안':'jian','차유리':'yuri','오세린':'serin','임하나':'hana',
  '정태오':'taeo','백지한':'jihan','한시우':'siwoo','강도윤':'doyun','서이준':'ijun'
 };
+const storyBustFiles=new Set(['ijun','hana','doyun','jaehee','jian','yuri','taeo','serin','jihan','siwoo']);
 const unavailablePortraits=new Set();
+const warmStoryPortraits=new Map();
+function storyPortraitSource(file){
+ return 'assets/story-busts/'+file+'.webp';
+}
+function preloadStoryPortrait(person){
+ const file=standingPortraitFiles[person];
+ if(!storyBustFiles.has(file)||unavailablePortraits.has(file)||warmStoryPortraits.has(file))return;
+ const img=new Image();
+ img.decoding='async';
+ img.fetchPriority='low';
+ warmStoryPortraits.set(file,img);
+ if(warmStoryPortraits.size>3)warmStoryPortraits.delete(warmStoryPortraits.keys().next().value);
+ img.src=storyPortraitSource(file);
+ img.decode().catch(()=>{if(warmStoryPortraits.get(file)===img)warmStoryPortraits.delete(file);});
+}
 function setStoryStanding(person){
- const frame=$('storyStanding'),scene=$('storyScene'),file=standingPortraitFiles[person];
- if(!file||unavailablePortraits.has(person)){
+ const frame=$('storyStanding'),scene=$('storyScene');
+ const file=standingPortraitFiles[person];
+ if(file)scene.dataset.person=person;
+ else delete scene.dataset.person;
+ if(!file||!storyBustFiles.has(file)||unavailablePortraits.has(file)){
   frame.hidden=true;
   delete frame.dataset.person;
-  delete scene.dataset.person;
   scene.classList.remove('has-standing');
   return;
  }
- if(!frame.hidden&&frame.dataset.person===person)return;
- frame.dataset.person=scene.dataset.person=person;
+ frame.dataset.person=person;
  $('standingName').textContent=person;
  $('standingZoom').setAttribute('aria-label',person+' 반신 일러스트 크게 보기');
  const img=$('standingPortrait');
- if(img.dataset.person!==person){
-  img.dataset.person=person;
-  img.src='assets/portraits/'+file+'.webp';
+ if(img.dataset.file!==file){
+  img.dataset.file=file;
+  img.style.visibility='hidden';
+  img.src=storyPortraitSource(file);
  }
  frame.hidden=false;
  scene.classList.add('has-standing');
 }
+$('standingPortrait').addEventListener('load',()=>{$('standingPortrait').style.visibility='';});
 $('standingPortrait').addEventListener('error',()=>{
- const person=$('standingPortrait').dataset.person;
- unavailablePortraits.add(person);
- if($('storyStanding').dataset.person===person)setStoryStanding(null);
+ unavailablePortraits.add($('standingPortrait').dataset.file);
+ setStoryStanding(null);
 });
 $('standingZoom').addEventListener('click',()=>{
  const person=$('storyStanding').dataset.person;
@@ -115,40 +133,125 @@ $('standingZoom').addEventListener('click',()=>{
  if(!dialog.open)dialog.showModal();
 });
 $('standingClose').addEventListener('click',()=>$('standingDialog').close());
+const indoorIllustrations={
+ arcadeRoom:['arcade','분홍빛과 파란빛 네온 아래 인형뽑기와 펀치 기계가 놓인 오락실'],
+ poolLobby:['pool-lobby','물결 무늬 안내 데스크와 대기 의자가 있는 수영센터 로비'],
+ policeSubstation:['police','파란 민원 접수대와 방문객 좌석이 보이는 연화파출소'],
+ danceStudio:['dance','한쪽 벽에 거울이 있고 마룻바닥이 깔린 댄스학원 연습실'],
+ realtyOffice:['realty','연화부동산의 계약 상담 테이블과 서류 선반'],
+ vetClinic:['vet','동물병원의 연두색 접수대와 보호자 대기석'],
+ cafeFour:['cafe','카페 오후 네 시의 카운터와 창가'],
+ convenienceStore:['convenience','연화편의점의 계산대와 음료 냉장고'],
+ villaHall:['villa-hall','연화빌라의 현관문과 계단이 보이는 복도']
+};
+const indoorLightSuffixes=['-morning','-noon','','-evening'];
+function indoorIllustration(id,slot){
+ const suffix=indoorLightSuffixes[slot]||'';
+ return id+suffix;
+}
 const sceneIllustrations={
+ communityClassroomEvening:{file:'assets/yeonhwa-community-classroom-evening.webp',alt:'창밖이 어두워지고 천장등이 켜진 연화동 문화센터 강의실'},
+ communityClassroom:{file:'assets/yeonhwa-community-classroom.webp',alt:'책상과 화이트보드가 있는 연화동 문화센터 강의실'},
+ campusGate:{file:'assets/yeonhwa-campus-gate.webp',alt:'대학 정문과 버스 정류장이 보이는 통학길'},
+ pcRoom:{file:'assets/yeonhwa-pc.webp',alt:'모니터와 키보드, 헤드셋이 놓인 PC방 좌석'},
+ smallPark:{file:'assets/yeonhwa-small-park.webp',alt:'빌라 사이 작은 공원의 미끄럼틀과 나무 아래 벤치'},
  autumnRiver:{file:'assets/autumn-river.webp',alt:'노을이 저문 연화천에 가로등과 단풍이 비치는 저녁 산책로'},
  autumnLodge:{file:'assets/autumn-lodge.webp',alt:'단풍이 보이는 숙소 창가와 따뜻한 조명 아래 찻잔 두 개'},
  summerBeach:{file:'assets/summer-beach.webp',alt:'여름휴가 바닷가에 파스텔빛 노을과 잔잔한 파도가 밀려오는 풍경'},
  yeonhwaRiverSunset:{file:'assets/yeonhwa-river-sunset.webp',alt:'녹음이 우거진 연화천 산책로와 다리 아래로 노을이 비치는 풍경'}
 };
+for(const [id,[file,alt]] of Object.entries(indoorIllustrations)){
+ for(const suffix of indoorLightSuffixes){
+  sceneIllustrations[id+suffix]={file:'assets/yeonhwa-'+file+suffix+'.webp',alt};
+ }
+}
+const seasonalTravelIds=['spring','summer','autumn','winter'];
+const skyIllustrations=['sky-morning','sky-noon','sky-afternoon','sky-evening'];
+const dateIllustrations=new Map([
+ ['영화관','date-cinema-indoor'],['서점','date-bookstore-indoor'],
+ ['전시회','date-exhibition-indoor'],['소품 공방','date-workshop-indoor'],
+ ['식물원','date-botanical-indoor'],['아쿠아리움','date-aquarium-indoor'],
+ ['놀이공원','date-amusement-indoor']
+]);
+const playerRoomIllustrations=['player-home-morning','player-home-day','player-home-afternoon','player-home-evening'];
+const portraitBackdrops={
+ 'festival-night':'연화천 위 밤하늘에서 터지는 연화제 불꽃',
+ 'christmas-evening':'저녁 시내 광장의 크리스마스트리와 멀리 모인 인파',
+ 'trip-spring-view':'늦은 아침 한국 소도시 골목에 핀 벚꽃',
+ 'trip-spring-lodge':'저녁 불이 켜진 벚꽃 여행 숙소',
+ 'trip-summer-view':'낮이 가까운 오전의 여름 바닷가',
+ 'trip-summer-lodge':'저녁 바다가 보이는 여름 여행 숙소',
+ 'trip-autumn-view':'늦은 아침 물가와 단풍길',
+ 'trip-autumn-lodge':'저녁 불이 켜진 단풍 여행 숙소',
+ 'trip-winter-view':'늦은 아침 눈 덮인 온천 마을',
+ 'trip-winter-lodge':'창밖 눈 덮인 마을이 보이는 겨울 숙소',
+ 'sky-morning':'옅은 복숭앗빛 아침 하늘',
+ 'sky-noon':'흰 구름이 떠 있는 낮의 파란 하늘',
+ 'sky-afternoon':'주황과 분홍빛 노을이 드리운 오후 하늘',
+ 'sky-evening':'해가 진 뒤의 짙푸른 하늘',
+ 'date-cinema-indoor':'스크린과 붉은 좌석이 보이는 영화관',
+ 'date-bookstore-indoor':'책 진열대와 서가가 있는 서점',
+ 'date-exhibition-indoor':'그림과 조각이 놓인 전시실',
+ 'date-workshop-indoor':'비즈와 공구가 놓인 소품 공방 작업대',
+ 'date-botanical-indoor':'조명 아래 초록 잎이 우거진 실내 식물원',
+ 'date-aquarium-indoor':'은빛 물고기 떼가 도는 푸른 대형 수조와 작은 전시 수조들',
+ 'date-amusement-indoor':'따뜻한 전구가 켜진 실내 회전목마',
+ 'player-home-morning':'아침 햇살이 드는 연화빌라 원룸',
+ 'player-home-day':'낮 햇빛이 드는 연화빌라 원룸',
+ 'player-home-afternoon':'오후 빛이 드는 연화빌라 원룸',
+ 'player-home-evening':'천장등이 켜진 저녁의 연화빌라 원룸'
+};
+for(const [id,alt] of Object.entries(portraitBackdrops)){
+ sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
+}
 function storyIllustration(ev,day,slot){
- if(ev.alleyDate)return null;
+ slot=ev.slot??slot??0;
+ const sky=skyIllustrations[slot]||skyIllustrations[0];
+ if(ev.alleyDate)return sky;
+ if(ev.festival)return 'festival-night';
+ if(ev.christmasEvent==='eve'||ev.christmasEvent==='day')return 'christmas-evening';
  const trip=ev.tripScene;
  if(trip){
-  // Keep the beach CG on the beach; hide it when the story moves indoors to the lodge.
-  if(trip.season===1){
-   if(trip.stage===2)return 'summerBeach';
-   if(trip.stage===1){
-    const outdoorScenes=trip.departureSlot===3?1:2;
-    return (trip.steps?.length||0)<outdoorScenes&&!trip.answer?'summerBeach':null;
-   }
+  const season=seasonalTravelIds[trip.season??1]||'summer';
+  if(trip.stage===2)return 'trip-'+season+'-view';
+  const step=trip.steps?.length||0;
+  const arrivesAtNight=trip.departureSlot===3;
+  if(ev.coupleChapter||trip.lodging||trip.night||trip.answer||step>=(arrivesAtNight?1:2)){
+   return 'trip-'+season+'-lodge';
   }
-  if(trip.season===2&&trip.stage===1&&(trip.steps?.length>=2||trip.answer))return 'autumnLodge';
-  return null;
+  if(arrivesAtNight||step===1)return 'sky-evening';
+  return 'trip-'+season+'-view';
  }
+ const place=ev.venue||ev.place;
+ if(dateIllustrations.has(place))return dateIllustrations.get(place);
+ if(place==='home'&&!ev.venue)return playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+ if(place==='pool'||place==='수영장')return indoorIllustration('poolLobby',slot);
+ if(place==='arcade'||place==='오락실')return indoorIllustration('arcadeRoom',slot);
+ if(place==='dance'||place==='댄스 학원')return indoorIllustration('danceStudio',slot);
+ if(place==='police'||place==='연화파출소')return indoorIllustration('policeSubstation',slot);
+ if(place==='center'||ev.programmingScene){
+  return slot===3?'communityClassroomEvening':'communityClassroom';
+ }
+ if(place==='campus'||campusMeeting(ev))return 'campusGate';
+ if(place==='pc'||place==='PC방')return 'pcRoom';
+ if(place==='park'||place==='작은 공원')return 'smallPark';
+ if(place==='realty'||place==='연화부동산')return indoorIllustration('realtyOffice',slot);
+ if(place==='clinic'||place==='동물병원')return indoorIllustration('vetClinic',slot);
+ if(place==='cafe'||place==='오후 네 시'||place==='카페 오후 네 시')return indoorIllustration('cafeFour',slot);
+ if(place==='store'||place==='연화편의점')return indoorIllustration('convenienceStore',slot);
  const riverside=ev.place==='river'||ev.venue==='연화천 산책';
  const season=seasonInfo(day).index;
  if(riverside&&season===2&&slot===3)return 'autumnRiver';
  // The photo-based summer river illustration is for clear, green riverside afternoons and sunsets.
  if(riverside&&season<=1&&(slot===2||slot===3)&&weatherFor(day).name!=='눈')return 'yeonhwaRiverSunset';
- return null;
+ return sky;
 }
 function illustrationFigure(id){
- const {file,alt}=sceneIllustrations[id],figure=document.createElement('figure'),img=document.createElement('img');
+ const {file,alt,width=1280,height=640}=sceneIllustrations[id],figure=document.createElement('figure'),img=document.createElement('img');
  figure.className='scene-art';
  img.alt=alt;
- img.width=1280;
- img.height=640;
+ img.width=width;
+ img.height=height;
  img.decoding='async';
  img.addEventListener('error',()=>{figure.hidden=true},{once:true});
  img.src=file;
@@ -185,7 +288,72 @@ function renderStoryParticipants(ev){
  label.textContent=participants.length?'함께 있는 사람 · '+participants.join(' · '):'';
  label.hidden=!participants.length;
 }
+function showScheduleResult(ev){
+ const root=$('scheduleResult');
+ const legacy=String(ev.description||'').match(/^DAY (\d+) 일정 결과(?:\n|$)/);
+ const result=ev.scheduleResult;
+ if((!result&&!legacy)||(!ev.careAnswer&&(ev.carePerson||healthRecord().carePending))){
+  root.hidden=true;
+  return false;
+ }
+ const v=initSim(),end=ev.careAnswer?scheduleTotals(v):result?.end||scheduleTotals(v),start=result?.start;
+ const slot=result?ev.slot??3:3;
+ root.style.backgroundImage='url("'+sceneIllustrations[skyIllustrations[slot]||skyIllustrations[3]].file+'")';
+ const resultWindow=document.createElement('div'),title=document.createElement('h2');
+ resultWindow.className='schedule-result-window';
+ title.id='scheduleResultTitle';
+ title.textContent='DAY '+(legacy?.[1]||ev.day)+' 일정 결과';
+ resultWindow.append(title);
+ const stats=document.createElement('dl');
+ const rows=[
+  ['돈',end.money,start?.money,'원'],['체력',end.energy,start?.energy,'/100'],
+  ...Object.entries(end.skills||{}).map(([key,value])=>[key,value,start?.skills?.[key],''])
+ ];
+ for(const [label,value,before,unit] of rows){
+  const term=document.createElement('dt'),amount=document.createElement('dd');
+  const delta=typeof before==='number'?value-before:null;
+  term.textContent=label;
+  amount.textContent=Number(value).toLocaleString('ko-KR')+unit;
+  if(delta){
+   const change=document.createElement('small');
+   change.className=delta>0?'schedule-gain':'schedule-loss';
+   change.textContent=(delta>0?'+':'−')+Math.abs(delta).toLocaleString('ko-KR');
+   amount.append(' ',change);
+  }
+  stats.append(term,amount);
+ }
+ resultWindow.append(stats);
+ const notes=result?.notes||String(ev.description).split('\n').slice(1);
+ if(ev.careAnswer===1){
+  const care=document.createElement('p');
+  care.textContent=ev.carePerson+'의 도움을 받아 체력을 회복했다.';
+  resultWindow.append(care);
+ }
+ if(notes.length){
+  const details=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ul');
+  summary.textContent='하루 기록';
+  for(const note of notes){
+   const item=document.createElement('li');
+   item.textContent=note;
+   list.append(item);
+  }
+  details.append(summary,list);
+  resultWindow.append(details);
+ }
+ const next=document.createElement('button');
+ next.type='button';
+ next.textContent='다음 일정으로';
+ next.addEventListener('click',()=>{if(initSim().activeEvent===ev)finishEvent()});
+ resultWindow.append(next);
+ root.replaceChildren(resultWindow);
+ root.hidden=false;
+ $('story').classList.add('showing-schedule-result');
+ switchTab('story');
+ return true;
+}
 function renderChoiceEvent(){setStoryStanding(null);departureTalkEvent=null;const v=initSim(),ev=v.activeEvent;if(!ev)return;
+if(showScheduleResult(ev))return;
+$('story').classList.remove('showing-schedule-result');
 if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&dateBook()[v.day]?.trip){
  v.activeEvent=null;
  save();
@@ -208,6 +376,7 @@ if((ev.dateEvent||ev.sharedLife)&&!ev.everydayBookingChecked&&vIsDating(p)){
   save();
  }
 }
+if(!p&&/^DAY \d+ 일정 결과/.test(ev.description)&&!ev.careAnswer)intro='';
 if(!ev.everydayArgument&&!ev.contactFollowup&&!ev.coupleIssue&&intro?.trim())add('이야기',intro);
 if(ev.weatherScene)add(p,ev.weatherScene.line);switchTab('story');
 if(ev.everydayArgument){renderEverydayArgument(ev);return}if(ev.doorVisit){renderDoorVisit(ev);return}if(ev.jihanScene){renderJihanScene(ev);return}if(ev.surpriseVisit){renderSurpriseVisit(ev);return}if(ev.anniversary){renderAnniversary(ev);return}if(ev.tripScene){renderTrip(ev);return}if(ev.sharedLife){renderSharedLife(ev);return}if(ev.nicknameScene){renderNickname(ev);return}if(ev.crushMeeting){renderCrushMeeting(ev);return}if(ev.friendCrush){renderFriendCrush(ev);return}if(ev.friendScene){renderFriendScene(ev);return}if(ev.npcLifeSupport){renderNpcLifeSupport(ev);return}if(ev.contactFollowup){renderContactFollowup(ev);return}if(ev.practiceScene){renderPracticeScene(ev);return}if(ev.programmingScene){renderProgrammingScene(ev);return}if(ev.assessmentMissed){add('시스템',ev.description);choiceButton('일정 계속하기',finishEvent);return}if(ev.professionStory){renderProfessionStory(ev);return}if(ev.volunteerEvent){renderVolunteer(ev);return}if(ev.professionEvent){renderProfession(ev);return}if(ev.developmentEvent){renderDevelopment(ev);return}if(ev.exMemory){renderExMemory(ev);return}if(ev.exBelonging){renderExBelonging(ev);return}if(ev.exAddress){renderExAddress(ev);return}if(ev.npcBreakup){renderNpcBreakup(ev);return}if(ev.exAfter){renderExAfter(ev);return}if(ev.exTalk){renderExTalk(ev);return}if(ev.multiDiscussion){renderMultiDiscussion(ev);return}if(ev.newConfession){renderNewConfession(ev);return}if(ev.breakup){renderBreakup(ev);return}if(ev.groupPartners){renderGroupDate(ev);return}if(ev.aftermath){renderAftermath(ev);return}if(ev.triangle&&!ev.dateEvent){if(renderTriangle(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.coupleIssue){renderCoupleIssue(ev);return}if(ev.coupleMorning){renderCoupleMorning(ev);return}if(ev.summerNight){renderSummerNight(ev);return}if(ev.speechOffer){renderSpeechOffer(ev);return}if(ev.flirtScene){renderFlirt(ev);return}if(ev.crossIntro){renderCrossIntro(ev);return}if(ev.jaeheeGift){renderJaeheeGift(ev);return}if(ev.jaeheeIntro){renderJaeheeIntro(ev);return}if(ev.conflictStage){renderConflict(ev);return}if(ev.christmasEvent){renderChristmas(ev);return}if(ev.attachment){renderAttachment(ev);return}if(ev.careerEvent){renderCareerEvent(ev);return}if(ev.birthdayParty){renderBirthdayParty(ev);return}if(ev.festival){renderFestival(ev);return}if(ev.reunion){if(renderReunion(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.dateEvent){showMatchingOnDate(ev);renderDateEvent(ev);return}if(ev.personalStory){renderPersonalStory(ev);return}if(ev.group){const g=ev.group;$('progress').textContent='함께하는 만남 · '+g.people.join(' · ');for(const [who,line] of g.lines)add(who,line);if(ev.answered){add(state.name,ev.selected,true);for(const [who,line] of ev.groupReply)add(who,line);for(const [who,d] of Object.entries(ev.groupDelta))if(d)add('시스템',who+' 호감도 '+(d>0?'+':'')+d);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,deltas] of g.options)choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.groupReply=reply;ev.groupDelta={};g.people.forEach((who,i)=>{const before=v.affection[who]||0;v.affection[who]=Math.max(0,Math.min(999,before+deltas[i]));ev.groupDelta[who]=v.affection[who]-before;v.talkCount[who]=(v.talkCount[who]||0)+1});writeJournal(g.people.join('·')+' · '+label);renderChoiceEvent();renderSim();save()});return}

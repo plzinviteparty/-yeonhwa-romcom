@@ -45,7 +45,6 @@
 #storyScene #storyArt img{height:clamp(178px,38vh,330px);object-fit:cover;object-position:center 54%}
 #storyStanding{min-width:0;margin:0;position:relative;display:grid;place-items:end center;background:radial-gradient(ellipse at top,var(--paper),#e0e9df)}
 #storyStanding[hidden]{display:none}
-#storyScene.has-backdrop #storyStanding{background:linear-gradient(0deg,#233a3269,transparent 56%)}
 #standingZoom{position:relative;display:block;width:100%;height:clamp(178px,38vh,330px);margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:transparent;color:var(--ink)}
 #standingPortrait{display:block;width:clamp(136px,43%,255px);height:100%;margin:auto;object-fit:cover;object-position:center 14%;mask-image:linear-gradient(#000 86%,transparent)}
 #standingName{position:absolute;bottom:10px;left:12px;border-radius:7px;padding:5px 12px;background:#203d32;color:#fff;font-size:13px;font-weight:700;line-height:1.25}
@@ -106,19 +105,178 @@
 #schedule { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
 .schedule-slot { display: grid; grid-template-columns: 2.5rem minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: .4rem; }
 .schedule-slot select { width: 100%; min-width: 0; margin: 0; }
+
+/* Only the story uses the visual-novel stage. */
+#storyScene {
+ --player-green:#244536;
+ --character-color:#585961;
+ --choice-width:min(78%,26rem);
+ /* Three dialogue lines plus the affection notice and panel padding. */
+ --dialogue-height:calc(5.9rem + 54px);
+ --portrait-height:min(61.48cqw,20.75rem);
+ --choice-clearance:calc(var(--portrait-height) * .89 + 8px);
+ --dialogue-bottom:28px;
+ position:relative;
+ display:grid;
+ grid-template:1fr / minmax(0,1fr);
+ min-height:clamp(560px,84svh,820px);
+ isolation:isolate;
+ container-type:inline-size;
+ background:#31405b url('assets/sky-evening.webp') center / cover;
+}
+/* Align the portraits by their eyes and face scale within a shared frame. */
+#storyScene[data-person="서이준"]{--character-color:#62636a;--portrait-width:79.28%;--portrait-x:3.04%;--portrait-y:25.13%}
+#storyScene[data-person="백지한"]{--character-color:#704c40;--portrait-width:73.98%;--portrait-x:4.25%;--portrait-y:28.59%}
+#storyScene[data-person="강도윤"]{--character-color:#b39447;--portrait-width:73.50%;--portrait-x:9.08%;--portrait-y:25.44%}
+#storyScene[data-person="정태오"]{--character-color:#314967;--portrait-width:74.81%;--portrait-x:0.87%;--portrait-y:30.67%}
+#storyScene[data-person="한시우"]{--character-color:#d04e51;--portrait-width:89.12%;--portrait-x:1.84%;--portrait-y:27.11%}
+#storyScene[data-person="차유리"]{--character-color:#af97cd;--portrait-width:93.75%;--portrait-x:-7.71%;--portrait-y:17.61%}
+#storyScene[data-person="유지안"]{--character-color:#ec8580;--portrait-width:69.79%;--portrait-x:2.53%;--portrait-y:20.03%}
+#storyScene[data-person="공재희"]{--character-color:#ed59a7;--portrait-width:72.09%;--portrait-x:2.80%;--portrait-y:14.25%}
+#storyScene[data-person="임하나"]{--character-color:#608fca;--portrait-width:63.11%;--portrait-x:-9.17%;--portrait-y:11.36%}
+#storyScene[data-person="오세린"]{--character-color:#96b65f;--portrait-width:77.76%;--portrait-x:0.16%;--portrait-y:20.81%}
+#storyScene #storyArt{position:absolute;inset:0;grid-area:1/1}
+#storyScene #storyArt .scene-art,#storyScene #storyArt img{height:100%}
+#storyScene #storyStanding{
+ position:absolute;
+ inset:auto auto calc(var(--dialogue-bottom) + var(--dialogue-height) - 4px) 0;
+ width:min(80%,27rem);
+ aspect-ratio:432 / 332;
+ display:block;
+ background:none;
+}
+#storyScene #storyStanding[hidden]{display:none}
+#storyScene #standingZoom{position:absolute;inset:0;height:auto;overflow:hidden}
+#storyScene #standingPortrait{
+ position:absolute;
+ display:block;
+ left:var(--portrait-x);
+ top:var(--portrait-y);
+ margin:0;
+ width:var(--portrait-width);
+ max-width:none;
+ height:auto;
+ mask-image:none;
+ filter:drop-shadow(2px 0 var(--character-color)) drop-shadow(-2px 0 var(--character-color))
+        drop-shadow(0 2px var(--character-color)) drop-shadow(0 -2px var(--character-color))
+        drop-shadow(0 3px 3px #18141255);
+}
+#storyScene :is(#standingName,.standing-expand,#storyParticipants){display:none}
+.story-stage-header{
+ position:absolute;inset:12px 12px auto;z-index:2;pointer-events:none;
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+#storyLocation,#game #storyScene #storyLogOpen{
+ margin:0;padding:7px 12px;border:1px solid #c1d5c5a0;border-radius:9px;color:#fff;background:var(--player-green);
+}
+#storyLocation{font-weight:700;max-width:70%;overflow-wrap:anywhere}
+#game #storyScene #storyLogOpen{width:auto;min-height:42px;pointer-events:auto}
+#storyPlayback{
+ grid-area:1/1;align-self:end;z-index:1;min-width:0;
+ margin:275px clamp(8px,2%,16px) var(--dialogue-bottom);
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;
+}
+#story:not(.reading-script) #storyPlayback:has(#suggest > :not([hidden])){
+ margin-top:calc(var(--choice-clearance) + 228px);
+}
+#currentLine{
+ grid-column:1/-1;
+ box-sizing:border-box;width:100%;min-height:var(--dialogue-height);
+ overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6;
+ color:#27252b;background:#fffaf4fa;border:1px solid #fff8ed;border-radius:14px;
+ box-shadow:0 3px 13px #23182545;
+}
+#currentLine .bubble{
+ position:relative;
+ display:block;margin:0;padding:24px 15px 17px;
+ background:none;color:inherit;
+}
+#currentLine strong{
+ position:absolute;top:-16px;right:13px;
+ padding:4px 11px;margin:0;border-radius:7px;border:1px solid #fff5e1a0;
+ background:var(--character-color);
+ background:color-mix(in srgb,var(--character-color),#231e23 35%);
+ color:#fff;font-size:.85rem;
+}
+#currentLine .bubble.me strong{background:var(--player-green)}
+#currentLine .story-affection{
+ display:table;margin:0 15px 12px;padding:3px 8px;border-radius:5px;
+ font-size:.78rem;font-weight:700;line-height:1.4;
+ color:#28563d;background:#e3eee4;
+}
+#currentLine .story-affection[data-direction="down"]{color:#8a3e47;background:#f5e6e7}
+#currentLine:has(.story-affection) .bubble{padding-bottom:7px}
+
+#currentLine .dialogue-expression,#currentLine .bubble:is([data-voice="narration"],[data-voice="system"]) strong{display:none}
+#game #storyAdvance{
+ position:absolute;top:70px;left:50%;transform:translateX(-50%);
+ margin:0;width:auto;min-height:42px;
+}
+#story.reading-script :is(#suggest,#next,#send,#message,label[for="message"]){display:none}
+#storyPlayback #suggest{
+ position:absolute;
+ bottom:calc(var(--dialogue-bottom) + var(--dialogue-height) + var(--choice-clearance));
+ left:50%;transform:translateX(-50%);
+ display:grid;grid-template-columns:minmax(0,1fr);gap:7px;
+ width:var(--choice-width);max-height:min(26svh,172px);
+ overflow:auto;margin:0;padding:2px 3px 6px;
+}
+#game #storyPlayback #suggest button{
+ width:100%;min-height:42px;margin:0;padding:7px 10px;
+ background:#fffaf4fa;color:#292632;border:1px solid #eeddd2;border-radius:12px;
+ box-shadow:0 2px 7px #23182542;text-align:center;
+}
+#game #storyPlayback #suggest button:hover,#game #storyPlayback #suggest button:focus-visible{
+ background:#ece4df;border-color:#7c666d;
+}
+#scheduleResult:not([hidden]){
+ display:grid;place-items:center;padding:26px 15px;
+ min-height:clamp(460px,72svh,700px);
+ background:#31405b center / cover no-repeat;border-radius:16px;
+}
+#story.showing-schedule-result > :not(#scheduleResult){display:none}
+.schedule-result-window{
+ box-sizing:border-box;width:min(100%,25rem);padding:18px;
+ color:#242923;background:#fffaf2f7;border:1px solid #fbf5ed;border-radius:15px;
+ box-shadow:0 5px 18px #1c22365c;
+}
+.schedule-result-window h2{margin:0 0 10px;font-size:1.125rem}
+.schedule-result-window dl{
+ display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:8px 0 12px;
+}
+.schedule-result-window dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.schedule-result-window small{font-weight:700}
+.schedule-gain{color:#2d6547}
+.schedule-loss{color:#943a3d}
+.schedule-result-window details{margin:12px 0;font-size:.9rem}
+.schedule-result-window ul{padding-left:20px;margin-bottom:0}
+#storyLogDialog{width:min(90vw,620px);max-height:85svh;background:#2f2334;color:#fff8f5;border:1px solid #b98d9d;border-radius:16px}
+#storyLogDialog::backdrop{background:#1e1728ad}
+.story-log-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#storyLogDialog #log{max-height:60svh;overflow:auto}
+#log .bubble[hidden],#storyAdvance[hidden]{display:none}
 </style></head><body><div class="wrap"><header><small>꿈도 사랑도 아직 미정 · 생활 육성 시연 v0.215.2</small><h1>연화동 생활일지</h1><button id="helpOpen" class="secondary" type="button">? 플레이 도움말</button></header><dialog id="helpDialog" aria-labelledby="helpTitle"><small id="helpStep"></small><h2 id="helpTitle"></h2><div id="helpBody"></div><div class="row"><button id="helpPrev" class="secondary" type="button">이전</button><button id="helpNext" type="button">다음</button></div><button id="helpClose" class="secondary" type="button">닫기</button></dialog>
 <section id="setup"><h2>연화동에 오신 걸 환영합니다</h2><p class="muted">이사 온 주민의 정보를 설정해 주세요. 모두 성인 캐릭터입니다.</p><label for="name">이름</label><input id="name" value="김유진" maxlength="24"><label for="age">나이</label><input id="age" type="number" min="20" max="40" value="27"><label for="birthday">생일 (월-일)</label><input id="birthday" placeholder="예: 06-02" maxlength="5"><label for="job">직업</label><select id="job"><option>회사원</option><option>프리랜서</option><option>취업 준비생</option><option>대학생</option><option>기타</option></select><p id="jobGuide" class="muted"></p><p class="muted">성격과 과거는 플레이 중 선택을 통해 조금씩 만들어집니다.</p><button id="start" type="button">이사 시작하기</button><p id="setupError" class="error" role="alert"></p></section>
 <section id="game" class="hide"><div id="autosaveWarning" class="bubble hide" role="alert"><strong>현재 진행을 자동 저장할 수 없어요.</strong><span>새로고침하기 전에 지금 열린 회차를 파일로 저장해 주세요.</span><button type="button" id="autosaveDownload" class="secondary">현재 진행 .sav 저장</button></div><div class="meta"><div><b id="where">연화빌라</b><div class="status" id="clock"></div></div><div class="status" id="progress"></div></div><nav class="tabs" aria-label="게임 메뉴"><button class="secondary active" data-tab="life">생활</button><button class="secondary" data-tab="planner">일정표</button><button class="secondary" data-tab="map">동네</button><button class="secondary" data-tab="growth">성장</button><button class="secondary" data-tab="relations">관계</button><button class="secondary" data-tab="phone" id="phoneTab">휴대전화</button><button class="secondary" data-tab="story">이야기</button><button class="secondary" data-tab="album">앨범</button></nav>
 <div id="intro" class="panel"><h2>🌸 프롤로그 · 새로운 시작</h2><div class="bubble" id="introText"></div><button id="introNext" type="button">계속하기</button></div><div id="life" class="panel active"><button type="button" id="yearReopen" hidden>365일 결산 다시 보기</button><div id="seasonBanner" class="season-banner" aria-live="polite"></div><div id="simStats" class="stat-card"></div></div><div id="planner" class="panel"><div class="stat-card"><h2>주간 일정표</h2><div id="weekPreview" class="week-grid"></div><div class="planner-title">오전 / 낮 / 오후 / 저녁</div><div class="row" id="schedule"></div><button id="runDay" type="button">오늘 일정 실행 · 다음 날로</button><div id="weekControls"><label for="planDay">편성할 날짜</label><select id="planDay"></select><button id="copyWeek" class="secondary" type="button">선택한 일정을 남은 7일에 복사</button><button id="runWeek" type="button">7일 일정 실행</button><button id="stopWeek" class="secondary hide" type="button">오늘까지만 진행</button></div></div><section class="stat-card"><h2>확정된 약속</h2><div id="upcomingBookings"></div></section></div>
 <div id="map" class="panel"><h2>연화동 둘러보기</h2><p class="muted-note">장소를 누르면 주변 풍경과 그 시간에 만날 수 있는 주민을 확인할 수 있어요.</p><div class="town-map" id="townMap"></div><div class="place-detail" id="placeDetail">지도에서 가고 싶은 장소를 선택해 보세요.</div><div class="row"><label for="mapTime">시간대</label><select id="mapTime" aria-label="방문 시간대"><option value="morning">아침</option><option value="noon">낮</option><option value="afternoon">오후</option><option value="evening">저녁</option></select></div></div><div id="growth" class="panel"><h2>나의 성장</h2><div id="career"></div></div>
 <div id="relations" class="panel"><h2>동네 사람들</h2><p class="muted-note">선물은 선택 사항이에요. 선물 없이 대화하고 친해져도 됩니다.</p><div id="giftFeedback" class="bubble hide" role="status"></div><section id="pairItemsPanel" aria-labelledby="pairItemsHeading" hidden><h3 id="pairItemsHeading">커플 아이템</h3><p id="pairItemsHint" class="muted-note"></p><div id="pairItemsList"></div></section><div id="relationships"></div><div id="giftPanel" class="gift-box hide"><b id="giftHeading">선물하기</b><label for="giftItem">어떤 선물을 줄까요?</label><select id="giftItem"></select><div class="row"><button id="gift" type="button">선물 전달</button><button class="secondary" id="cancelGift" type="button">선물하지 않기</button></div></div></div>
-<div id="phone" class="panel"><h2>휴대전화</h2><p class="muted-note">연락처를 교환한 주민과 메시지를 주고받을 수 있어요. 답장은 일정을 소모하지 않습니다.</p><div id="phoneContacts"></div><div id="phoneThread"></div></div><div id="album" class="panel"><h2>추억 앨범</h2><p class="muted-note">여러 회차에서 발견한 이야기를 모아 다시 볼 수 있어요. 잠긴 기록은 내용을 공개하지 않습니다.</p><div class="row album-tabs"><button id="albumEvents" class="secondary active">이벤트 도감</button><button id="albumEndings" class="secondary">엔딩 도감</button></div><label for="albumFilter">캐릭터</label><select id="albumFilter"></select><p id="albumCount" role="status"></p><div id="albumList" class="album-grid"></div></div><div id="yearFinale" class="panel" aria-labelledby="yearHeading"></div><div id="story" class="panel"><div id="storyScene">
+<div id="phone" class="panel"><h2>휴대전화</h2><p class="muted-note">연락처를 교환한 주민과 메시지를 주고받을 수 있어요. 답장은 일정을 소모하지 않습니다.</p><div id="phoneContacts"></div><div id="phoneThread"></div></div><div id="album" class="panel"><h2>추억 앨범</h2><p class="muted-note">여러 회차에서 발견한 이야기를 모아 다시 볼 수 있어요. 잠긴 기록은 내용을 공개하지 않습니다.</p><div class="row album-tabs"><button id="albumEvents" class="secondary active">이벤트 도감</button><button id="albumEndings" class="secondary">엔딩 도감</button></div><label for="albumFilter">캐릭터</label><select id="albumFilter"></select><p id="albumCount" role="status"></p><div id="albumList" class="album-grid"></div></div><div id="yearFinale" class="panel" aria-labelledby="yearHeading"></div><div id="story" class="panel"><section id="scheduleResult" aria-labelledby="scheduleResultTitle" hidden></section><div id="storyScene">
 <div id="storyArt" hidden></div>
+<div class="story-stage-header"><span id="storyLocation"></span><button id="storyLogOpen" type="button" aria-haspopup="dialog">대화 로그</button></div>
 <figure id="storyStanding" hidden><button id="standingZoom" type="button" aria-label="스탠딩 크게 보기" aria-haspopup="dialog">
 <img id="standingPortrait" alt="" decoding="async">
 <span id="standingName"></span><span class="standing-expand" aria-hidden="true">⤢</span></button></figure>
 <div id="storyParticipants" hidden></div>
-<div id="log" aria-live="polite" tabindex="0" aria-label="대화 기록"></div></div><div class="suggest row" id="suggest"></div><label for="message">대사 또는 행동</label><input id="message" placeholder="하고 싶은 말을 입력하세요"><button id="send" type="button">말하기</button><div class="row"><button class="secondary" id="next" class="hide" type="button">다음 장소로</button><button class="secondary" id="reset" type="button">처음부터</button></div><p class="status">선택지에 따라 관계와 사건이 달라집니다.</p></div></section><footer>저장 데이터는 이 브라우저에만 보관됩니다. API 비용 0원. · 캐릭터 설정 기준표: docs/character-bible.md</footer></div>
+<div id="storyPlayback">
+<div id="currentLine" aria-live="polite"></div>
+<button id="storyAdvance" type="button">계속 ▾</button>
+<div class="suggest row" id="suggest"></div>
+</div></div><label for="message">대사 또는 행동</label><input id="message" placeholder="하고 싶은 말을 입력하세요"><button id="send" type="button">말하기</button><div class="row"><button class="secondary" id="next" class="hide" type="button">다음 장소로</button><button class="secondary" id="reset" type="button">처음부터</button></div><p class="status">선택지에 따라 관계와 사건이 달라집니다.</p></div></section><footer>저장 데이터는 이 브라우저에만 보관됩니다. API 비용 0원. · 캐릭터 설정 기준표: docs/character-bible.md</footer></div>
+<dialog id="storyLogDialog" aria-labelledby="storyLogTitle">
+<div class="story-log-header"><h2 id="storyLogTitle">대화 로그</h2><form method="dialog"><button type="submit" autofocus>닫기</button></form></div>
+<div id="log" aria-label="현재 장면 대화 기록" tabindex="0"></div>
+</dialog>
 <dialog id="standingDialog" aria-labelledby="standingTitle"><div class="standing-display"><img id="standingDetail" alt="반신 일러스트" decoding="async"></div>
 <div class="standing-controls"><h2 id="standingTitle"></h2><button id="standingClose" class="secondary" type="button" autofocus>닫기</button></div></dialog>
 <dialog id="albumDialog" style="max-height:85vh;overflow:auto;width:min(92vw,620px);box-sizing:border-box;border:1px solid #d8dfd5;border-radius:16px"><h2 id="albumTitle"></h2><p class="muted-note">감상 전용 · 현재 일정과 관계에는 영향을 주지 않습니다.</p><div id="albumReplay"></div><button id="albumClose" class="secondary">닫기</button></dialog><dialog id="transferDialog" style="max-height:85vh;overflow:auto;width:min(92vw,650px);box-sizing:border-box"><h2>세이브 관리</h2><div id="slotList"></div><button id="slotNew">새 슬롯 저장</button><label style="display:block;margin:8px 0">세이브 파일(.sav, .json)을 슬롯으로 가져오기 <input id="slotFile" type="file"></label><p id="slotStatus" role="status"></p><hr><h3>다른 기기로 옮기기</h3><p>현재 진행을 파일로 저장해 다른 기기로 보내세요. 다른 기기에서 이 메뉴를 열고 받은 파일을 선택하면 이어서 플레이할 수 있어요.</p>
@@ -328,11 +486,11 @@ function compactSlotUnpack(value){
 
 const $=id=>document.getElementById(id), KEY='yeonhwa-romcom-v05';
 const scenes=[
-{place:'연화빌라 202호 앞',who:'서이준',intro:'이사 온 첫날. 203호 택배가 202호 현관을 가로막고 있다. 문이 열리더니 옆집 남자가 말한다.\n“그거 제 택배인데요.”',suggest:['문을 막고 있어서 옮기려고 했어요.','그쪽 택배 때문에 못 들어가잖아요.','훔치려다 들켰네요.']},
+{place:'연화빌라 202호 앞',who:'서이준',illustration:'villaHall',line:'“그거 제 택배인데요.”',intro:'이사 온 첫날. 203호 택배가 202호 현관을 가로막고 있다. 문이 열리더니 옆집 남자가 말한다.',suggest:['문을 막고 있어서 옮기려고 했어요.','그쪽 택배 때문에 못 들어가잖아요.','훔치려다 들켰네요.']},
 {place:'연화빌라 입구',who:'백지한',intro:'계약을 담당했던 연화부동산 중개인 백지한에게 연락이 온다. 입주 상태를 확인하러 잠시 들르겠다는 것이다. 잠시 뒤 현관에서 벨이 울린다.\n“어? 이준 씨, 새 이웃이랑 인사하셨어요?”\n서이준이 짧게 대답한다. “택배 때문에요.”',suggest:['두 분 원래 아는 사이예요?','집에 하자는 없는 거죠?','택배 때문에 벌써 친해졌네요.']},
-{place:'연화편의점',who:'한시우',intro:'편의점 앞에서 후드티 차림의 남자가 통화 중이다. 점원 임하나가 계산대에서 고개를 든다.\n“어서 오세요. 필요한 거 있으시면 말씀하세요.”\n남자가 통화를 끊자 임하나가 말한다. “시우 씨, 외상값은요?”',suggest:['저 사람 누구예요?','외상 얘기는 못 들은 걸로 할게요.','생수 어디 있어요?']},
-{place:'카페 오후 네 시',who:'강도윤',intro:'카페 사장이 메뉴판을 건넨다.\n“어서 오세요. 주문하시겠어요?”\n창가에 앉은 차유리가 노트북 화면을 보고 투덜거린다. “수정 요청이 또 왔네.”\n그때 한시우가 들어온다. “형, 나도 서비스.”\n“주문부터 해, 시우야.”',suggest:['아이스 아메리카노 주세요.','창가 자리 비어 있나요?','저분은 누구예요?']},
-{place:'연화빌라 202호',who:'서이준',intro:'밤이 되어 돌아온 현관 앞에 관리실에서 배포한 분리수거 안내문이 꽂혀 있다.\n맞은편에서 서이준이 쓰레기봉투를 들고 나온다. “아, 안녕하세요.”',suggest:['안녕하세요.','분리수거는 어디에 내놓나요?','그냥 집으로 들어간다.']}
+{place:'연화편의점',who:'한시우',illustration:'convenienceStore',intro:'편의점 앞에서 후드티 차림의 남자가 통화 중이다. 점원 임하나가 계산대에서 고개를 든다.\n“어서 오세요. 필요한 거 있으시면 말씀하세요.”\n남자가 통화를 끊자 임하나가 말한다. “시우 씨, 외상값은요?”',suggest:['저 사람 누구예요?','외상 얘기는 못 들은 걸로 할게요.','생수 어디 있어요?']},
+{place:'카페 오후 네 시',who:'강도윤',illustration:'cafeFour',intro:'카페 사장이 메뉴판을 건넨다.\n“어서 오세요. 주문하시겠어요?”\n창가에 앉은 차유리가 노트북 화면을 보고 투덜거린다. “수정 요청이 또 왔네.”\n그때 한시우가 들어온다. “형, 나도 서비스.”\n“주문부터 해, 시우야.”',suggest:['아이스 아메리카노 주세요.','창가 자리 비어 있나요?','저분은 누구예요?']},
+{place:'연화빌라 202호',who:'서이준',illustration:'villaHall-evening',intro:'밤이 되어 돌아온 현관 앞에 관리실에서 배포한 분리수거 안내문이 꽂혀 있다.\n맞은편에서 서이준이 쓰레기봉투를 들고 나온다. “아, 안녕하세요.”',suggest:['안녕하세요.','분리수거는 어디에 내놓나요?','그냥 집으로 들어간다.']}
 ];
 let state=null;
 const people=['유지안','서이준','강도윤','한시우','백지한','정태오','임하나','차유리','오세린','공재희'];const items=[{"name":"드립백 커피","cost":5000},{"name":"고양이 장난감","cost":8000},{"name":"작은 책","cost":7000},{"name":"간식","cost":3000},{"name":"고양이 습식 사료","cost":4000},{"name":"휴대용 손전등","cost":18000},{"name":"스페셜티 원두","cost":16000},{"name":"강아지 노즈워크 장난감","cost":12000},{"name":"커피 테이스팅 노트","cost":9000},{"name":"게임 패드","cost":48000},{"name":"키캡 세트","cost":22000},{"name":"과일 젤리","cost":3500},{"name":"수영 타월","cost":16000},{"name":"방수 파우치","cost":11000},{"name":"텀블러","cost":23000},{"name":"건축 사진집","cost":28000},{"name":"가죽 카드지갑","cost":45000},{"name":"디저트 세트","cost":12000},{"name":"문구 세트","cost":8000},{"name":"따뜻한 담요","cost":18000},{"name":"허브차","cost":6500},{"name":"색상 견본집","cost":26000},{"name":"스케치북","cost":9000},{"name":"디자인 소품","cost":15000},{"name":"동물 그림 엽서","cost":4000},{"name":"무향 핸드크림","cost":9000},{"name":"꽃다발","cost":25000},{"name":"스포츠 양말","cost":7000},{"name":"운동용 헤어밴드","cost":6000},{"name":"댄스 음악 앨범","cost":19000},{"name":"고급 향수","cost":85000},{"name":"넥타이","cost":39000},{"name":"커플 머그컵","cost":24000},{"name":"에너지바","cost":2500},{"name":"핑크 리본 헤어핀","cost":7000},{"name":"검정 레이스 초커","cost":12000},{"name":"토끼 인형 키링","cost":9000},{"name":"애니메이션 아크릴 스탠드","cost":18000},{"name":"핑크 마우스패드","cost":15000},{"name":"방송용 미니 조명","cost":29000},{"name":"딸기 우유","cost":1800},{"name":"고양이 발바닥 키캡","cost":6000}];const giftPrefs={"공재희":[["게임 패드","키캡 세트","핑크 리본 헤어핀","검정 레이스 초커","토끼 인형 키링","애니메이션 아크릴 스탠드","핑크 마우스패드","고양이 발바닥 키캡"],["과일 젤리","간식","방송용 미니 조명","딸기 우유"],["건축 사진집","넥타이"]],"서이준":[["고양이 습식 사료","고양이 장난감"],["휴대용 손전등","드립백 커피"],["게임 패드","고급 향수"]],"강도윤":[["스페셜티 원두","강아지 노즈워크 장난감","커피 테이스팅 노트"],["디저트 세트","작은 책"],["넥타이"]],"한시우":[["키캡 세트","게임 패드","과일 젤리"],["간식","에너지바"],["건축 사진집"]],"정태오":[["수영 타월","방수 파우치"],["텀블러","에너지바"],["고급 향수"]],"백지한":[["건축 사진집","가죽 카드지갑"],["드립백 커피","디저트 세트"],["커플 머그컵"]],"임하나":[["문구 세트","따뜻한 담요"],["허브차","디저트 세트"],["고급 향수"]],"차유리":[["색상 견본집","디자인 소품","스케치북"],["건축 사진집","작은 책"],["넥타이"]],"오세린":[["동물 그림 엽서","무향 핸드크림"],["허브차","작은 책"],["고급 향수"]],"유지안":[["스포츠 양말","운동용 헤어밴드","댄스 음악 앨범"],["에너지바","텀블러"],["넥타이"]]};function initSim(){if(!state.identity)state.identity={traits:{솔직함:0,신중함:0,다정함:0,장난기:0},background:null};if(!state.sim)state.sim={day:1,money:1200000,energy:100,intellect:20,affection:{},gifts:{}};const v=state.sim;v.skills=v.skills||{지성:v.intellect||20,창의성:0,표현력:0,기술력:0,생활력:0,사교성:0};v.experience=v.experience||{글쓰기:0,개발:0,디자인:0,카페:0};v.schedule=v.schedule||['아르바이트','글쓰기','휴식'];if(v.schedule.length===3)v.schedule.splice(2,0,'자유외출');v.skills.운동능력=v.skills.운동능력||0;v.skills.게임숙련도=v.skills.게임숙련도||0;v.weekPlans=v.weekPlans||{};v.encounters=v.encounters||[];v.journal=v.journal||[];v.freeVisitDay=v.freeVisitDay||0;v.topicRewards=v.topicRewards||{};v.met=v.met||{};v.talkCount=v.talkCount||{};v.lastTopics=v.lastTopics||{};v.storyUnlocked=v.storyUnlocked||{};v.personalEvents=v.personalEvents||{};v.finalEvents=v.finalEvents||{};v.symbolicGifts=v.symbolicGifts||{};v.confessions=v.confessions||{};v.romance=v.romance||{};v.schemaVersion=3;v.innerGrowth=v.innerGrowth||{};for(const k of ['공감능력','자기이해','자기주장','책임감','포용력'])if(!Number.isFinite(v.innerGrowth[k]))v.innerGrowth[k]=0;v.growthRecords=v.growthRecords||{};v.conflicts=v.conflicts||{};v.knownFacts=v.knownFacts||{};v.storyProgress=v.storyProgress||{};v.relationshipMemory=v.relationshipMemory||{};for(const p of people){const m=v.relationshipMemory[p]||(v.relationshipMemory[p]={});m.feelings=m.feelings||{longing:0,hurt:0,jealousy:0,security:0,awareness:0};m.address=m.address||{};m.preferences=m.preferences||{};m.history=m.history||[];m.facts=m.facts||{};for(const k of ['longing','hurt','jealousy','security','awareness'])if(!Number.isFinite(m.feelings[k]))m.feelings[k]=0;}for(const p of people)if(state.sim.affection[p]===undefined)state.sim.affection[p]=0;return state.sim}function memoryFor(p){const v=initSim();return v.relationshipMemory[p]}
@@ -6998,37 +7156,55 @@ function renderFarewell(ev,p){if(!ev.farewell)return false;const v=initSim(),s=s
 function renderCrossQuestion(ev){const v=initSim(),p=ev.person;$('progress').textContent='개인 이야기 · 지난번 편의점';add('이야기',p==='서이준'?'한시우의 이름이 나오자 이준이 잠시 말을 멈췄다. 지난번 편의점에서 보았던 표정이 떠올랐다.':'이준의 이름을 듣자 시우의 웃음이 조금 어색해졌다.');if(ev.crossDeferred){add(state.name,'다른 이야기를 한다.',true);choiceButton('일정 계속하기',finishEvent);return}choiceButton(p==='서이준'?'혹시 시우 씨랑 무슨 일 있었어요?':'혹시 이준 씨랑 무슨 일 있었어요?',()=>{if(ev.crossAsked||ev.crossDeferred)return;ev.crossAsked=true;save();renderChoiceEvent()});choiceButton('다른 이야기를 한다.',()=>{if(ev.crossAsked||ev.crossDeferred)return;ev.crossDeferred=true;v.crossDeferredDays=v.crossDeferredDays||{};v.crossDeferredDays[p]=v.day;save();renderChoiceEvent()})}
 function renderCrossIntro(ev){const v=initSim();$('progress').textContent='교차 이야기 · 어색한 인사';add('한시우','……안녕하세요, 형.');add('서이준','네.');add('한시우','요즘 잘 지내시죠?');add('서이준','뭐, 그렇죠.');add('이야기','한시우가 어색하게 웃었다. 서이준은 냉장고에서 음료를 꺼냈다.');if(ev.answered){add(state.name,ev.selected,true);for(const [p,line] of ev.crossReplies)add(p,line);choiceButton('일정 계속하기',finishEvent);return}for(const [label,replies] of [['두 사람에게 반갑게 인사한다.',[['한시우','어, 왔어요? 뭐 사러 왔어요?'],['서이준','안녕하세요.']]],['두 분은 원래 아는 사이예요?',[['한시우','아, 예전에 몇 번 뵀어요.'],['서이준','네. 그 정도예요.']]],['모른 척하고 물건을 고른다.',[['이야기','두 사람은 별다른 말을 나누지 않고 각자 계산대로 향했다.']]]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.crossReplies=replies;v.ijunSiwooIntro={day:v.day,choice:label};remember('서이준','cross-store','한시우와 어색하게 인사하는 모습을 봄');remember('한시우','cross-store','서이준과 어색하게 인사하는 모습을 봄');writeJournal('교차 이야기 · 서이준과 한시우의 어색한 인사');save();renderChoiceEvent()})}
 function renderJaeheeGift(ev){const v=initSim();$('progress').textContent='공재희 · 흰색 곰인형';add('이야기','집게에 매달린 흰색 곰인형이 경품 출구로 떨어졌다. 재희가 인형을 꺼내 당신에게 내밀었다.');add('공재희','이거 가져요. 나 집에 인형 너무 많아서.');if(ev.answered){add(state.name,ev.selected,true);add('공재희',ev.response);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,n] of [['고마워요. 잘 간직할게요.','웅ㅋㅋ 잃어버리지 마요.',3],['볼 때마다 재희 씨 생각나겠네요.','뭐야. ……그럼 더 잘 보이는 데 둬요.',4]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.response=reply;v.jaeheeBear={day:v.day,name:'흰색 곰인형'};remember('공재희','claw-bear','흰색 곰인형을 선물함');v.affection['공재희']=Math.min(999,v.affection['공재희']+n);if(n===4)socialRecord('공재희').interest++;writeJournal('공재희에게 흰색 곰인형을 받았다.');save();renderChoiceEvent();renderSim()})}
-function renderJaeheeIntro(ev){const v=initSim();$('progress').textContent='첫 만남 · 공재희';add('공재희','아싸ㅋㅋ 또 뽑았어.');add('공재희','왜요? 이거 갖고 싶어요?');if(ev.answered){add(state.name,ev.selected,true);add('공재희',ev.response);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,score] of [['인형뽑기 진짜 잘하시네요.','그쵸? 나 이거 좀 잘해요ㅋㅋ',3],['저도 뽑는 법 좀 알려 주세요.','어디 봐요. 일단 저 인형부터 노려 봐요.',3],['저 정도면 저도 뽑을 수 있겠는데요?','오? 해 봐요. 궁금한데ㅋㅋ',1]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.response=reply;v.jaeheeIntro={day:v.day,choice:label,affection:score};v.met['공재희']=true;v.affection['공재희']=score;v.talkCount['공재희']=1;socialRecord('공재희').lastSeen=v.day;writeJournal('공재희 · 오락실에서 처음 만났다');save();renderChoiceEvent();renderSim()})}
+function renderJaeheeIntro(ev){const v=initSim();$('progress').textContent='첫 만남 · 공재희';add('공재희','아싸ㅋㅋ 또 뽑았어.');add('공재희','왜요? 이거 갖고 싶어요?');if(ev.answered){add(state.name,ev.selected,true);add('공재희',ev.response);const delta=v.jaeheeIntro?.affection;if(delta)add('시스템','공재희 호감도 +'+delta);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,score] of [['인형뽑기 진짜 잘하시네요.','그쵸? 나 이거 좀 잘해요ㅋㅋ',3],['저도 뽑는 법 좀 알려 주세요.','어디 봐요. 일단 저 인형부터 노려 봐요.',3],['저 정도면 저도 뽑을 수 있겠는데요?','오? 해 봐요. 궁금한데ㅋㅋ',1]])choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.response=reply;v.jaeheeIntro={day:v.day,choice:label,affection:score};v.met['공재희']=true;v.affection['공재희']=score;v.talkCount['공재희']=1;socialRecord('공재희').lastSeen=v.day;writeJournal('공재희 · 오락실에서 처음 만났다');save();renderChoiceEvent();renderSim()})}
 const standingPortraitFiles={
  '공재희':'jaehee','유지안':'jian','차유리':'yuri','오세린':'serin','임하나':'hana',
  '정태오':'taeo','백지한':'jihan','한시우':'siwoo','강도윤':'doyun','서이준':'ijun'
 };
+const storyBustFiles=new Set(['ijun','hana','doyun','jaehee','jian','yuri','taeo','serin','jihan','siwoo']);
 const unavailablePortraits=new Set();
+const warmStoryPortraits=new Map();
+function storyPortraitSource(file){
+ return 'assets/story-busts/'+file+'.webp';
+}
+function preloadStoryPortrait(person){
+ const file=standingPortraitFiles[person];
+ if(!storyBustFiles.has(file)||unavailablePortraits.has(file)||warmStoryPortraits.has(file))return;
+ const img=new Image();
+ img.decoding='async';
+ img.fetchPriority='low';
+ warmStoryPortraits.set(file,img);
+ if(warmStoryPortraits.size>3)warmStoryPortraits.delete(warmStoryPortraits.keys().next().value);
+ img.src=storyPortraitSource(file);
+ img.decode().catch(()=>{if(warmStoryPortraits.get(file)===img)warmStoryPortraits.delete(file);});
+}
 function setStoryStanding(person){
- const frame=$('storyStanding'),scene=$('storyScene'),file=standingPortraitFiles[person];
- if(!file||unavailablePortraits.has(person)){
+ const frame=$('storyStanding'),scene=$('storyScene');
+ const file=standingPortraitFiles[person];
+ if(file)scene.dataset.person=person;
+ else delete scene.dataset.person;
+ if(!file||!storyBustFiles.has(file)||unavailablePortraits.has(file)){
   frame.hidden=true;
   delete frame.dataset.person;
-  delete scene.dataset.person;
   scene.classList.remove('has-standing');
   return;
  }
- if(!frame.hidden&&frame.dataset.person===person)return;
- frame.dataset.person=scene.dataset.person=person;
+ frame.dataset.person=person;
  $('standingName').textContent=person;
  $('standingZoom').setAttribute('aria-label',person+' 반신 일러스트 크게 보기');
  const img=$('standingPortrait');
- if(img.dataset.person!==person){
-  img.dataset.person=person;
-  img.src='assets/portraits/'+file+'.webp';
+ if(img.dataset.file!==file){
+  img.dataset.file=file;
+  img.style.visibility='hidden';
+  img.src=storyPortraitSource(file);
  }
  frame.hidden=false;
  scene.classList.add('has-standing');
 }
+$('standingPortrait').addEventListener('load',()=>{$('standingPortrait').style.visibility='';});
 $('standingPortrait').addEventListener('error',()=>{
- const person=$('standingPortrait').dataset.person;
- unavailablePortraits.add(person);
- if($('storyStanding').dataset.person===person)setStoryStanding(null);
+ unavailablePortraits.add($('standingPortrait').dataset.file);
+ setStoryStanding(null);
 });
 $('standingZoom').addEventListener('click',()=>{
  const person=$('storyStanding').dataset.person;
@@ -7040,40 +7216,125 @@ $('standingZoom').addEventListener('click',()=>{
  if(!dialog.open)dialog.showModal();
 });
 $('standingClose').addEventListener('click',()=>$('standingDialog').close());
+const indoorIllustrations={
+ arcadeRoom:['arcade','분홍빛과 파란빛 네온 아래 인형뽑기와 펀치 기계가 놓인 오락실'],
+ poolLobby:['pool-lobby','물결 무늬 안내 데스크와 대기 의자가 있는 수영센터 로비'],
+ policeSubstation:['police','파란 민원 접수대와 방문객 좌석이 보이는 연화파출소'],
+ danceStudio:['dance','한쪽 벽에 거울이 있고 마룻바닥이 깔린 댄스학원 연습실'],
+ realtyOffice:['realty','연화부동산의 계약 상담 테이블과 서류 선반'],
+ vetClinic:['vet','동물병원의 연두색 접수대와 보호자 대기석'],
+ cafeFour:['cafe','카페 오후 네 시의 카운터와 창가'],
+ convenienceStore:['convenience','연화편의점의 계산대와 음료 냉장고'],
+ villaHall:['villa-hall','연화빌라의 현관문과 계단이 보이는 복도']
+};
+const indoorLightSuffixes=['-morning','-noon','','-evening'];
+function indoorIllustration(id,slot){
+ const suffix=indoorLightSuffixes[slot]||'';
+ return id+suffix;
+}
 const sceneIllustrations={
+ communityClassroomEvening:{file:'assets/yeonhwa-community-classroom-evening.webp',alt:'창밖이 어두워지고 천장등이 켜진 연화동 문화센터 강의실'},
+ communityClassroom:{file:'assets/yeonhwa-community-classroom.webp',alt:'책상과 화이트보드가 있는 연화동 문화센터 강의실'},
+ campusGate:{file:'assets/yeonhwa-campus-gate.webp',alt:'대학 정문과 버스 정류장이 보이는 통학길'},
+ pcRoom:{file:'assets/yeonhwa-pc.webp',alt:'모니터와 키보드, 헤드셋이 놓인 PC방 좌석'},
+ smallPark:{file:'assets/yeonhwa-small-park.webp',alt:'빌라 사이 작은 공원의 미끄럼틀과 나무 아래 벤치'},
  autumnRiver:{file:'assets/autumn-river.webp',alt:'노을이 저문 연화천에 가로등과 단풍이 비치는 저녁 산책로'},
  autumnLodge:{file:'assets/autumn-lodge.webp',alt:'단풍이 보이는 숙소 창가와 따뜻한 조명 아래 찻잔 두 개'},
  summerBeach:{file:'assets/summer-beach.webp',alt:'여름휴가 바닷가에 파스텔빛 노을과 잔잔한 파도가 밀려오는 풍경'},
  yeonhwaRiverSunset:{file:'assets/yeonhwa-river-sunset.webp',alt:'녹음이 우거진 연화천 산책로와 다리 아래로 노을이 비치는 풍경'}
 };
+for(const [id,[file,alt]] of Object.entries(indoorIllustrations)){
+ for(const suffix of indoorLightSuffixes){
+  sceneIllustrations[id+suffix]={file:'assets/yeonhwa-'+file+suffix+'.webp',alt};
+ }
+}
+const seasonalTravelIds=['spring','summer','autumn','winter'];
+const skyIllustrations=['sky-morning','sky-noon','sky-afternoon','sky-evening'];
+const dateIllustrations=new Map([
+ ['영화관','date-cinema-indoor'],['서점','date-bookstore-indoor'],
+ ['전시회','date-exhibition-indoor'],['소품 공방','date-workshop-indoor'],
+ ['식물원','date-botanical-indoor'],['아쿠아리움','date-aquarium-indoor'],
+ ['놀이공원','date-amusement-indoor']
+]);
+const playerRoomIllustrations=['player-home-morning','player-home-day','player-home-afternoon','player-home-evening'];
+const portraitBackdrops={
+ 'festival-night':'연화천 위 밤하늘에서 터지는 연화제 불꽃',
+ 'christmas-evening':'저녁 시내 광장의 크리스마스트리와 멀리 모인 인파',
+ 'trip-spring-view':'늦은 아침 한국 소도시 골목에 핀 벚꽃',
+ 'trip-spring-lodge':'저녁 불이 켜진 벚꽃 여행 숙소',
+ 'trip-summer-view':'낮이 가까운 오전의 여름 바닷가',
+ 'trip-summer-lodge':'저녁 바다가 보이는 여름 여행 숙소',
+ 'trip-autumn-view':'늦은 아침 물가와 단풍길',
+ 'trip-autumn-lodge':'저녁 불이 켜진 단풍 여행 숙소',
+ 'trip-winter-view':'늦은 아침 눈 덮인 온천 마을',
+ 'trip-winter-lodge':'창밖 눈 덮인 마을이 보이는 겨울 숙소',
+ 'sky-morning':'옅은 복숭앗빛 아침 하늘',
+ 'sky-noon':'흰 구름이 떠 있는 낮의 파란 하늘',
+ 'sky-afternoon':'주황과 분홍빛 노을이 드리운 오후 하늘',
+ 'sky-evening':'해가 진 뒤의 짙푸른 하늘',
+ 'date-cinema-indoor':'스크린과 붉은 좌석이 보이는 영화관',
+ 'date-bookstore-indoor':'책 진열대와 서가가 있는 서점',
+ 'date-exhibition-indoor':'그림과 조각이 놓인 전시실',
+ 'date-workshop-indoor':'비즈와 공구가 놓인 소품 공방 작업대',
+ 'date-botanical-indoor':'조명 아래 초록 잎이 우거진 실내 식물원',
+ 'date-aquarium-indoor':'은빛 물고기 떼가 도는 푸른 대형 수조와 작은 전시 수조들',
+ 'date-amusement-indoor':'따뜻한 전구가 켜진 실내 회전목마',
+ 'player-home-morning':'아침 햇살이 드는 연화빌라 원룸',
+ 'player-home-day':'낮 햇빛이 드는 연화빌라 원룸',
+ 'player-home-afternoon':'오후 빛이 드는 연화빌라 원룸',
+ 'player-home-evening':'천장등이 켜진 저녁의 연화빌라 원룸'
+};
+for(const [id,alt] of Object.entries(portraitBackdrops)){
+ sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
+}
 function storyIllustration(ev,day,slot){
- if(ev.alleyDate)return null;
+ slot=ev.slot??slot??0;
+ const sky=skyIllustrations[slot]||skyIllustrations[0];
+ if(ev.alleyDate)return sky;
+ if(ev.festival)return 'festival-night';
+ if(ev.christmasEvent==='eve'||ev.christmasEvent==='day')return 'christmas-evening';
  const trip=ev.tripScene;
  if(trip){
-  // Keep the beach CG on the beach; hide it when the story moves indoors to the lodge.
-  if(trip.season===1){
-   if(trip.stage===2)return 'summerBeach';
-   if(trip.stage===1){
-    const outdoorScenes=trip.departureSlot===3?1:2;
-    return (trip.steps?.length||0)<outdoorScenes&&!trip.answer?'summerBeach':null;
-   }
+  const season=seasonalTravelIds[trip.season??1]||'summer';
+  if(trip.stage===2)return 'trip-'+season+'-view';
+  const step=trip.steps?.length||0;
+  const arrivesAtNight=trip.departureSlot===3;
+  if(ev.coupleChapter||trip.lodging||trip.night||trip.answer||step>=(arrivesAtNight?1:2)){
+   return 'trip-'+season+'-lodge';
   }
-  if(trip.season===2&&trip.stage===1&&(trip.steps?.length>=2||trip.answer))return 'autumnLodge';
-  return null;
+  if(arrivesAtNight||step===1)return 'sky-evening';
+  return 'trip-'+season+'-view';
  }
+ const place=ev.venue||ev.place;
+ if(dateIllustrations.has(place))return dateIllustrations.get(place);
+ if(place==='home'&&!ev.venue)return playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+ if(place==='pool'||place==='수영장')return indoorIllustration('poolLobby',slot);
+ if(place==='arcade'||place==='오락실')return indoorIllustration('arcadeRoom',slot);
+ if(place==='dance'||place==='댄스 학원')return indoorIllustration('danceStudio',slot);
+ if(place==='police'||place==='연화파출소')return indoorIllustration('policeSubstation',slot);
+ if(place==='center'||ev.programmingScene){
+  return slot===3?'communityClassroomEvening':'communityClassroom';
+ }
+ if(place==='campus'||campusMeeting(ev))return 'campusGate';
+ if(place==='pc'||place==='PC방')return 'pcRoom';
+ if(place==='park'||place==='작은 공원')return 'smallPark';
+ if(place==='realty'||place==='연화부동산')return indoorIllustration('realtyOffice',slot);
+ if(place==='clinic'||place==='동물병원')return indoorIllustration('vetClinic',slot);
+ if(place==='cafe'||place==='오후 네 시'||place==='카페 오후 네 시')return indoorIllustration('cafeFour',slot);
+ if(place==='store'||place==='연화편의점')return indoorIllustration('convenienceStore',slot);
  const riverside=ev.place==='river'||ev.venue==='연화천 산책';
  const season=seasonInfo(day).index;
  if(riverside&&season===2&&slot===3)return 'autumnRiver';
  // The photo-based summer river illustration is for clear, green riverside afternoons and sunsets.
  if(riverside&&season<=1&&(slot===2||slot===3)&&weatherFor(day).name!=='눈')return 'yeonhwaRiverSunset';
- return null;
+ return sky;
 }
 function illustrationFigure(id){
- const {file,alt}=sceneIllustrations[id],figure=document.createElement('figure'),img=document.createElement('img');
+ const {file,alt,width=1280,height=640}=sceneIllustrations[id],figure=document.createElement('figure'),img=document.createElement('img');
  figure.className='scene-art';
  img.alt=alt;
- img.width=1280;
- img.height=640;
+ img.width=width;
+ img.height=height;
  img.decoding='async';
  img.addEventListener('error',()=>{figure.hidden=true},{once:true});
  img.src=file;
@@ -7110,7 +7371,72 @@ function renderStoryParticipants(ev){
  label.textContent=participants.length?'함께 있는 사람 · '+participants.join(' · '):'';
  label.hidden=!participants.length;
 }
+function showScheduleResult(ev){
+ const root=$('scheduleResult');
+ const legacy=String(ev.description||'').match(/^DAY (\d+) 일정 결과(?:\n|$)/);
+ const result=ev.scheduleResult;
+ if((!result&&!legacy)||(!ev.careAnswer&&(ev.carePerson||healthRecord().carePending))){
+  root.hidden=true;
+  return false;
+ }
+ const v=initSim(),end=ev.careAnswer?scheduleTotals(v):result?.end||scheduleTotals(v),start=result?.start;
+ const slot=result?ev.slot??3:3;
+ root.style.backgroundImage='url("'+sceneIllustrations[skyIllustrations[slot]||skyIllustrations[3]].file+'")';
+ const resultWindow=document.createElement('div'),title=document.createElement('h2');
+ resultWindow.className='schedule-result-window';
+ title.id='scheduleResultTitle';
+ title.textContent='DAY '+(legacy?.[1]||ev.day)+' 일정 결과';
+ resultWindow.append(title);
+ const stats=document.createElement('dl');
+ const rows=[
+  ['돈',end.money,start?.money,'원'],['체력',end.energy,start?.energy,'/100'],
+  ...Object.entries(end.skills||{}).map(([key,value])=>[key,value,start?.skills?.[key],''])
+ ];
+ for(const [label,value,before,unit] of rows){
+  const term=document.createElement('dt'),amount=document.createElement('dd');
+  const delta=typeof before==='number'?value-before:null;
+  term.textContent=label;
+  amount.textContent=Number(value).toLocaleString('ko-KR')+unit;
+  if(delta){
+   const change=document.createElement('small');
+   change.className=delta>0?'schedule-gain':'schedule-loss';
+   change.textContent=(delta>0?'+':'−')+Math.abs(delta).toLocaleString('ko-KR');
+   amount.append(' ',change);
+  }
+  stats.append(term,amount);
+ }
+ resultWindow.append(stats);
+ const notes=result?.notes||String(ev.description).split('\n').slice(1);
+ if(ev.careAnswer===1){
+  const care=document.createElement('p');
+  care.textContent=ev.carePerson+'의 도움을 받아 체력을 회복했다.';
+  resultWindow.append(care);
+ }
+ if(notes.length){
+  const details=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ul');
+  summary.textContent='하루 기록';
+  for(const note of notes){
+   const item=document.createElement('li');
+   item.textContent=note;
+   list.append(item);
+  }
+  details.append(summary,list);
+  resultWindow.append(details);
+ }
+ const next=document.createElement('button');
+ next.type='button';
+ next.textContent='다음 일정으로';
+ next.addEventListener('click',()=>{if(initSim().activeEvent===ev)finishEvent()});
+ resultWindow.append(next);
+ root.replaceChildren(resultWindow);
+ root.hidden=false;
+ $('story').classList.add('showing-schedule-result');
+ switchTab('story');
+ return true;
+}
 function renderChoiceEvent(){setStoryStanding(null);departureTalkEvent=null;const v=initSim(),ev=v.activeEvent;if(!ev)return;
+if(showScheduleResult(ev))return;
+$('story').classList.remove('showing-schedule-result');
 if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&dateBook()[v.day]?.trip){
  v.activeEvent=null;
  save();
@@ -7133,6 +7459,7 @@ if((ev.dateEvent||ev.sharedLife)&&!ev.everydayBookingChecked&&vIsDating(p)){
   save();
  }
 }
+if(!p&&/^DAY \d+ 일정 결과/.test(ev.description)&&!ev.careAnswer)intro='';
 if(!ev.everydayArgument&&!ev.contactFollowup&&!ev.coupleIssue&&intro?.trim())add('이야기',intro);
 if(ev.weatherScene)add(p,ev.weatherScene.line);switchTab('story');
 if(ev.everydayArgument){renderEverydayArgument(ev);return}if(ev.doorVisit){renderDoorVisit(ev);return}if(ev.jihanScene){renderJihanScene(ev);return}if(ev.surpriseVisit){renderSurpriseVisit(ev);return}if(ev.anniversary){renderAnniversary(ev);return}if(ev.tripScene){renderTrip(ev);return}if(ev.sharedLife){renderSharedLife(ev);return}if(ev.nicknameScene){renderNickname(ev);return}if(ev.crushMeeting){renderCrushMeeting(ev);return}if(ev.friendCrush){renderFriendCrush(ev);return}if(ev.friendScene){renderFriendScene(ev);return}if(ev.npcLifeSupport){renderNpcLifeSupport(ev);return}if(ev.contactFollowup){renderContactFollowup(ev);return}if(ev.practiceScene){renderPracticeScene(ev);return}if(ev.programmingScene){renderProgrammingScene(ev);return}if(ev.assessmentMissed){add('시스템',ev.description);choiceButton('일정 계속하기',finishEvent);return}if(ev.professionStory){renderProfessionStory(ev);return}if(ev.volunteerEvent){renderVolunteer(ev);return}if(ev.professionEvent){renderProfession(ev);return}if(ev.developmentEvent){renderDevelopment(ev);return}if(ev.exMemory){renderExMemory(ev);return}if(ev.exBelonging){renderExBelonging(ev);return}if(ev.exAddress){renderExAddress(ev);return}if(ev.npcBreakup){renderNpcBreakup(ev);return}if(ev.exAfter){renderExAfter(ev);return}if(ev.exTalk){renderExTalk(ev);return}if(ev.multiDiscussion){renderMultiDiscussion(ev);return}if(ev.newConfession){renderNewConfession(ev);return}if(ev.breakup){renderBreakup(ev);return}if(ev.groupPartners){renderGroupDate(ev);return}if(ev.aftermath){renderAftermath(ev);return}if(ev.triangle&&!ev.dateEvent){if(renderTriangle(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.coupleIssue){renderCoupleIssue(ev);return}if(ev.coupleMorning){renderCoupleMorning(ev);return}if(ev.summerNight){renderSummerNight(ev);return}if(ev.speechOffer){renderSpeechOffer(ev);return}if(ev.flirtScene){renderFlirt(ev);return}if(ev.crossIntro){renderCrossIntro(ev);return}if(ev.jaeheeGift){renderJaeheeGift(ev);return}if(ev.jaeheeIntro){renderJaeheeIntro(ev);return}if(ev.conflictStage){renderConflict(ev);return}if(ev.christmasEvent){renderChristmas(ev);return}if(ev.attachment){renderAttachment(ev);return}if(ev.careerEvent){renderCareerEvent(ev);return}if(ev.birthdayParty){renderBirthdayParty(ev);return}if(ev.festival){renderFestival(ev);return}if(ev.reunion){if(renderReunion(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.dateEvent){showMatchingOnDate(ev);renderDateEvent(ev);return}if(ev.personalStory){renderPersonalStory(ev);return}if(ev.group){const g=ev.group;$('progress').textContent='함께하는 만남 · '+g.people.join(' · ');for(const [who,line] of g.lines)add(who,line);if(ev.answered){add(state.name,ev.selected,true);for(const [who,line] of ev.groupReply)add(who,line);for(const [who,d] of Object.entries(ev.groupDelta))if(d)add('시스템',who+' 호감도 '+(d>0?'+':'')+d);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,deltas] of g.options)choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.groupReply=reply;ev.groupDelta={};g.people.forEach((who,i)=>{const before=v.affection[who]||0;v.affection[who]=Math.max(0,Math.min(999,before+deltas[i]));ev.groupDelta[who]=v.affection[who]-before;v.talkCount[who]=(v.talkCount[who]||0)+1});writeJournal(g.people.join('·')+' · '+label);renderChoiceEvent();renderSim();save()});return}
@@ -14127,13 +14454,16 @@ function growthBeforeSchedule(v){
  if(v.lastGrowthSceneDay===v.day&&v.day<364)return false;
  return professionDiscoveryGate()||professionGate()||developmentGate();
 }
+function scheduleTotals(v){
+ return {money:v.money,energy:v.energy,skills:{...v.skills}};
+}
 function playDay(){const v=initSim();showFestivalNotice();if(document.getElementById('festivalNoticeDialog'))return;if(v.day===1||v.activeEvent||v.running||v.finished)return;
 v.pendingDayStart=v.day;
 // Travel owns both reserved days. Recheck town events after returning.
 if(!dateBook()[v.day]?.trip&&(christmasGate()||npcBreakupGate()||anniversaryGate()||nicknameGate()||startBookedAssessment()||crushGate()||confessionGate()||growthBeforeSchedule(v)||everydayArgumentGate()||exNewTriangleGate()||exAfterGate()))return;
 delete v.pendingDayStart;
 movePendingHomeVisits(v);
-v.running={slot:0,notes:[],plan:planFor(v.day).slice(),outing:false};v.activeEvent=null;advanceDay()}
+v.running={slot:0,notes:[],plan:planFor(v.day).slice(),outing:false,startTotals:scheduleTotals(v)};v.activeEvent=null;advanceDay()}
 const surpriseVisitVoices={"서이준":["우연인 척","이준이 약속 장소도 아닌 곳에서 기다리고 있었다. 손에 들고 있던 종이봉투를 슬쩍 내밀었다.","…지나가던 길이었어요. 아니, 사실 조금 돌아왔어요. 이거 좋아할 것 같아서.","이준 씨도 같이 먹어요.","…좋아요. 혼자 먹으라고 가져온 건 아니니까요.","봉투 안에는 작은 빵 두 개가 들어 있었다. 이준이 한쪽을 집어 들고 당신 옆에 섰다.","…오늘은 잠깐이라도 얼굴 봐서 좋네요.","그래요. 다음에 천천히 봐요."],"강도윤":["산책길의 발견","도윤이 작은 종이봉투를 들고 다가왔다. 봉투를 열자 달콤한 귤 향이 났다.","하하, 시장에서 맛있는 귤을 발견했는데 혼자 먹기 아까워서요. 얼굴도 보고 싶었고.","같이 하나씩 먹어요.","좋죠. 제가 먼저 하나 까 드릴까요?","도윤이 귤을 반으로 나눴다. 당신에게 한쪽을 건네며 웃었다.","오늘은 이거 전해 드리는 게 제일 기대됐어요.","하하, 바쁘신가 보네요. 다음에 같이 먹어요."],"한시우":["잠깐 얼굴만","시우가 손을 흔들며 다가왔다. 한 손에는 편의점 봉투가 들려 있었다.","앗, 발견! 지나가는 길에 신상 간식 샀는데 하나 더 샀어요. 그냥 보고 싶기도 했고.","같이 맛봐요.","오예! 맛없으면 같이 욕하기!","시우가 봉투에서 간식을 꺼냈다. 당신의 반응을 살피다가 소리 내 웃었다.","히히. 잠깐인데도 기분 좋아지네.","오케이! 오늘 할 일 잘하고 와요."],"정태오":["마중","태오가 익숙한 길목에 서 있었다. 당신을 발견하자 손목시계를 확인하고 다가왔다.","시간이 조금 남았습니다. 괜찮으시다면 잠깐 함께 걸으시겠습니까? 보고 싶었습니다.","좋아요. 조금만 같이 걸어요.","…감사합니다. 기다린 보람이 있군요.","태오가 나란히 걸으며 당신의 보폭에 맞췄다. 바람이 불자 바람이 오는 쪽으로 자리를 바꿨다.","오늘 하루도 수고하셨습니다.","알겠습니다. 다음에 뵙겠습니다. 무리하지 마십시오."],"백지한":["예정에 없던 만남","지한이 휴대전화를 내려놓고 당신에게 다가왔다. 평소보다 가벼운 옷차림이었다.","오늘은 일정이 일찍 끝났어요. 혹시 잠깐 시간을 빌려도 될까요? 그냥 보고 싶어서요.","잠깐은 괜찮아요.","좋네요. 예상에 없던 일 중에 제일 좋은 일이군요.","지한이 내 옆에 앉아 휴대전화를 뒤집어 놓았다. 무릎이 닿을 만큼 가까워서, 내가 조금 옆으로 자리를 비켜 줬다.","이렇게 잠깐 보는 것도 꽤 좋네요.","좋아요. 다음에 시간 맞춰요."],"임하나":["작은 간식","하나가 작은 봉투를 두 손으로 들고 서 있었다. 당신을 보자 한 걸음 다가왔다.","저… 이거 지나가다 맛있어 보여서 샀어요. 하나는 드리고 싶었어요.","고마워요. 같이 먹을까요?","……네! 사실 그러면 더 좋겠다고 생각했어요.","하나는 봉투를 조심스레 열었다. 당신이 맛을 보자 긴장했던 얼굴이 풀렸다.","오늘은 제가 먼저 찾아오길 잘했네요.","네. 다음에 여유 있을 때 같이 먹어요."],"차유리":["작은 선물","유리가 작은 종이봉투를 흔들며 다가왔다. 안에는 귀여운 스티커가 들어 있었다.","오, 마침 잘 만났다! 이거 보자마자 당신 생각나서 하나 사 왔어요.","고마워요. 같이 구경해요.","좋다! 어떤 게 제일 마음에 들어요?","유리가 봉투를 열어 스티커를 펼쳤다. 당신이 하나를 고르자 만족스럽게 웃었다.","오늘은 이거 전해 주려고 좀 돌아왔거든요.","오케이. 다음에 천천히 구경해요."],"오세린":["잠시 쉬어 가는 길","세린이 벤치 옆에 서서 당신에게 손을 흔들었다. 따뜻한 음료 두 잔을 들고 있었다.","아아, 잠깐 얼굴 보고 싶어서요. 부담되지 않으면 같이 쉬었다 갈까요?","좋아요. 잠깐 쉬어요.","으음, 잘 됐네요. 따뜻할 때 마셔요.","세린이 음료를 건넸다. 두 사람 사이로 잔잔한 바람이 지나갔다.","이렇게 짧은 시간도 소중하네요.","네. 오늘은 무리하지 말고 돌아가요."],"유지안":["맛있는 거 발견","지안이 종이봉투를 들고 활짝 웃으며 다가왔다. 갓 구운 빵 냄새가 풍겼다.","와우, 여기 진짜 맛있는 데 발견했어요! 하나 더 샀는데, 당신 생각나서요.","같이 먹고 가요.","좋아요! 아, 이거 진짜 맛있어야 되는데!","지안이 빵을 한 입 먹고 눈을 크게 떴다. 당신을 보며 환하게 웃었다.","아하하, 같이 먹으니까 더 맛있는 것 같아.","좋아요! 다음엔 따끈할 때 같이 사 먹어요."],"공재희":["그냥 보고 싶어서","재희가 모자 챙을 살짝 들어 올렸다. 작은 봉투를 뒤로 숨기고 있다가 당신에게 내밀었다.","헐ㅋㅋ 찾았다. 이거 귀여워서 샀는데 하나 더 있음. 아니 뭐… 그냥 보고 싶기도 했고.","고마워요. 잠깐 같이 있어요.","웅ㅋㅋ 좋다. 오늘 얼굴 봤다.","재희가 옆에 서서 당신의 표정을 살폈다. 평소보다 조용하게 웃었다.","……아 진짜 잠깐인데 좋네.","ㅇㅋ. 바쁘면 다음에 봐요."]};
 const partnerComfortVoices={"서이준":["아무 말 없이","이준이 한참 말없이 앉아 있었다. 평소보다 눈 밑이 어두웠다. 당신을 보자 들고 있던 책을 덮었다.","…오늘은 혼자 있고 싶지가 않네요. 별다른 얘기는 안 해도 되는데.","옆에 좀 앉아 있어도 돼요?","이준이 어깨를 살짝 맞댔다. 한참 지나서야 길게 숨을 내쉬었다.","…이렇게 있으니까 좀 낫네요.","…그냥 이것저것 생각이 많았어요. 들어 줘서 고마워요.","그래요. 오늘은 일찍 들어가 볼게요. 연락할게요."],"강도윤":["웃지 않아도 되는 날","도윤의 휴대전화가 울렸다. 화면에 뜬 이름을 확인한 그는 잠시 자리를 비웠다. 돌아왔을 때는 웃음기 없이 셔츠 소매만 만지작거리고 있었다.","하하… 아버지 쪽에서 연락이 왔어요. 가게 이야기인데, 정작 제가 어떻게 지내는지는 안 궁금하신가 봐요. 지금은 좀 솔직하게 얘기해도 될까요?","……잠깐만 안아 줄래요?","도윤이 조심스럽게 몸을 기댔다. 따뜻한 숨이 어깨에 닿고 긴장이 조금씩 풀렸다.","……고마워요. 제가 뭘 해 드리지 않아도 여기 있어 주시네요.","가게를 받은 게 고마운 일이라는 건 알아요. 그런데 그걸로 제 마음까지 정리해야 하는 건 아니잖아요. ……들어 줘서 고마워요.","좋아요. 오늘은 저도 제 마음부터 챙겨 볼게요."],"한시우":["웃음이 멎은 날","시우가 당신을 보며 웃으려다 말았다. 머리를 쓸어 넘기고 한숨을 삼켰다.","아, 오늘 좀 별로였어요. 웃긴 얘기 해 주려고 했는데 생각이 안 나네.","저기… 오늘은 그냥 안아 주면 안 돼요?","시우가 허락을 받고 가까이 와 이마를 잠시 어깨에 기댔다. 익숙한 스킨 향이 가까웠다.","……와, 진짜 좋다. 조금만 이러고 있을게요.","오늘은 제가 좀 속상했나 봐요. 얘기하니까 덜하네요.","오케이. 오늘은 일찍 잘게요. 걱정해 줘서 고마워요."],"정태오":["긴장이 풀리는 순간","태오가 손목시계를 풀어 주머니에 넣었다. 등을 곧게 펴고 있던 자세가 조금 느슨해졌다.","오늘은 생각보다 마음이 무거웠습니다. 지금은 해결책보다 잠시 쉬고 싶군요.","…손을 잡아 주시겠습니까?","태오가 손바닥을 내밀었다. 손을 맞잡자 굳었던 손가락이 천천히 풀렸다.","…감사합니다. 조금 안정되는군요.","말로 정리해 보니 조금 나아졌습니다. 들어 주셔서 감사합니다.","알겠습니다. 충분히 쉬도록 하겠습니다."],"백지한":["계획대로 되지 않는 날","지한이 휴대전화를 뒤집어 놓고 눈을 감았다. 평소와 달리 다음 일정을 확인하지 않았다.","오늘은 뭐 하나 마음대로 되지 않네요. 이런 얼굴 보여 주는 건 좀 부끄럽지만.","…잠시 기대도 괜찮을까요?","지한이 가까이 앉아 어깨에 조용히 기댔다. 향수 향이 옅게 남아 있었다.","…지금은 아무것도 정하지 않아도 될 것 같네요.","다 들어 주니까 좋네요. 꼭 해결해야 할 일처럼 생각하지 않아도 되겠어요.","좋아요. 오늘은 쉬고 다음에 만나요."],"임하나":["참지 않아도 돼요","하나가 가방 끈을 꼭 쥐었다. 괜찮다는 말을 하려던 입술이 잠시 떨렸다.","저… 오늘은 괜찮은 척하기가 조금 힘들어요. 그냥 누군가한테 말하고 싶었어요.","……저, 안아 달라고 해도 될까요?","하나가 조심스럽게 다가와 품에 안겼다. 어깨의 긴장이 조금씩 풀렸다.","……고마워요. 제가 먼저 부탁해도 되는 거였네요.","저도 제 이야기를 끝까지 해 보고 싶었어요. 들어 줘서 고마워요.","네. 오늘은 제 마음도 챙겨 볼게요."],"차유리":["잘하지 않아도 되는 날","유리가 손에 들었던 물건을 내려놓고 기지개를 켰다. 웃는 얼굴이 조금 지쳐 보였다.","오, 오늘은 진짜 별로였어요. 평소엔 그냥 넘기는데 오늘은 잘 안 되네요.","잠깐 어깨에 기대도 돼요?","유리가 가까이 앉아 가볍게 어깨에 머리를 기댔다. 머리카락이 소매에 스쳤다.","…좋다. 오늘은 좀 편하게 있어도 되겠네요.","말하고 보니까 그렇게까지 큰일은 아닌 것 같기도 하고요. 고마워요.","오케이. 오늘은 진짜 푹 쉴게요."],"오세린":["내 몫의 위로","세린이 잔을 두 손으로 감싼 채 잠시 눈을 감았다. 평소의 부드러운 미소가 조금 희미했다.","아아, 오늘은 마음이 좀 지치네요. 늘 괜찮다고 말하는 것도 가끔은 어렵군요.","으음, 잠깐 손을 잡아 주시겠어요?","세린이 두 손으로 내 손을 감싸 쥐었다. 내 손등을 덮은 손은 잔을 잡고 있었던 것처럼 따뜻했다.","……이런 위로는 참 따뜻하네요.","들어 주셔서 고마워요. 오늘은 제 마음도 돌보고 싶네요.","네. 오늘은 천천히 쉬어 볼게요."],"유지안":["조용한 얼굴","지안이 평소보다 작은 목소리로 인사했다. 밝게 웃으려다 당신 앞에서 그만두었다.","아, 오늘은 좀 힘들었어요. 괜히 신나는 척하고 싶진 않아서요.","……잠깐만 안아 줘도 돼요?","지안이 조심스럽게 다가왔다. 어깨에 닿은 숨이 한결 느려졌다.","……아, 좋다. 오늘은 이 정도면 됐어요.","말하고 나니까 좀 시원하다. 들어 줘서 정말 고마워요.","좋아요. 오늘은 맛있는 거 먹고 푹 잘게요."],"공재희":["장난 없는 목소리","재희가 휴대전화를 뒤집어 놓았다. 평소의 웃음 섞인 목소리와 달리 말끝이 조용했다.","아 오늘 좀 힘들었음. 그냥… 당신한테는 솔직하게 말하고 싶어서.","나 잠깐 어깨에 기대도 됨?","재희가 허락을 받고 어깨에 머리를 기댔다. 한동안 장난도 말도 없었다.","……좋네. 고마워요.","웅. 말하고 나니까 좀 괜찮아졌음. 들어 줘서 고마워요.","ㅇㅋ. 오늘은 좀 쉬고 나중에 톡할게요."]};
 const playfulCoupleVoices={"서이준":["예상 밖의 반격","이준이 당신을 잠깐 바라보다 입꼬리를 올렸다.","…오늘은 유난히 저만 쳐다보시네요. 그렇게 보고 싶었어요?","네. 더 가까이서 보고 싶은데요.","이준의 입꼬리가 멈췄다. 시선을 잠시 내렸다가 다시 올렸다.","……그렇게 바로 나오면 제가 할 말이 없잖아요.","이준 씨도 계속 보고 있었잖아요.","…들켰네요. 이번에는 제가 졌어요.","그냥 얼굴에 뭐 묻었나 봤어요.","…아. 그렇군요. 잠깐 기대했는데."],"강도윤":["뜻밖의 칭찬","도윤이 소매를 걷어 올리며 당신을 보았다.","하하, 오늘은 제가 좀 멋있어 보이지 않아요? 농담이에요.","농담 아닌데요. 정말 멋있어요.","도윤이 손을 멈췄다. 웃으려던 얼굴에 조금 난처한 미소가 번졌다.","……이런 건 예고하고 말해 주셔야죠. 저도 준비하게요.","오늘만요? 평소에도 멋있잖아요.","하하… 오늘은 제가 완전히 당했네요.","농담 잘하시네요.","하하, 그래도 웃어 주셨으니 성공이죠."],"한시우":["장난의 대가","시우가 당신을 빤히 보다가 장난스럽게 눈을 좁혔다.","엥? 오늘 왜 이렇게 귀엽지? 진짜 큰일 났네.","시우 씨도 귀여운데요. 좀 더 보고 싶어요.","시우가 웃음을 터뜨리려다 입을 다물었다. 귀가 서서히 붉어졌다.","와, 잠깐만요. 제가 먼저 놀리려고 한 건데!","제가 그렇게 좋아요?","히히. 네. 엄청 좋아요. 됐죠?","또 놀리는 거죠?","앗, 들켰다! 그래도 진짜예요."],"정태오":["정중한 농담","태오가 당신의 얼굴을 보고 잠시 고개를 갸웃했다.","오늘은 평소보다 표정이 밝으십니다. 저를 만나서 그렇다고 생각해도 되겠습니까?","물론이죠. 태오 씨 보려고 기다렸어요.","태오가 잠깐 말을 멈췄다. 단정하던 표정에 느린 미소가 번졌다.","…그렇게 솔직히 말씀하실 줄은 몰랐습니다.","태오 씨는 저 보고 기쁘지 않아요?","당연히 기쁩니다. 상당히요.","오늘 날씨가 좋아서요.","그렇습니까. 날씨 덕을 좀 봤군요."],"백지한":["여유의 균열","지한이 눈을 맞추며 여유롭게 웃었다.","오늘은 저한테 조금 더 반할 예정 없으세요?","이미 충분히 반했는데 더요?","지한이 잠시 눈을 깜빡였다. 손으로 입가를 가리며 웃었다.","……이건 예상 못 했는데요. 참 곤란하네요.","지한 씨가 먼저 더 반하면요?","좋아요. 그건 이미 진행 중이니까.","오늘은 그냥 편하게 놀아요.","좋죠. 괜히 욕심내지는 않을게요."],"임하나":["용기 낸 장난","하나가 당신을 바라보다 작게 웃었다.","저… 오늘은 제가 먼저 보고 싶었다고 하면 좀 놀랄까요?","저도요. 하나 씨가 먼저 말해 줘서 더 좋아요.","하나가 두 손으로 뺨을 가렸다. 손가락 사이로 웃음이 새어 나왔다.","……아, 제가 먼저 말했는데 왜 제가 더 부끄럽죠?","다음에도 먼저 말해 줘요.","네… 연습 안 해도 말할 수 있게 해 볼게요.","조금 놀랐어요.","그렇죠? 저도 제가 좀 신기해요."],"차유리":["시선의 방향","유리가 당신을 바라보며 장난스럽게 웃었다.","오, 오늘 예쁜 사람 옆에 있으니까 기분 좋은데요?","저도 예쁜 사람 옆이라 기분 좋아요.","유리가 눈을 크게 떴다가 웃음을 터뜨렸다. 괜히 머리카락을 귀 뒤로 넘겼다.","와, 이거 제가 먼저 당할 줄은 몰랐는데!","유리 씨가 웃으니까 더 예뻐요.","아, 그만! 오늘 얼굴 관리 망했다.","오늘 기분 좋은 일이 있나 봐요.","맞아요. 지금도 좋은 일 하나 추가됐고요."],"오세린":["미소가 멈춘 순간","세린이 턱을 괴고 당신을 보며 미소 지었다.","후후, 그렇게 바라보시면 제가 괜히 기대하게 되는데요.","기대해도 괜찮아요. 좋아서 보는 거예요.","세린이 잔을 내려놓았다. 미소는 그대로였지만 눈길이 잠깐 흔들렸다.","……아아, 제가 먼저 장난을 건 건데. 오늘은 제가 더 떨리네요.","세린 씨도 저 좋아하잖아요.","으음, 그렇지요. 숨길 생각은 없답니다.","그냥 편안해 보여서요.","아아, 그렇게 느껴 주셨다면 다행이에요."],"유지안":["먼저 웃은 사람","지안이 당신에게 장난스럽게 눈을 찡긋했다.","아하하! 오늘 저 좀 괜찮죠? 솔직하게 말해 봐요.","괜찮은 정도가 아니라 계속 보고 싶어요.","지안이가 고개를 돌려 옷깃을 만졌다. 그쪽 볼이 웃음을 참느라 불룩했다.","……아, 뭐야. 내가 먼저 물어봤는데.","지안 씨 지금 부끄러워요?","아하하! 네! 이건 인정해야겠다.","오늘 옷 잘 어울려요.","와우, 역시 오늘 이거 입길 잘했다!"],"공재희":["장난의 역습","재희가 휴대전화를 내려놓고 당신을 보며 히죽 웃었다.","헐ㅋㅋ 오늘 나 보고 싶어서 온 거 아님?","맞아요. 재희 씨 보고 싶어서 왔어요.","재희가 잠깐 웃음을 멈췄다. 입술을 꾹 다물다가 시선을 돌렸다.","……뭐야. 그렇게 바로 인정하면 나 좀 당황함.","재희 씨는요? 저 보고 싶었어요?","웅. 많이. …됐냐고ㅋㅋ.","그냥 지나가다가 왔어요.","헐ㅋㅋ 알겠음. 그래도 와서 좋다."]};
@@ -14629,7 +14959,14 @@ function advanceDay(){const v=initSim(),run=v.running;if(!run)return;repairPendi
 }if(v.money<20000||v.energy<10){run.notes.push('외출 약속 취소 · 비용 또는 체력 부족');delete dateBook()[v.day];run.slot++;continue}v.money-=20000;v.energy-=10;run.notes.push(d.p+' · '+dateVenue(d.p,d.venue)+' 외출 (-20,000원)');v.activeEvent={person:d.p,place:'home',description:dayLabels[run.slot]+' 약속 시간에 맞춰 도착했다.',venue:dateVenue(d.p,d.venue),day:v.day,slot:run.slot,dateEvent:true,dateDisclosed:!!d.disclosed,answered:false};socialRecord(d.p).lastSeen=v.day;delete dateBook()[v.day];save();renderChoiceEvent();return}if(a==='자유외출'){const h=healthRecord();h.fatigue=Math.min(100,h.fatigue+4);run.outing=true;save();drawTown();switchTab('map');return}const result=runActivity(a);run.notes.push(dayLabels[run.slot]+' · '+result.note);const practice=practiceSceneFor(a,result);if(practice){v.activeEvent=practice;save();renderChoiceEvent();return}if(result.programmingScene){v.activeEvent={person:'서이준',place:result.place,day:v.day,slot:v.slot,description:result.note,programmingScene:result.programmingScene};save();renderChoiceEvent();return}if(result.volunteer){v.activeEvent={place:'park',day:v.day,description:'봉사활동에 참여했다.',volunteerEvent:{guests:volunteerGuests()}};save();renderChoiceEvent();return}if(a==='대학 수업'&&state.job==='대학생'&&v.jaeheeIntro&&v.slot===1&&!npcLifeBusy('공재희',v.day,v.slot)&&!result.jobEvent&&!result.person&&Math.random()<.22){showEvent('campus','수업을 마치고 나오다가 모자와 마스크를 쓴 공재희를 발견했다.','공재희',a);return}if(result.jobEvent){const e=result.jobEvent;showEvent(a==='대학 수업'&&e[0]==='임하나'?'campus':'work',result.note+'\n\n'+(relationshipTier(e[0])>=1?(a==='대학 수업'?'수업을 마치고 대학 근처에서 '+e[0]+'과 다시 마주쳤다.':e[0]+'과 업무 중 다시 마주쳤다.'):e[2]),e[0],a,e);return}if(result.person){showEvent(result.place,result.note+'\n\n'+(['아르바이트','카페 실습'].includes(a)&&result.person==='강도윤'?(familiarEncounter('강도윤')?familiarEncounterLine('cafe','강도윤',v.day,v.slot||0):'일을 마치자 강도윤이 카운터에서 고개를 들었다.'):' '+arrivalText(result.place,result.person)),result.person,a);return}if(doorHomeActivities.has(a)&&result.place==='home'&&startDoorVisit('home',result.note))return;
 if(startSurpriseVisit(a,result)||meetNeighborAfterActivity(a,result))return;run.slot++}
 if(startDoorVisit(doorHomeActivities.has(run.plan[3])?'home':'return'))return;
-const completed=v.day,notes=run.notes.slice();npcLifeTick(completed);crushNight(completed);emotionNight(completed);coupleIssueNight(completed);triangleReportNight(completed);aftermathNight(completed);exNight(completed);breakupNight(completed);if(healthRecord().fatigue>=65)developmentRecord().fatigueDays[completed]=true;healthNight(completed,run,notes);if(deliverPhone(completed))notes.push('휴대전화 · 새 메시지가 도착했다.');const beforeSleep=v.energy;v.energy=Math.min(100,v.energy+(healthRecord().sickDays?35:60));notes.push('수면 · 체력 +'+(v.energy-beforeSleep)+' ('+v.energy+'/100)');v.money-=10000;notes.push('기본 생활비 -10,000원');householdNight(completed,notes);if(state.job==='회사원'&&calendarDate(completed).last){v.money+=2400000;notes.push('월급 입금 +2,400,000원')}if(calendarDate(completed).last){v.money-=550000;notes.push('월세 및 관리비 -550,000원')}if(v.money<0)notes.push('생활비 부족 · 미납액 '+(-v.money).toLocaleString()+'원 (다음 수입에서 충당)');delete v.weekPlans[completed];v.running=null;v.slot=0;if(completed>=365)v.finished=true;else v.day++;writeJournal('DAY '+completed+' 일정 결과\n'+notes.join('\n'));if(completed>=365){v.activeEvent={place:'home',description:'2월 28일, 마지막 하루.',christmasEvent:'ending',day:v.day};save();renderChoiceEvent()}else if(v.overnightPending?.day===completed){const {p,loveNight,loveRoute}=v.overnightPending;delete v.overnightPending;v.activeEvent={place:'home',person:p,day:v.day,description:'다음 날 아침.',coupleMorning:true,loveNight,loveRoute};v.weekEnd=null;save();renderChoiceEvent()}else showEvent('home','DAY '+completed+' 일정 결과\n'+notes.join('\n'),null);renderSim();syncSchedule();drawTown()}
+const completed=v.day,notes=run.notes.slice();npcLifeTick(completed);crushNight(completed);emotionNight(completed);coupleIssueNight(completed);triangleReportNight(completed);aftermathNight(completed);exNight(completed);breakupNight(completed);if(healthRecord().fatigue>=65)developmentRecord().fatigueDays[completed]=true;healthNight(completed,run,notes);if(deliverPhone(completed))notes.push('휴대전화 · 새 메시지가 도착했다.');const beforeSleep=v.energy;v.energy=Math.min(100,v.energy+(healthRecord().sickDays?35:60));notes.push('수면 · 체력 +'+(v.energy-beforeSleep)+' ('+v.energy+'/100)');v.money-=10000;notes.push('기본 생활비 -10,000원');householdNight(completed,notes);if(state.job==='회사원'&&calendarDate(completed).last){v.money+=2400000;notes.push('월급 입금 +2,400,000원')}if(calendarDate(completed).last){v.money-=550000;notes.push('월세 및 관리비 -550,000원')}if(v.money<0)notes.push('생활비 부족 · 미납액 '+(-v.money).toLocaleString()+'원 (다음 수입에서 충당)');delete v.weekPlans[completed];v.running=null;v.slot=0;if(completed>=365)v.finished=true;else v.day++;writeJournal('DAY '+completed+' 일정 결과\n'+notes.join('\n'));if(completed>=365){v.activeEvent={place:'home',description:'2월 28일, 마지막 하루.',christmasEvent:'ending',day:v.day};save();renderChoiceEvent()}else if(v.overnightPending?.day===completed){const {p,loveNight,loveRoute}=v.overnightPending;delete v.overnightPending;v.activeEvent={place:'home',person:p,day:v.day,description:'다음 날 아침.',coupleMorning:true,loveNight,loveRoute};v.weekEnd=null;save();renderChoiceEvent()}else{
+ v.activeEvent={
+  place:'home',day:completed,slot:3,
+  description:'DAY '+completed+' 일정 결과\n'+notes.join('\n'),
+  scheduleResult:{notes,start:run.startTotals,end:scheduleTotals(v)}
+ };
+ save();renderChoiceEvent();
+}renderSim();syncSchedule();drawTown()}
 
 let selectedGiftTarget=null;
 function exerciseEncounter(a){const v=initSim();const pool=a==='수영';const candidates=pool?['정태오']:a==='러닝'?['유지안','강도윤']:['강도윤','유지안','임하나'];const chance=pool?.36:.42;const roll=Math.random();if(roll>chance)return '오늘은 아는 사람을 마주치지 않았다.';const person=candidates[Math.floor(Math.random()*candidates.length)];const first=!v.met[person];v.met[person]=true;v.affection[person]=Math.min(999,(v.affection[person]||0)+(first?3:1));v.encounters.push({day:v.day,person,activity:a});const desc=person==='정태오'?'수영을 마치고 나오는 정태오와 마주쳤다.':person==='유지안'?'러닝 중인 유지안과 인사를 나눴다.':person==='강도윤'?'반려견과 산책 중인 강도윤을 만났다.':'강변에서 잠시 쉬고 있는 임하나를 만났다.';return desc+' '+person+' 호감도 +'+(first?3:1)+(first?' · 첫 만남!':'')}
@@ -15421,13 +15758,102 @@ function dialogueExpression(who,label){
  face.style.backgroundPosition=(frame*25)+'% 0';
  return face;
 }
+const storyLog=$('log');
+let visibleStoryLine=null;
+let storyPlaybackKey,storyPlaybackLines=[];
+function isInlineStoryAffection(line){
+ return Boolean(line?.dataset.affection && line.previousElementSibling);
+}
+function nextStoryLine(line){
+ let next=line?.nextElementSibling;
+ while(isInlineStoryAffection(next))next=next.nextElementSibling;
+ return next;
+}
+
+function renderStoryPlayback(){
+ $('storyLocation').textContent=$('where').textContent;
+ const current=$('currentLine');
+ const ev=state?.sim?.activeEvent;
+ const key=ev??state?.scene;
+ const lines=Array.from(storyLog.children).filter(line=>!isInlineStoryAffection(line));
+ if(key!==storyPlaybackKey){
+  visibleStoryLine=lines[0]||null;
+ }else if(!storyLog.contains(visibleStoryLine)){
+  const previous=storyPlaybackLines.indexOf(visibleStoryLine);
+  let common=0;
+  while(common<lines.length&&common<storyPlaybackLines.length&&
+        lines[common].dataset.voice===storyPlaybackLines[common].dataset.voice&&
+        lines[common].textContent===storyPlaybackLines[common].textContent)common++;
+  const appended=common===storyPlaybackLines.length&&lines.length>common;
+  const index=appended&&previous===common-1?common:Math.max(0,Math.min(previous,common,lines.length-1));
+  visibleStoryLine=lines[index]||null;
+ }
+ storyPlaybackKey=key;
+ storyPlaybackLines=lines;
+ if(current.firstElementChild?.sourceLine!==visibleStoryLine){
+  current.replaceChildren();
+  if(visibleStoryLine){
+   const line=visibleStoryLine.cloneNode(true);
+   line.hidden=false;
+   line.sourceLine=visibleStoryLine;
+   current.append(line);
+   setStoryStanding(line.dataset.voice==='npc'?line.querySelector('strong').textContent:null);
+  }else{
+   setStoryStanding(null);
+  }
+ }
+ for(const marker of current.querySelectorAll('.story-affection'))marker.remove();
+ for(let notice=visibleStoryLine?.nextElementSibling;isInlineStoryAffection(notice);notice=notice.nextElementSibling){
+  const marker=document.createElement('div');
+  marker.className='story-affection';
+  marker.dataset.direction=notice.dataset.affection.startsWith('-')?'down':'up';
+  marker.textContent=notice.querySelector('.dialogue-text').textContent;
+  current.append(marker);
+ }
+ const nextLine=nextStoryLine(visibleStoryLine);
+ const currentSpeaker=visibleStoryLine?.dataset.voice==='npc'?visibleStoryLine.querySelector('strong').textContent:null;
+ for(let line=nextLine;line;line=nextStoryLine(line)){
+  if(line.dataset.voice!=='npc')continue;
+  const speaker=line.querySelector('strong').textContent;
+  if(speaker!==currentSpeaker){
+   preloadStoryPortrait(speaker);
+   break;
+  }
+ }
+ $('storyAdvance').hidden=!nextLine;
+ $('storyLogOpen').disabled=!visibleStoryLine;
+ $('story').classList.toggle('reading-script',Boolean(nextLine));
+}
+
+new MutationObserver(renderStoryPlayback).observe(storyLog,{childList:true});
+$('storyAdvance').addEventListener('click',()=>{
+ const next=nextStoryLine(visibleStoryLine);
+ if(!next)return;
+ visibleStoryLine=next;
+ renderStoryPlayback();
+ if($('storyAdvance').hidden){
+  const action=$('suggest').querySelector('button:not(:disabled)');
+  (action||$('storyLogOpen')).focus({preventScroll:true});
+ }
+});
+$('storyLogOpen').addEventListener('click',()=>{
+ const firstUnread=nextStoryLine(visibleStoryLine);
+ let unread=false;
+ for(const line of storyLog.children){
+  if(line===firstUnread)unread=true;
+  line.hidden=unread;
+ }
+ $('storyLogDialog').showModal();
+ storyLog.scrollTop=storyLog.scrollHeight;
+});
 function add(who,text,me=false,typed=false,expression,prepared=false){
  const ev=state?.sim?.activeEvent,log=$('log');
  if(!prepared)text=storyLine(who,text,me,typed,ev);
  const npc=!me&&people.includes(who);
- if(npc&&!(ev?.carePerson||/^DAY \d+ 일정 결과/.test(ev?.description||'')))setStoryStanding(who);
  const el=document.createElement('div');
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
+ const affection=who==='시스템'&&String(text).match(/ 호감도 ([+-]\d+)$/);
+ if(affection)el.dataset.affection=affection[1];
  el.className='bubble'+(me?' me':'');const title=document.createElement('strong');title.textContent=who;const body=document.createElement('span');body.className='dialogue-text';body.textContent=text;
  const face=npc&&dialogueExpression(who,expression);
  if(face){el.classList.add('has-expression');el.append(face)}
@@ -15439,7 +15865,7 @@ const introReplies=[
 [['강도윤','“네, 아이스 아메리카노 한 잔이요. 잠시만 기다려 주세요.”',1],['강도윤','“네, 창가 끝자리는 비어 있어요. 편하게 앉으세요.”',1],['강도윤','“노트북 쓰는 분은 유리 씨고, 방금 들어온 친구는 시우예요. 둘 다 단골이죠.”',2]],
 [['서이준','“네. 이사는 다 마치셨어요?”',1],['서이준','“빌라 뒤쪽에 분리수거장이 있어요. 현관 나가서 왼쪽으로 돌아가시면 됩니다.”',2],['이야기','가볍게 목례하고 집으로 들어왔다.',0]]
 ];
-function scene(){setStoryStanding(null);renderStoryParticipants(null);renderStoryIllustration(null);const v=initSim();if(v.day>1){$('next').classList.add('hide');switchTab('life');return}v.activeEvent=null;v.introChoices=v.introChoices||{};$('next').classList.remove('hide');renderSim();syncSchedule();switchTab('story');const n=state.scene,s=scenes[n];$('where').textContent=s.place;$('clock').textContent='DAY 01 · '+['14:00','14:20','16:00','17:00','21:00'][n];$('progress').textContent=(n+1)+' / '+scenes.length+' 장면';$('log').innerHTML='';add('이야기',s.intro);$('suggest').innerHTML='';const chosen=v.introChoices[n];$('next').disabled=chosen===undefined;for(const [i,t] of s.suggest.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t;b.disabled=chosen!==undefined;b.addEventListener('click',()=>{if(v.introChoices[n]!==undefined)return;v.introChoices[n]=i;const [p,response,delta]=introReplies[n][i];const key='intro-choice:'+n;if(!v.topicRewards[key]){v.topicRewards[key]=true;if(people.includes(p)){v.met[p]=true;v.talkCount[p]=(v.talkCount[p]||0)+1;v.affection[p]=Math.max(0,Math.min(999,(v.affection[p]||0)+delta))}}save();scene()});$('suggest').append(b)}if(chosen!==undefined){const [p,response]=introReplies[n][chosen];add(state.name,s.suggest[chosen],true);add(p,response)}$('next').textContent=n===scenes.length-1?'첫날 마치기':'다음 장소로';save()}
+function scene(){$('scheduleResult').hidden=true;$('story').classList.remove('showing-schedule-result');setStoryStanding(null);renderStoryParticipants(null);renderStoryIllustration(null);const v=initSim();if(v.day>1){$('next').classList.add('hide');switchTab('life');return}v.activeEvent=null;v.introChoices=v.introChoices||{};$('next').classList.remove('hide');renderSim();syncSchedule();switchTab('story');const n=state.scene,s=scenes[n];renderStoryIllustration(s.illustration);$('where').textContent=s.place;$('clock').textContent='DAY 01 · '+['14:00','14:20','16:00','17:00','21:00'][n];$('progress').textContent=(n+1)+' / '+scenes.length+' 장면';$('log').innerHTML='';add('이야기',s.intro);if(s.line)add(s.who,s.line);$('suggest').innerHTML='';const chosen=v.introChoices[n];$('next').disabled=chosen===undefined;for(const [i,t] of s.suggest.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t;b.disabled=chosen!==undefined;b.addEventListener('click',()=>{if(v.introChoices[n]!==undefined)return;v.introChoices[n]=i;const [p,response,delta]=introReplies[n][i];const key='intro-choice:'+n;if(!v.topicRewards[key]){v.topicRewards[key]=true;if(people.includes(p)){v.met[p]=true;v.talkCount[p]=(v.talkCount[p]||0)+1;const before=v.affection[p]||0;v.affection[p]=Math.max(0,Math.min(999,before+delta));(v.introAffection||(v.introAffection={}))[n]=v.affection[p]-before}}save();scene()});$('suggest').append(b)}if(chosen!==undefined){const [p,response]=introReplies[n][chosen];add(state.name,s.suggest[chosen],true);add(p,response);const change=v.introAffection?.[n];if(change)add('시스템',p+' 호감도 '+(change>0?'+':'')+change)}$('next').textContent=n===scenes.length-1?'첫날 마치기':'다음 장소로';save()}
 function reply(t){
  t=String(t||'').trim();if(!t)return;
  const current=initSim(),active=current.activeEvent;

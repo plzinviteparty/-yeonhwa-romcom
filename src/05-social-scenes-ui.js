@@ -251,7 +251,7 @@ function storyIllustration(ev,day,slot){
  }
  if(place==='우리 집 홈데이트')return playerRoom;
  if(place==='home'&&!ev.venue){
-  if(ev.description?.includes(placeArrival.home))return indoorIllustration('villaHall',slot);
+  if(ev.villaNeighbor||ev.description?.includes(placeArrival.home))return indoorIllustration('villaHall',slot);
   return playerRoom;
  }
  if(place==='pool'||place==='수영장')return indoorIllustration('poolLobby',slot);

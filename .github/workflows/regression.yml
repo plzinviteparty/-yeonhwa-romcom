@@ -31,6 +31,20 @@ jobs:
               await page.getByRole('heading',{name:'이벤트 발생 추적'}).waitFor();
               if(errors.length)throw Error(errors.join('\n'));
               console.log('Browser startup and debug dialog passed');
+              await page.locator('dialog[open]').getByRole('button',{name:'닫기',exact:true}).click();
+              await page.locator('#birthday').fill('06-02');
+              await page.locator('#start').click();
+              await page.locator('#game').waitFor({state:'visible'});
+              for(let i=0;i<100;i++){
+                let acted=false;
+                for(const selector of ['#introNext','#storyAdvance','#suggest button:visible','#next']){
+                  const b=page.locator(selector).first();
+                  if(await b.count()&&await b.isVisible()&&await b.isEnabled()){await b.click();acted=true;break;}
+                }
+                if(!acted)break;
+              }
+              if(errors.length)throw Error(errors.join('\\n'));
+              console.log('New game and initial scene interactions passed');
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

@@ -137,6 +137,20 @@ jobs:
                 return report;
               });
               console.log('Career ending and assessment record checks',JSON.stringify(careerReport));
+              const comboReport=await annual.evaluate(()=>{
+                const c=__annual.career,v=__annual.get(),r=c.record();
+                const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills};
+                try{
+                  const results=[];
+                  for(const [name,a] of Object.entries(c.routes)){
+                    r.target=name;r.prepared=true;r.counts[a[0]]=a[1];v.skills[a[2]]=a[3];r.volunteerDays=[1,2,3,4];v.skills.운동능력=Math.max(v.skills.운동능력||0,50);
+                    const ending=c.ending();if(!ending?.ready||!ending.line)throw Error('Missing career epilogue: '+name);
+                    results.push(name);
+                  }
+                  return results;
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);}
+              });
+              console.log('Career epilogue text checks',JSON.stringify(comboReport));
               let result;
               for(let i=0;i<6000;i++){
                 result=await annual.evaluate(()=>{const v=__annual.get();return {day:v.day,finished:!!v.finished,active:!!v.activeEvent,keys:Object.keys(v.activeEvent||{}),running:!!v.running,outing:!!v.running?.outing}});

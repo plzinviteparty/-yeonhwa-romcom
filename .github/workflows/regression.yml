@@ -45,6 +45,18 @@ jobs:
               }
               if(errors.length)throw Error(errors.join('\\n'));
               console.log('New game and initial scene interactions passed');
+              const careerSource=require('fs').readFileSync('src/04-phone-messages.js','utf8');
+              const routesText=careerSource.match(/const professionRoutes=(\{[^\n]+?\}),professionCombos=/)?.[1];
+              const ruleText=careerSource.match(/function professionReadyRule\([^\n]+/ )?.[0];
+              if(!routesText||!ruleText)throw Error('Career definitions missing');
+              const routes=JSON.parse(routesText),ready=eval('('+ruleText+')');
+              for(const [name,a] of Object.entries(routes)){
+                const vol=a[0]==='반려견 돌봄 실습'?4:0,fit=a[0]==='공직 시험 준비'?50:0;
+                if(!ready(a,a[1],a[3],vol,fit)||ready(a,a[1]-1,a[3],vol,fit)||ready(a,a[1],a[3]-1,vol,fit))throw Error('Career threshold: '+name);
+                if(vol&&ready(a,a[1],a[3],vol-1,fit))throw Error('Volunteer threshold: '+name);
+                if(fit&&ready(a,a[1],a[3],vol,fit-1))throw Error('Fitness threshold: '+name);
+              }
+              console.log('Career threshold checks passed',Object.keys(routes).length);
               const fs=require('fs');
               const html=fs.readFileSync('index.html','utf8');
               const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
@@ -124,6 +136,7 @@ jobs:
                 if(annualErrors.length)throw Error(annualErrors.join('\\n'));
               }
               console.log('Annual progression probe',JSON.stringify(result));
+              if(!result?.finished)throw Error('Annual progression did not reach ending: '+JSON.stringify(result));
               if(annualErrors.length)throw Error(annualErrors.join('\\n'));
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});

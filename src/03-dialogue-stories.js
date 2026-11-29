@@ -936,5 +936,41 @@ function showEvent(place,description,person,activity,jobEvent){$('next').disable
  if(x)v.activeEvent.everydayArgument={mode:'encounter',issueDay:x.day,exit:x.exit,resumed:x.status==='space'};
  else v.activeEvent.coupleIssue=true;
  socialRecord(person).lastSeen=v.day;save();renderChoiceEvent();return}if(person&&!jobEvent&&aftermathRecord(person)&&aftermathRecord(person).status!=='friend'){v.activeEvent.aftermath=true;socialRecord(person).lastSeen=v.day;save();renderChoiceEvent();return}const conflict=conflictStage(person,place,jobEvent);if(conflict){v.activeEvent.conflictStage=conflict;v.activeEvent.description=conflict==='start'?'차유리가 가게에 관한 이야기를 꺼냈다.':conflict==='reflect'?'카페에 들어섰다.':conflict==='awkward'?'익숙한 얼굴이 보인다.':'차유리가 지난번 이야기를 다시 꺼냈다.';if(person)socialRecord(person).lastSeen=v.day;save();renderChoiceEvent();return}if(!person&&!jobEvent&&v.running&&v.running.plan[v.running.slot]==='자유외출'){const ex=exPlaceCandidate(place,v.day);if(ex){v.activeEvent.exMemory={person:ex};save();renderChoiceEvent();return}}if(person&&unresolvedOutingConflict(person)&&!jobEvent){v.activeEvent.conflictStage='awkward';v.activeEvent.description='유리가 이쪽을 보고 걸음을 늦췄다.';save();renderChoiceEvent();return}
-const personal=pickPersonalStory(person,place,activity,jobEvent);if(person&&!jobEvent&&socialRecord(person).reunionPending){v.activeEvent.reunion=true;}if(personal&&!v.activeEvent.reunion){v.activeEvent.personalStory=personal;v.activeEvent.description='';}else if(!v.activeEvent.reunion&&!jobEvent&&v.running){const w=pickWeatherScene(person,place,activity);if(w){v.activeEvent.weatherScene=w;v.activeEvent.description=w.description;v.weatherSeen[w.id]=true;}const g=w?null:pickGroup(place,activity);if(g){v.activeEvent.group=g;v.activeEvent.person=g.people[0];v.activeEvent.description='주민들이 같은 장소에 있다.';v.groupSeen[g.id]=v.day;for(const p of g.people)v.met[p]=true}}if(!v.activeEvent.reunion&&!v.activeEvent.personalStory&&!v.activeEvent.weatherScene&&!v.activeEvent.group ){if(speechOfferReady(person,jobEvent))v.activeEvent.speechOffer=true;else{const flirt=pickFlirt(person,place,jobEvent);if(flirt)v.activeEvent.flirtScene=flirt;}}if(person&&!jobEvent&&!v.activeEvent.speechOffer&&!v.activeEvent.flirtScene&&!v.activeEvent.reunion&&!v.activeEvent.personalStory&&!v.activeEvent.weatherScene&&!v.activeEvent.group&&attachmentReady(person))v.activeEvent.attachment=true;for(const who of (v.activeEvent.group?.people||(person?[person]:[])))socialRecord(who).lastSeen=v.day;renderChoiceEvent();save()}
+if(person&&!jobEvent&&socialRecord(person).reunionPending){v.activeEvent.reunion=true;}else{
+ const candidates=[];
+ const personal=pickPersonalStory(person,place,activity,jobEvent);
+ if(personal)candidates.push({kind:'personalStory',key:'story:'+person+':'+personal.step,value:personal});
+ if(!jobEvent&&v.running){
+  const w=pickWeatherScene(person,place,activity);if(w)candidates.push({kind:'weatherScene',key:'weather:'+w.id,value:w});
+  const g=pickGroup(place,activity);if(g)candidates.push({kind:'group',key:'group:'+g.id,value:g});
+ }
+ if(speechOfferReady(person,jobEvent))candidates.push({kind:'speechOffer',key:'speech:'+person,value:true});
+ const flirt=pickFlirt(person,place,jobEvent);if(flirt)candidates.push({kind:'flirtScene',key:'flirt:'+person+':'+flirt,value:flirt});
+ if(person&&!jobEvent&&attachmentReady(person))candidates.push({kind:'attachment',key:'attachment:'+person,value:true});
+ const chosen=chooseEncounterCandidate(v,candidates,place);
+ if(chosen){
+  v.activeEvent[chosen.kind]=chosen.value;
+  if(chosen.kind==='personalStory')v.activeEvent.description='';
+  if(chosen.kind==='weatherScene'){v.activeEvent.description=chosen.value.description;v.weatherSeen[chosen.value.id]=true;}
+  if(chosen.kind==='group'){const g=chosen.value;v.activeEvent.person=g.people[0];v.activeEvent.description='주민들이 같은 장소에 있다.';v.groupSeen[g.id]=v.day;for(const p of g.people)v.met[p]=true;}
+ }
+}
+for(const who of (v.activeEvent.group?.people||(person?[person]:[])))socialRecord(who).lastSeen=v.day;renderChoiceEvent();save()}
 const contactLines={"공재희":"우리 번호 교환할래요? 다음에 인형뽑기 하러 가게.",'서이준':'필요한 일이 있으면 연락하세요. 번호 알려 드릴게요.','강도윤':'다음에 오실 때 연락 주세요. 시간 맞으면 커피라도 같이 마셔요.','한시우':'우리 번호 교환할래요? 다음에 같이 게임해요.','정태오':'연락처를 교환해 두면 좋겠습니다.','백지한':'이렇게 자주 마주치는데 이제 연락처 정도는 알아도 되겠죠?','임하나':'저… 괜찮으시면 연락처 교환할까요?','차유리':'다음에 같이 놀아요! 연락처 교환할래요?','오세린':'다음에 시간 맞으면 차 한잔해요. 연락처 알려 주실래요?','유지안':'다음에 시간 맞춰서 같이 운동해요. 번호 교환할까요?'};
+
+// Only currently eligible candidates may win. Deferred keys carry priority, not stale scenes.
+function chooseEncounterCandidate(v,candidates,place){
+ const q=v.encounterPriority||(v.encounterPriority={pending:{},log:[]});
+ const weights={personalStory:5,weatherScene:4,group:4,speechOffer:4,flirtScene:3,attachment:2};
+ for(const key of Object.keys(q.pending))if(v.day-q.pending[key].last>60)delete q.pending[key];
+ for(const x of candidates){const r=q.pending[x.key]||(q.pending[x.key]={first:v.day,last:v.day,misses:0});r.last=v.day;}
+ const score=x=>weights[x.kind]+Math.min(20,q.pending[x.key].misses*2)+Math.min(10,Math.floor((v.day-q.pending[x.key].first)/3));
+ candidates.sort((a,b)=>score(b)-score(a)||q.pending[a.key].first-q.pending[b.key].first);
+ const winner=candidates[0];
+ for(const x of candidates){
+  q.log.push({day:v.day,slot:v.slot,place,key:x.key,result:x===winner?'selected':'deferred'});
+  if(x===winner)delete q.pending[x.key];else q.pending[x.key].misses++;
+ }
+ if(q.log.length>120)q.log.splice(0,q.log.length-120);
+ return winner;
+}

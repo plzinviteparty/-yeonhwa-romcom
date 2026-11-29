@@ -16641,6 +16641,20 @@ if(completed&&!v.running&&!v.activeEvent&&floor<=365){const btn=document.createE
 let savedRaw=null;try{savedRaw=localStorage.getItem(KEY);const old=JSON.parse(savedRaw||'null');if(old&&old.name&&Number.isInteger(old.scene)&&old.scene>=0&&old.scene<scenes.length){state=old;state.boundaries=state.boundaries||{};const loadedSim=initSim();if(repairSavedSchedule(loadedSim))save();albumMigrate();$('setup').classList.add('hide');$('game').classList.remove('hide');if(showDateRecovery(initSim())){switchTab('life');}else if(old.introDone===false){showIntro()}else if(initSim().activeEvent&&typeof initSim().activeEvent.description==='string'){renderChoiceEvent();renderSim();syncSchedule()}else if(yearReady(loadedSim)){renderSim();syncSchedule();drawTown();renderYearView(loadedSim.yearBook?.page)}else if(initSim().running){if(initSim().running.outing){drawTown();switchTab('map')}else advanceDay()}else if(!loadedSim.finished&&loadedSim.pendingDayStart===loadedSim.day){playDay();renderSim();syncSchedule()}else if(initSim().day>1){renderSim();syncSchedule();drawTown();switchTab('life')}else{scene()}if(!loadedSim.finished)add('시스템','이전 진행 상태를 불러왔습니다.')}else if(savedRaw){throw Error('저장 데이터 형식 확인 필요')}}catch(e){$('setup').classList.remove('hide');$('game').classList.add('hide');$('start').disabled=true;const warning=document.createElement('div');warning.style.cssText='padding:16px;border:1px solid #b66;border-radius:8px;margin:12px 0;white-space:pre-wrap';warning.textContent='기존 진행을 불러오지 못했습니다. 새 게임 시작을 잠갔습니다. 저장 데이터는 삭제하지 않았습니다. 세이브 옮기기에서 백업하거나 기존 창의 세이브를 가져오세요. 오류: '+e.message; $('setup').prepend(warning);console.error(e)}
 
 
+// Opt-in developer view: ?debug=events. No changes to game progress.
+if(new URLSearchParams(location.search).get('debug')==='events'){
+ const button=document.createElement('button');button.type='button';button.textContent='개발자 · 이벤트 기록';button.style.cssText='position:fixed;right:8px;bottom:8px;z-index:1000';
+ const dialog=document.createElement('dialog');dialog.style.cssText='width:min(92vw,720px);max-height:85vh;overflow:auto;box-sizing:border-box';
+ const heading=document.createElement('h2');heading.textContent='이벤트 발생 추적';
+ const output=document.createElement('pre');output.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px';
+ const download=document.createElement('button');download.textContent='JSON 내보내기';
+ const close=document.createElement('button');close.textContent='닫기';close.onclick=()=>dialog.close();
+ const data=()=>{const v=state?.sim;return {day:v?.day??null,encounters:v?.encounterPriority?.log||[],pending:v?.encounterPriority?.pending||{},dayGates:v?.dayGateRotation?.log||[]}};
+ button.onclick=()=>{output.textContent=JSON.stringify(data(),null,2);dialog.showModal()};
+ download.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='yeonhwa-event-trace.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)};
+ dialog.append(heading,download,close,output);document.body.append(button,dialog);
+}
+
 ;(function player(tracks,character,chooseEvent){
 "use strict";
 if(window.YeonhwaBGM)return;

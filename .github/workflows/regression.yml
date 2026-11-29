@@ -103,7 +103,7 @@ jobs:
               const annual=await browser.newPage();
               const annualErrors=[];
               annual.on('pageerror',e=>annualErrors.push(e.message));
-              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate}};})();</script>')}));
+              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos}};})();</script>')}));
               await annual.goto('http://localhost:8765/index.html?annual-test=1');
               await annual.locator('#birthday').fill('06-02');
               await annual.locator('#start').click();
@@ -151,6 +151,26 @@ jobs:
                 }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);}
               });
               console.log('Career epilogue text checks',JSON.stringify(comboReport));
+              const extra=await annual.evaluate(()=>{
+                const c=__annual.career,r=c.record(),backup=JSON.parse(JSON.stringify(r));
+                try{
+                  const checked=[];
+                  for(const name of Object.keys(c.assessments)){
+                    const activity=c.routes[name][0],record=c.assessmentRecord(name);
+                    record.passed=false;record.retryAt=30;
+                    for(const [count,expected] of [[28,false],[29,false],[30,true]]){
+                      r.counts[activity]=count;
+                      if(c.available(name)!==expected)throw Error('Retry threshold '+name+' '+count);
+                    }
+                    checked.push(name);
+                  }
+                  for(const [name,person,...lines] of c.combos){
+                    if(!c.routes[name]||lines.some(x=>!x)||!c.scene({name,ready:true},person)||c.scene({name,ready:false},person)||c.scene({name,ready:true},'__unknown__'))throw Error('Combination '+name+' '+person);
+                  }
+                  return {retry:checked,combinations:c.combos.length};
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);}
+              });
+              console.log('Retry thresholds and career romance combinations',JSON.stringify(extra));
               let result;
               for(let i=0;i<6000;i++){
                 result=await annual.evaluate(()=>{const v=__annual.get();return {day:v.day,finished:!!v.finished,active:!!v.activeEvent,keys:Object.keys(v.activeEvent||{}),running:!!v.running,outing:!!v.running?.outing}});

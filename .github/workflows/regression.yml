@@ -103,7 +103,7 @@ jobs:
               const annual=await browser.newPage();
               const annualErrors=[];
               annual.on('pageerror',e=>annualErrors.push(e.message));
-              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating};})();</script>')}));
+              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate}};})();</script>')}));
               await annual.goto('http://localhost:8765/index.html?annual-test=1');
               await annual.locator('#birthday').fill('06-02');
               await annual.locator('#start').click();
@@ -118,6 +118,25 @@ jobs:
               }
               const initial=await annual.evaluate(()=>({day:__annual.get().day,active:!!__annual.get().activeEvent}));
               console.log('Annual initial state',JSON.stringify(initial));
+              const careerReport=await annual.evaluate(()=>{
+                const api=__annual,c=api.career,v=api.get(),r=c.record();
+                const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills};
+                const report=[];
+                try{
+                  for(const [name,a] of Object.entries(c.routes)){
+                    r.target=name;r.prepared=false;r.counts[a[0]]=a[1];v.skills[a[2]]=a[3];
+                    if(a[0]==='반려견 돌봄 실습')r.volunteerDays=[1,2,3,4];
+                    if(a[0]==='공직 시험 준비')v.skills.운동능력=50;
+                    if(!c.ready(name)||c.ending().ready)throw Error('Career preparation state: '+name);
+                    r.prepared=true;
+                    if(!c.ending().ready||c.ending().name!==name)throw Error('Career ending: '+name);
+                    if(c.assessments[name]){const record=c.assessmentRecord(name);if(!record||typeof record.retryAt!=='number')throw Error('Assessment record: '+name);}
+                    report.push({name,assessment:!!c.assessments[name]});
+                  }
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);}
+                return report;
+              });
+              console.log('Career ending and assessment record checks',JSON.stringify(careerReport));
               let result;
               for(let i=0;i<6000;i++){
                 result=await annual.evaluate(()=>{const v=__annual.get();return {day:v.day,finished:!!v.finished,active:!!v.activeEvent,keys:Object.keys(v.activeEvent||{}),running:!!v.running,outing:!!v.running?.outing}});

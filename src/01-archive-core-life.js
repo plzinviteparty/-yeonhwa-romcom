@@ -1,5 +1,3 @@
-
-(function(){
 'use strict';
 /* 연화동 모듈형 아우트로 + 경량 회차 보관 (v0.196) */
 const YEAR_ARCHIVE_KEY='yeonhwa-year-archive-v1';

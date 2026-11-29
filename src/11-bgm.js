@@ -9,12 +9,13 @@ const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return
 const prefs=get(prefKey,{})||{};let volume=Number.isFinite(prefs.volume)?Math.max(0,Math.min(1,prefs.volume)):.42,muted=prefs.muted===true;
 const known=get(unlocksKey,[]),unlocked=new Set(["title",...(Array.isArray(known)?known:[])]);
 let ready=false,checking=false,gesture=false,blocked=false,failed=null,active=null,preview=null,desired="title";
-let scope=null,lastEvent=null,lastBase=null,sticky=null,scheduled=false,hooked=false;
+let scope=null,lastEvent=null,lastBase=null,sticky=null,scheduled=false,hooked=false,initError=null;
 const id=k=>document.getElementById(k);
 const audio=new Audio();audio.preload="none";audio.loop=true;
 let gainValue=1,fadeTimer=null,transition=null,epoch=0,attempt=null;
 function el(tag,txt,klass){const n=document.createElement(tag);if(txt)n.textContent=txt;if(klass)n.className=klass;return n}
-const game=()=>typeof state==="undefined"?null:state;
+// This module is built inside the game closure, not in global scope.
+const game=()=>state;
 const ev=()=>game()?.sim?.activeEvent||null;
 function season(){const d=game()?.sim?.day||1;return seasonal[d<=92?0:d<=184?1:d<=275?2:3]}
 function baseCue(){
@@ -46,7 +47,8 @@ function refreshList(){
 }
 function status(msg){
  header.textContent=muted?"♪ 음악 끔":"♪ 음악";
- info.textContent=msg||(!ready?(checking?"음원 목록 확인 중…":"음원 파일 등록이 필요해요."):muted?"음소거 중":blocked?"재생 대기 · "+tracks[preview||desired]+" · 음악 재생 버튼을 눌러 주세요.":failed===(preview||desired)?"음원 재생 실패 · 다시 시도해 주세요.":transition?"전환 중 · "+tracks[transition]:active&&!audio.paused?"재생 중 · "+tracks[active.key]:"재생 대기 · "+tracks[preview||desired]);
+ header.title=active&&!audio.paused?"재생 중 · "+tracks[active.key]:"선택곡 · "+tracks[preview||desired];
+ info.textContent=msg||(!ready?(checking?"음원 목록 확인 중…":initError?"음악 초기화 실패 · "+initError:"음원 파일 등록이 필요해요."):muted?"음소거 중":blocked?"재생 대기 · "+tracks[preview||desired]+" · 음악 재생 버튼을 눌러 주세요.":failed===(preview||desired)?"음원 재생 실패 · 다시 시도해 주세요.":transition?"전환 중 · "+tracks[transition]:active&&!audio.paused?"재생 중 · "+tracks[active.key]:"재생 대기 · "+tracks[preview||desired]);
 }
 // Reuse a single media element so a failed transition cannot leave old music playing.
 function gain(){try{audio.volume=Math.max(0,Math.min(1,volume*gainValue));audio.muted=muted}catch{}}
@@ -135,7 +137,7 @@ dialog.addEventListener("close",()=>{preview=null;soon()});
 function wrap(fn,pick,after){return function(...args){const prior=scope,k=pick(...args);if(k)scope=k;try{const r=fn.apply(this,args);after?.(...args);return r}finally{scope=prior;soon()}}}
 function tail(k,n=2){const lines=[...(id("log")?.children||[])].filter(x=>x.dataset.voice!=="system");for(const line of lines.slice(-n))line.dataset.bgm=k}
 function install(){
- if(hooked)return;hooked=true;
+ if(hooked)return;
  const oldAdd=add;
  add=function(...args){const line=oldAdd.apply(this,args),base=baseCue();if(line?.dataset)line.dataset.bgm=(base==="festival"||base==="christmas")?base:scope||base;return line};
  renderDateSpark=wrap(renderDateSpark,()=>"romance");
@@ -145,6 +147,8 @@ function install(){
  renderNewConfession=wrap(renderNewConfession,()=>"romance",e=>{if(e.offerState?.stage==="done"&&e.offerState.kind==="declined")tail("sad")});
  renderEverydayArgument=wrap(renderEverydayArgument,()=>"conflict",e=>{if(e.everydayArgument?.outcome==="repaired")tail("reconcile",3)});
  renderCoupleIssue=wrap(renderCoupleIssue,()=>"conflict",e=>{if(e.issueSnapshot?.status==="ready"&&e.issueAnswer?.label==="다시 이야기해 줘서 고마워요. 함께 맞춰 가요.")tail("reconcile")});
+ const oldChoice=renderChoiceEvent;renderChoiceEvent=function(...args){const r=oldChoice.apply(this,args);soon();return r};
+ const oldScene=scene;scene=function(...args){const r=oldScene.apply(this,args);soon();return r};
  const oldPlayback=renderStoryPlayback;renderStoryPlayback=function(...args){const r=oldPlayback.apply(this,args);soon();return r};
  const oldSwitch=switchTab;switchTab=function(...args){const r=oldSwitch.apply(this,args);soon();return r};
  const oldFinish=finishEvent;finishEvent=function(...args){const r=oldFinish.apply(this,args);soon();return r};
@@ -161,12 +165,13 @@ function install(){
  document.addEventListener("keydown",userGesture,true);
  // Bubble after the game click handler has updated state.
  document.addEventListener("click",()=>{userGesture();sync()});
+ hooked=true;
 }
 async function check(){
- if(checking||ready)return;checking=true;status();
- try{const r=await fetch(new URL("tracks.json",root),{cache:"no-cache"});if(!r.ok)throw Error("missing");const rows=await r.json();if(!Array.isArray(rows)||!Object.keys(tracks).every(k=>rows.some(t=>t.id===k&&t.file===k+".mp3")))throw Error("incomplete");install();ready=true;soon()}catch{}finally{checking=false;status()}
+ if(checking||ready)return;checking=true;initError=null;status();
+ try{const r=await fetch(new URL("tracks.json",root),{cache:"no-cache"});if(!r.ok)throw Error("missing");const rows=await r.json();if(!Array.isArray(rows)||!Object.keys(tracks).every(k=>rows.some(t=>t.id===k&&t.file===k+".mp3")))throw Error("incomplete");install();ready=true;soon()}catch(e){initError=String(e?.message||e);console.error("BGM initialization failed",e)}finally{checking=false;status()}
 }
-window.YeonhwaBGM={get current(){return active?.key||null},get desired(){return desired},get ready(){return ready}};
+window.YeonhwaBGM={get current(){return active?.key||null},get desired(){return desired},get ready(){return ready},get error(){return initError},get build(){return "scope-fix-v2"},get actualFile(){return audio.currentSrc||audio.src||null}};
 check();
 })({"title":"연화동에 어서오세요","christmas":"메리, 우리의 크리스마스","festival":"소란스러운 낭만","reconcile":"그래도 너와","comedy":"잠깐만요!","sad":"아직 여기","conflict":"우리는 왜","intimate":"우리만 아는 시간","romance":"사랑하게 될 거야","winter":"하얀 고요","autumn":"낙엽 책갈피","summer":"푸름은 여전히","spring":"꽃이 피는 골목","jaehee":"마음은 반칙이야","jian":"나만의 템포","serin":"Gentle Pulse","yuri":"In Your Palette","jihan":"Exclusive","taeo":"Off Duty","siwoo":"8-bit Heart","ijun":"허용된 접근","hana":"나의 몫, 나의 바다","doyun":"내가 고른 향"},{"서이준":"ijun","강도윤":"doyun","한시우":"siwoo","정태오":"taeo","백지한":"jihan","임하나":"hana","차유리":"yuri","오세린":"serin","유지안":"jian","공재희":"jaehee"},function chooseEvent(ev,season,character,tracks){
  if(!ev)return season;

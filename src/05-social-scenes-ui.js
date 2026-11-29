@@ -1692,6 +1692,7 @@ function renderWitnessedDating(o){
  if(!o.discovery){
   o.discovery={first:secretUnknown(p,q),canTell:secretUnknown(q,p)};
   if(o.discovery.first)revealOne(p,q);
+  for(const who of o.additionalWitnesses||[]){if(lovers().includes(who)&&lovers().includes(q)&&!bothConsented(who,q)&&revealOne(who,q)){remember(who,'triangle:confirmed:'+o.day+':'+q,q+'의 교제 소개를 현장에서 들음');const thread=phoneData().threads[who]||(phoneData().threads[who]=[]);thread.push({day:o.day,booking:true,playerLine:'',npcLine:witnessedDatingReply(who,o.day),reply:1})}}
   // Save the observed fact immediately. Reloading an unanswered scene cannot repeat the consequence.
   const t=triangleRecord(p);
   t.last=o.day;
@@ -1740,6 +1741,12 @@ function renderDateTriangle(ev,p){
   if(place){
    ev.triangle=makeTriangle(ev,place,p);
    if(ev.triangle)ev.triangle.approach=publicDateApproach[venue]||null;
+   if(ev.triangle&&ev.triangle.companion===p&&lovers().includes(p)&&secretUnknown(ev.triangle.lover,p)){
+    for(const who of trianglePresent(place,ev.day||initSim().day,initSim().running.slot)){
+     if(who===p||who===ev.triangle.lover||!lovers().includes(who)||bothConsented(who,p)||!secretUnknown(who,p))continue;
+     (ev.triangle.additionalWitnesses||(ev.triangle.additionalWitnesses=[])).push(who);
+    }
+   }
    triangleReport(ev,place,p);
   }
   save();

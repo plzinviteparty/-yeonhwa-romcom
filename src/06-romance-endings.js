@@ -1697,7 +1697,24 @@ function relationshipDisclosureNight(day){
    if(!revealOne(p,x.other))continue;
    remember(p,'disclosure:'+x.day+':'+x.other,x.witness+'에게 '+x.other+'와의 교제 사실을 들음');
    const thread=phoneData().threads[p]||(phoneData().threads[p]=[]);
-   thread.push({day,booking:true,playerLine:'',npcLine:x.witness+'에게 '+x.other+'와 교제한다는 이야기를 들었어요. 직접 이야기하고 싶어요.',reply:1});
+   thread.push({day,booking:true,playerLine:'',npcLine:disclosureMessage(p,x.witness,x.other,day),reply:1});
   }
  }
+}
+
+function disclosureMessage(p,witness,other,day){
+ const mode=speechProfile(p).npc,casual=mode==='반말'||(mode==='혼용'&&day%2===0);
+ const lines={
+ '서이준':['사귄다는 얘기를 들었어요. 직접 확인하고 싶어요.','사귄다는 얘기를 들었어. 직접 확인하고 싶어.'],
+ '강도윤':['사귄다는 얘기를 들었는데요. 우리 잠깐 이야기할까요?','사귄다는 얘기를 들었는데. 우리 잠깐 이야기할까?'],
+ '정태오':['교제 중이라고 들었습니다. 사실입니까?','사귄다고 들었어. 사실이야?'],
+ '백지한':['사귄다는 얘기를 들었어요. 만나서 이야기해 줄래요?','사귄다는 얘기를 들었어. 만나서 이야기해 줄래?'],
+ '한시우':['사귄다는 얘기 들었는데… 진짜예요?','사귄다는 얘기 들었는데… 진짜야?'],
+ '임하나':['사귄다는 얘기를 들었어요. …있잖아요, 잠깐 만날 수 있을까요?','사귄다는 얘기를 들었어. …있잖아, 잠깐 만날 수 있을까?'],
+ '차유리':['사귄다는 얘기를 들었어요. 직접 듣고 싶네요.','사귄다는 얘기를 들었어. 직접 듣고 싶네.'],
+ '오세린':['사귄다는 이야기를 들었어요. 우리 만나서 얘기할까요?','사귄다는 이야기를 들었어. 우리 만나서 얘기할까?'],
+ '유지안':['사귄다는 얘기 들었어요. 저한테도 직접 말해 줄래요?','사귄다는 얘기 들었어. 나한테도 직접 말해 줄래?'],
+ '공재희':['사귄다는 얘기 들었는데… 진짜예요?','사귄다는 얘기 들었는데… 진짜야?']
+ };
+ return witness+'한테 '+other+'와 '+(lines[p]||lines['서이준'])[casual?1:0];
 }

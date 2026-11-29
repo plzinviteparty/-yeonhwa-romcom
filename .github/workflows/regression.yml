@@ -103,7 +103,7 @@ jobs:
               const annual=await browser.newPage();
               const annualErrors=[];
               annual.on('pageerror',e=>annualErrors.push(e.message));
-              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos,startBooked:startBookedAssessment}};})();</script>')}));
+              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos,startBooked:startBookedAssessment,capture:albumCapture,album:albumData,catalog:albumCatalogue}};})();</script>')}));
               await annual.goto('http://localhost:8765/index.html?annual-test=1');
               await annual.locator('#birthday').fill('06-02');
               await annual.locator('#start').click();
@@ -171,6 +171,13 @@ jobs:
                 }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);}
               });
               console.log('Retry thresholds and career romance combinations',JSON.stringify(extra));
+              const catalogue=await annual.evaluate(()=>{
+                const c=__annual.career,keys=c.catalog().map(x=>x.key);
+                for(const name of Object.keys(c.routes))if(!keys.includes('ending:profession:'+name))throw Error('Missing career album '+name);
+                for(const [name,p] of c.combos)if(!keys.includes('ending:profession:'+name+'|'+p))throw Error('Missing combination album '+name+' '+p);
+                return {career:Object.keys(c.routes).length,combinations:c.combos.length};
+              });
+              console.log('Career and romance ending album catalogue',JSON.stringify(catalogue));
               const assessmentPage=await browser.newPage();
               const assessmentErrors=[];
               assessmentPage.on('pageerror',e=>assessmentErrors.push(e.message));

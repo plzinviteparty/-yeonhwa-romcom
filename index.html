@@ -14952,7 +14952,7 @@ function scheduleTotals(v){
 function playDay(){const v=initSim();showFestivalNotice();if(document.getElementById('festivalNoticeDialog'))return;if(v.day===1||v.activeEvent||v.running||v.finished)return;
 v.pendingDayStart=v.day;
 // Travel owns both reserved days. Recheck town events after returning.
-if(!dateBook()[v.day]?.trip&&(christmasGate()||npcBreakupGate()||anniversaryGate()||nicknameGate()||startBookedAssessment()||crushGate()||confessionGate()||growthBeforeSchedule(v)||everydayArgumentGate()||exNewTriangleGate()||exAfterGate()))return;
+if(!dateBook()[v.day]?.trip&&(christmasGate()||anniversaryGate()||startBookedAssessment()||runRotatingDayGates(v)))return;
 delete v.pendingDayStart;
 movePendingHomeVisits(v);
 v.running={slot:0,notes:[],plan:planFor(v.day).slice(),outing:false,startTotals:scheduleTotals(v)};v.activeEvent=null;advanceDay()}
@@ -15647,6 +15647,23 @@ function eveAlbumLines(p,page){
 }
 function openAlbumEntry(rec,key){const d=$('albumDialog'),body=$('albumReplay');$('albumTitle').textContent=rec.title;body.replaceChildren();if(key?.endsWith('|trip:2:1'))body.append(illustrationFigure('autumnLodge'));for(const page of rec.pages){const heading=document.createElement('h3');heading.textContent=calendarDate(page.day).label+' · '+(page.player||'이전 회차');body.append(heading);for(const [who,line] of (key==='event:'+rec.person+'|christmasEve'?eveAlbumLines(rec.person,page):friendAlbumLines(key,rec.person,page))){const bubble=document.createElement('div');bubble.className='bubble'+(who===page.player?' me':'');const title=document.createElement('strong');title.textContent=who;const t=document.createElement('span');t.textContent=line;bubble.append(title,t);body.append(bubble)}}if(!d.open)d.showModal()}
 
+
+// Fixed-date and booked gates remain outside the rotation. Never probe a mutating gate twice.
+function runRotatingDayGates(v){
+ const r=v.dayGateRotation||(v.dayGateRotation={cursor:0,day:0,count:0,log:[]});
+ if(r.day!==v.day){r.day=v.day;r.count=0;}
+ const gates=[['breakup',npcBreakupGate],['nickname',nicknameGate],['crush',crushGate],['confession',confessionGate],['growth',()=>growthBeforeSchedule(v)],['argument',everydayArgumentGate],['exTriangle',exNewTriangleGate],['exAfter',exAfterGate]];
+ // Keep the last-day milestone collection behavior; cap ordinary interruptions.
+ if(r.count>=3&&v.day<364)return false;
+ for(let offset=0;offset<gates.length;offset++){
+  const i=(r.cursor+offset)%gates.length,[key,gate]=gates[i];
+  const selected=gate();
+  r.log.push({day:v.day,key,result:selected?'selected':'not-ready'});
+  if(r.log.length>120)r.log.splice(0,r.log.length-120);
+  if(selected){r.cursor=(i+1)%gates.length;r.count++;save();return true;}
+ }
+ return false;
+}
 function save(){
  if(!state)return false;
  try{

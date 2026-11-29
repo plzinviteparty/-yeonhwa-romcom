@@ -6859,7 +6859,7 @@ function nextApprovedIncoming(p,history){
 }
 function canStartApprovedSms(p,messages){
  const v=initSim();
- return !v.finished&&!v.running&&!v.activeEvent&&approvedSmsStage(p)==='growing'&&
+ return !v.finished&&!v.running&&!v.activeEvent&&approvedSmsStage(p)!==null&&
   !messages.some(m=>!m.reply||m.smsId==='03'&&v.day-m.day<4);
 }
 function approvedSmsControl(p,thread,d){

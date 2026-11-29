@@ -460,10 +460,9 @@ function agreedAddress(p,side,day){
  if(!a)return '';
  const since=side==='npc'?Math.max(a.offerDay||0,a.nicknameOffered||0):a.offerDay||0;
  if(day<since)return '';
- if(side==='player'){
-  const change=a.playerCallChanges?.find(x=>x.day>day);
-  if(change)return change.before;
- }
+ const changes=side==='npc'?a.npcCallChanges:a.playerCallChanges;
+ const change=changes?.find(x=>x.day>day);
+ if(change)return change.before;
  return (side==='npc'?a.npcToPlayer:a.playerToNpc)||'';
 }
 // Reopening a scene on the same day keeps the same conversational beat.
@@ -524,7 +523,8 @@ function phoneLineDay(m,side){
 }
 function phoneAddress(p,m,line,side){
  if(!m)return line;
- const term=side==='player'&&m.callAtReply!==undefined?m.callAtReply:agreedAddress(p,side,phoneLineDay(m,side));
+ const saved=side==='player'?m.callAtReply:m.callAtSend;
+ const term=saved??agreedAddress(p,side,phoneLineDay(m,side));
  return withAddress(line,term,p,side);
 }
 function phoneChoiceText(p,m,label){

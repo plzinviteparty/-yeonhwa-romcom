@@ -121,6 +121,23 @@ function rememberEarlierPlayerCall(p,day){
  const history=a.playerCallChanges||(a.playerCallChanges=[]);
  if(!history.length||history.at(-1).day!==day)history.push({day,before:a.playerToNpc||''});
 }
+function changeCoupleAddresses(p,playerTerm,npcTerm){
+ const v=initSim(),a=memoryFor(p).address;
+ if(playerTerm===(a.playerToNpc||'')&&npcTerm===(a.npcToPlayer||''))return;
+ for(const m of v.phone?.threads?.[p]||[]){
+  m.callAtSend??=agreedAddress(p,'npc',phoneLineDay(m,'npc'));
+ }
+ if(playerTerm!==(a.playerToNpc||'')){
+  rememberEarlierPlayerCall(p,v.day);
+  a.playerToNpc=playerTerm;
+ }
+ if(npcTerm!==(a.npcToPlayer||'')){
+  const history=a.npcCallChanges||(a.npcCallChanges=[]);
+  if(history.at(-1)?.day!==v.day)history.push({day:v.day,before:a.npcToPlayer||''});
+  a.npcToPlayer=npcTerm;
+ }
+ save();
+}
 function revisitPlayerAddress(ev){
  const v=initSim(),p=ev.person,a=memoryFor(p).address;
  if(v.activeEvent!==ev||ev.answered||!a.offerDay)return;
@@ -572,7 +589,7 @@ function eveVoiceProfile(p,day,historical=false){
   // Older albums did not store the agreement date with each line.
   if(historical&&(!a.offerDay||day<a.offerDay)){
    const laterNickname=side==='npc'&&a.nicknameOffered>0&&a.nicknameOffered<=day;
-   return {casual:false,call:laterNickname?(a.npcToPlayer||''):''};
+   return {casual:false,call:laterNickname||side==='npc'&&a.npcCallChanges?agreedAddress(p,side,day):''};
   }
   return {casual:!!speechRegisterIndex(p,side,day),call:agreedAddress(p,side,day)};
  }

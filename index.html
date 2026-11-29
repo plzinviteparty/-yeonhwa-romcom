@@ -7720,6 +7720,48 @@ function renderRelationshipScores(card,p){
    :'홈데이트 가능 · 휴대전화에서 외출 장소로 선택';
  }
  card.append(score,home);
+ if(vIsDating(p)&&!initSim().finished)renderCoupleAddressEditor(card,p);
+}
+function renderCoupleAddressEditor(card,p){
+ const editor=document.createElement('details'),title=document.createElement('summary');
+ title.textContent='서로의 애칭 바꾸기';
+ const form=document.createElement('form');
+ const a=memoryFor(p).address;
+ function field(label,value){
+  const wrap=document.createElement('label'),input=document.createElement('input');
+  wrap.textContent=label;
+  input.maxLength=20;
+  input.value=value||'';
+  input.placeholder='비워 두면 기본 호칭';
+  wrap.append(input);
+  form.append(wrap);
+  return input;
+ }
+ const player=field('내가 상대를 부르는 애칭',a.playerToNpc);
+ const npc=field('상대가 나를 부르는 애칭',a.npcToPlayer);
+ const submit=document.createElement('button'),status=document.createElement('p');
+ submit.type='submit';
+ submit.className='secondary';
+ submit.textContent='애칭 저장';
+ status.className='muted-note';
+ status.setAttribute('role','status');
+ form.append(submit,status);
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!vIsDating(p)||initSim().finished)return;
+  const playerTerm=player.value.trim(),npcTerm=npc.value.trim();
+  if(playerTerm.replace(/\s+/gu,'').endsWith('오빠')){
+   status.textContent='플레이어가 쓸 다른 애칭을 입력해 주세요.';
+   player.focus();
+   return;
+  }
+  changeCoupleAddresses(p,playerTerm,npcTerm);
+  player.value=playerTerm;
+  npc.value=npcTerm;
+  status.textContent='애칭을 저장했어요.';
+ });
+ editor.append(title,form);
+ card.append(editor);
 }
 const homeDateNear={"서이준":["좁은 소파","영화가 시작되자 이준이 어깨가 닿지 않도록 어정쩡하게 앉았다.","…이렇게 앉으면 불편한데. 조금 가까이 가도 돼요?","네. 편하게 앉아요.","…막상 허락받으니까 더 신경 쓰이네요.","어깨 맞대기","저는 조금 떨어져 앉는 게 편해요.","아, 네. 그럼 쿠션 하나 더 가져올게요."],"강도윤":["나란히 앉아서","도윤이 커피잔을 내려놓고 옆자리를 가리켰다.","오늘은 저도 옆에 앉아도 될까요?","그럼요. 여기 앉아요.","하하. 오늘은 정말 쉬는 기분이네요.","어깨 맞대기","맞은편에 앉아 이야기해요.","좋아요. 얼굴 보면서 이야기하는 것도 좋죠."],"한시우":["승리의 하이파이브","게임 화면에 승리 문구가 떴다. 시우가 양손을 들어 올렸다.","와, 우리 합 미쳤다! 하이파이브?","좋아요!","오예! 이 팀 해체 금지입니다.","하이파이브","말로 축하할래요. 잘했어요!","오케이! 이 기세로 쭉 가죠."],"백지한":["소파 한쪽","지한이 소파에 앉아 옆의 빈자리를 두드렸다.","옆에 앉을래요? 손도 잡고 싶은데.","좋아요. 손 줘요.","이렇게 있으니까 영화에 집중하기 좀 어렵겠는데요.","손잡기","오늘은 영화만 볼래요.","좋아요. 영화부터 보죠."],"임하나":["먼저 내민 손","설거지를 끝낸 하나가 수건에 손을 닦고 당신을 바라봤다.","……저, 손 잡아 봐도 돼요? 제가 먼저요.","네. 잡아요.","……생각보다 따뜻하네요. 조금만 더 잡고 있을래요.","손잡기","오늘은 조금 부끄러워요.","아, 네! 괜찮아요. 차 마실까요?"],"차유리":["스케치북 사이","유리가 그림을 보여 주려고 스케치북을 들어 올렸다.","이쪽으로 좀 붙어 볼래요? 여기 디테일 봐요.","좋아요. 같이 봐요.","오, 이렇게 보니까 색 조합 괜찮죠?","어깨 맞대기","여기서도 잘 보여요.","오케이. 그럼 이쪽으로 돌려 줄게요."],"오세린":["따뜻한 담요","세린이 소파 위 담요를 펼쳤다.","같이 덮을까요? 조금 쌀쌀하네요.","좋아요. 같이 덮어요.","아, 따뜻하네요.","담요 함께 덮기","담요 하나 더 가져올게요.","네. 각자 덮으면 더 편하겠네요."],"정태오":["손의 온도","태오가 창문을 닫고 당신을 돌아봤다.","손이 차가워 보입니다. 잠시 잡아 드려도 되겠습니까?","네. 부탁해요.","…조금 따뜻해질 때까지 이대로 있겠습니다.","손잡기","따뜻한 차를 마실래요.","알겠습니다. 물을 끓이죠."],"유지안":["리듬 맞추기","지안이 음악에 맞춰 손을 내밀었다.","우리 이 부분 같이 춰 볼래요? 손 잡아도 돼요?","좋아요. 알려 줘요!","오케이! 틀려도 웃기만 하기!","손잡기","구경하는 게 더 좋아요.","좋아요! 그럼 관객 한 명 확보."],"공재희":["쿠션 대신","재희가 애니를 보다가 쿠션을 내려놓았다.","나 어깨에 기대도 돼요? 쿠션보다 편할 것 같은데 ㅋㅋ","좋아요. 기대요.","헤헤. 여기 좋다.","어깨 기대기","쿠션이 더 편할걸요?","아 그래요? ㅋㅋ 그럼 쿠션 주세요."]};
 const homeDateVisit={"서이준":["꺼 두었던 게임","모니터 옆에 오래된 게임 패키지와 정리된 케이블이 보인다.","요즘은 일 때문에 컴퓨터를 더 많이 켜요. 게임은… 가끔 하고요.","오늘은 같이 게임할까요?","…좋아요. 혼자 할 때랑은 좀 다르겠죠.",null,"구경만 해도 좋아요.","그럼 제가 좋아했던 게임부터 보여 줄게요."],"강도윤":["모카의 자리","모카가 현관까지 달려와 꼬리를 흔들었다. 소파 한쪽에는 커다란 개 방석이 있다.","하하, 저보다 먼저 반겨 주네요. 모카가 손님을 좋아해요.","모카랑 같이 놀아도 돼요?","그럼요. 둘이 친해지면 제가 좀 질투할지도 모르겠는데요.",null,"모카가 먼저 다가올 때까지 기다릴게요.","좋아요. 천천히 친해져요."],"한시우":["방송 밖의 시우","책상 위에는 키보드와 손목 보호대, 먹다 남은 과자가 놓여 있다.","아 잠깐만! 과자 봉지 치울 시간은 줘야죠!","평소 모습도 재밌는데요?","와, 이미지 관리 실패다. 그래도 편하니까 좋죠?",null,"같이 정리할까요?","아니에요! 손님한테 노동 시키면 안 되죠."],"백지한":["살고 싶은 집","건축 서적 사이에 작은 평면도 스케치가 끼워져 있다.","가끔 그려요. 실제로 살 집이라면 어떻게 만들까 싶어서.","어떤 집에서 살고 싶어요?","햇빛 잘 들고, 좋아하는 사람이 자주 오는 집이요. 지금처럼.",null,"책 구경해도 돼요?","그럼요. 궁금한 건 물어봐요."],"임하나":["하나만의 시간","책상에 전공 교재와 아르바이트 시간표, 작은 여행 안내서가 놓여 있다.","쉬는 날에 가 보고 싶은 곳을 조금씩 찾아봤어요.","하나 씨가 가고 싶은 곳부터 골라요.","……제 일정만 생각해도 되는 거죠? 그럼 여기요.",null,"여행 안내서 예쁘네요.","네. 보고 있으면 기분이 좋아져요."],"차유리":["미완성의 그림","작업대에 마르지 않은 그림과 색을 시험한 종이가 널려 있다.","이건 아직 완성 안 했어요. 남한테 보여 주는 건 좀 오랜만이네.","완성되면 다시 보고 싶어요.","좋아요. 근데 재촉은 금지예요. ㅎㅎ",null,"작업 중인 건 안 볼게요.","오, 고마워요. 완성하면 보여 줄게요."],"오세린":["퇴근 후의 시간","책장에는 소설과 수의학 서적이 섞여 있고 창가에는 작은 화분이 놓여 있다.","집에서는 병원 생각을 조금 내려놓으려고 해요.","오늘은 세린 씨가 하고 싶은 걸 해요.","으음, 그럼 그냥 같이 책 읽을까요?",null,"화분 구경해도 될까요?","그럼요. 저 잎이 최근에 새로 났어요."],"정태오":["정돈된 현관","현관에 운동화와 봉사활동용 장갑이 가지런히 놓여 있다.","집에 사람을 초대하는 일이 드물어서 조금 어색합니다.","편하게 있어도 돼요. 저도 편하게 있을게요.","…알겠습니다. 그럼 평소처럼 차부터 준비하죠.",null,"집이 깔끔하네요.","습관입니다. 편하게 앉으십시오."],"유지안":["거울 앞의 일상","전신 거울 옆에 연습용 운동화와 오래된 공연 사진이 놓여 있다.","여기서 안무 연습해요. 층간소음 때문에 발은 살살!","요즘 연습하는 거 보여 줘요.","좋아요! 근데 박수는 필수예요.",null,"사진 이야기 들려줘요.","아, 이거요? 그날 진짜 떨렸어요."],"공재희":["방송이 꺼진 방","방송 장비 옆에 분홍색 인형과 헤드셋이 놓여 있다.","오늘 방송 안 켤 거예요. 채팅창 말고 사람 보고 싶어서.","오늘은 나랑 놀아요.","웅. 오늘은 알림도 꺼 놓을래요 ㅋㅋ",null,"장비 구경해도 돼요?","웅! 이 마이크는 제가 직접 골랐어요."]};
@@ -9190,7 +9232,7 @@ function exRecord(p){return socialRecord(p).exRelationship||null}
 function breakupKind(reason){return /비밀|신뢰|양다리/.test(reason)?'trust':/새 관계|다른 사람/.test(reason)?'switch':/합의 철회/.test(reason)?'boundary':/갈등|소통/.test(reason)?'conflict':'ordinary'}
 const keepsakeVoices={"서이준":["책갈피","…여기 두고 가도 돼요. 다음에 이어서 읽으면 되니까.","…두고 간 책갈피, 아직 있어요. 돌려드릴게요.","이준이 책 사이에 끼워 둔 책갈피를 조심스럽게 꺼냈다.","익숙한 길인데, 이제는 옆에서 걸음을 맞추던 사람이 없다.","…예전 호칭이 입에 붙었네요. 미안해요."],"강도윤":["작은 머그잔","하하, 다음에 오시면 이 잔으로 커피 내려 드릴게요.","전에 쓰시던 잔이 남아 있네요. 원하시면 챙겨 드릴게요.","도윤은 깨끗이 씻어 말려 둔 잔을 종이에 감쌌다.","커피 향은 그대로인데, 자신을 위해 놓이던 잔은 없다.","하하… 습관처럼 부르게 되네요. 앞으로는 조심할게요."],"한시우":["게임 패드 파우치","오예! 다음 판은 여기서 이어서 하는 거죠?","아, 두고 간 파우치 있어요. 챙겨 갈래요?","시우는 파우치의 지퍼를 닫고 조용히 내밀었다.","익숙한 게임 효과음이 들렸다. 함께 웃던 순간이 문득 떠올랐다.","앗, 예전처럼 불러 버렸네요. 미안."],"정태오":["손수건","두고 가셔도 됩니다. 다음에 돌려드리겠습니다.","두고 가신 손수건을 보관하고 있습니다. 돌려드리고 싶습니다.","태오는 가지런히 접힌 손수건을 건넸다.","익숙한 인도가 이어졌다. 이제는 귀갓길을 묻는 목소리가 없다.","…이전의 호칭을 사용했군요. 실례했습니다."],"백지한":["작은 메모장","좋아요. 다음에 오면 여기서 찾으면 되겠네요.","…두고 간 메모장이 있어요. 가져가실래요?","지한은 메모장을 닫은 채 내밀었다. 더는 페이지를 펼치지 않았다.","함께 걸으며 다음 약속을 정하던 길이다. 오늘의 달력은 비어 있다.","…그 호칭은 이제 쓰면 안 되겠죠."],"임하나":["책","……다음에 같이 읽으면 좋겠어요.","저… 두고 가신 책이 있어요. 잘 보관하고 있었어요.","하나는 책 표지를 한 번 쓸어 보고 두 손으로 건넸다.","전에 함께 고른 책의 표지가 떠올랐다. 오늘은 혼자 걸었다.","……죄송해요. 아직 예전 호칭이 익숙해서요."],"차유리":["스케치 노트","오, 두고 가요! 다음에 그림 이어서 그리죠.","스케치 노트 아직 있어요. 가져갈래요?","유리는 노트 위에 묻은 연필 가루를 털고 내밀었다.","빛이 드는 창가는 그대로다. 그곳에서 나눴던 그림 이야기가 생각났다.","아, 옛날 버릇 나왔네. 호칭 바꿀게요."],"오세린":["차 거름망","으음, 다음에 함께 차를 마실 때 쓰면 되겠네요.","전에 두고 가신 차 거름망이 있답니다. 돌려드릴까요?","세린은 작은 천 주머니에 담긴 거름망을 건넸다.","그날의 차 향이 문득 떠올랐다. 시간은 평소처럼 흐르고 있었다.","아아, 예전 호칭이 나왔네요. 미안해요."],"유지안":["이어폰 케이스","예쓰! 다음에 여기서 노래 더 들어요.","앗, 케이스 두고 갔었죠. 돌려주고 싶어요.","지안은 케이스를 건네고 짧게 웃었다. 음악은 틀지 않았다.","강물은 그날처럼 흘렀다. 함께 듣던 곡이 머릿속에 맴돌았다.","앗… 예전처럼 불렀네요. 미안해요."],"공재희":["인형 키링","웅ㅋㅋ 다음에 올 때 여기서 찾으면 됨!","아, 두고 간 키링 아직 있어요. 돌려줄까요?","재희는 키링을 손에 쥐었다가 살며시 내밀었다.","인형뽑기 기계에 불이 들어왔다. 함께 웃었던 날이 떠올랐다.","아… 예전 호칭 그냥 나왔음. 미안해요."]};
 function keepsakeAddress(p){const a=memoryFor(p).address;return {playerToNpc:a.playerToNpc||'',npcToPlayer:a.npcToPlayer||'',playerSpeech:a.playerSpeech||'존댓말',npcSpeech:a.npcSpeech||'존댓말'}}
-function saveExKeepsakes(p,e){const v=initSim();stampPhoneSpeech();e.address=keepsakeAddress(p);const a=memoryFor(p).address;delete a.playerToNpc;delete a.npcToPlayer;a.playerSpeech='존댓말';a.npcSpeech='존댓말';delete a.playerCallChanges;e.places=dateHistory(p).filter(x=>x.day>=e.since&&x.day<=e.day).map(x=>({day:x.day,venue:x.venue}));e.keepsakes=[];for(const x of souvenirList().filter(x=>x.person===p&&x.day<=e.day&&!x.disposed)){x.exMarked=true;e.keepsakes.push({name:x.name,day:x.day,venue:x.venue})}e.gifts=[];if(v.birthdayGifts?.[p])e.gifts.push({id:'birthday',name:v.birthdayGifts[p],status:'keep'});if(p==='공재희'&&v.jaeheeBear)e.gifts.push({id:'bear',name:'흰색 곰인형',status:'keep'});e.homeBelonging=coupleRecord(p).homeBelonging?{...coupleRecord(p).homeBelonging}:null;e.reminders=[];}
+function saveExKeepsakes(p,e){const v=initSim();stampPhoneSpeech();e.address=keepsakeAddress(p);const a=memoryFor(p).address;delete a.playerToNpc;delete a.npcToPlayer;a.playerSpeech='존댓말';a.npcSpeech='존댓말';delete a.playerCallChanges;delete a.npcCallChanges;e.places=dateHistory(p).filter(x=>x.day>=e.since&&x.day<=e.day).map(x=>({day:x.day,venue:x.venue}));e.keepsakes=[];for(const x of souvenirList().filter(x=>x.person===p&&x.day<=e.day&&!x.disposed)){x.exMarked=true;e.keepsakes.push({name:x.name,day:x.day,venue:x.venue})}e.gifts=[];if(v.birthdayGifts?.[p])e.gifts.push({id:'birthday',name:v.birthdayGifts[p],status:'keep'});if(p==='공재희'&&v.jaeheeBear)e.gifts.push({id:'bear',name:'흰색 곰인형',status:'keep'});e.homeBelonging=coupleRecord(p).homeBelonging?{...coupleRecord(p).homeBelonging}:null;e.reminders=[];}
 function keepsakeHomeOffer(ev,p){if(!vIsDating(p)||ev.homeScene!==3)return false;const r=coupleRecord(p),a=keepsakeVoices[p];if(!ev.belongingOffer){if(r.homeBelonging)return false;ev.belongingOffer={};save()}const o=ev.belongingOffer;if(o.answer){add(state.name,o.answer==='leave'?a[0]+'을(를) 다음에 쓰려고 두고 간다':'오늘 가져온 물건은 모두 챙긴다',true);if(o.answer==='leave')add(p,a[1]);return false}add('이야기','돌아가기 전, 가져왔던 '+a[0]+'을(를) 챙길지 생각했다.');for(const [label,k] of [[a[0]+'을(를) 다음에 쓰려고 두고 간다','leave'],['오늘 가져온 물건은 모두 챙긴다','take']])choiceButton(label,()=>{if(o.answer)return;o.answer=k;if(k==='leave'){r.homeBelonging={name:a[0],day:initSim().day,status:'left'};remember(p,'belonging:'+initSim().day,a[0]+'을 두고 감')}save();renderChoiceEvent();renderSim()});return true}
 function exMemoryPlace(venue){return ({'오락실':'arcade','수영장':'pool','연화천 산책':'river','고양이 산책':'park','사진 산책':'park','홈데이트':'home','카페':'cafe','카페 데이트':'cafe'})[venue]||null}
 function exPlaceCandidate(place,day){const v=initSim();return people.find(p=>{const e=exRecord(p);return v.romance[p]==='ended'&&e&&day>e.day+1&&e.places?.some(x=>exMemoryPlace(x.venue)===place)&&!e.reminders?.some(x=>x.place===place)})||null}
@@ -9214,7 +9256,7 @@ const exFriendAddressChoices=[['처음처럼 대한다','first'],['애칭만 취
 function chooseExFriendAddress(p,mode){
  const e=exRecord(p),a=memoryFor(p).address;
  stampPhoneSpeech();
- delete a.playerToNpc;delete a.npcToPlayer;delete a.playerCallChanges;
+ delete a.playerToNpc;delete a.npcToPlayer;delete a.playerCallChanges;delete a.npcCallChanges;
  delete a.offerDay;delete a.nicknameOffered;
  if(mode==='nicknameOnly'){
   a.playerSpeech=e.address?.playerSpeech||'존댓말';
@@ -14018,6 +14060,23 @@ function rememberEarlierPlayerCall(p,day){
  const history=a.playerCallChanges||(a.playerCallChanges=[]);
  if(!history.length||history.at(-1).day!==day)history.push({day,before:a.playerToNpc||''});
 }
+function changeCoupleAddresses(p,playerTerm,npcTerm){
+ const v=initSim(),a=memoryFor(p).address;
+ if(playerTerm===(a.playerToNpc||'')&&npcTerm===(a.npcToPlayer||''))return;
+ for(const m of v.phone?.threads?.[p]||[]){
+  m.callAtSend??=agreedAddress(p,'npc',phoneLineDay(m,'npc'));
+ }
+ if(playerTerm!==(a.playerToNpc||'')){
+  rememberEarlierPlayerCall(p,v.day);
+  a.playerToNpc=playerTerm;
+ }
+ if(npcTerm!==(a.npcToPlayer||'')){
+  const history=a.npcCallChanges||(a.npcCallChanges=[]);
+  if(history.at(-1)?.day!==v.day)history.push({day:v.day,before:a.npcToPlayer||''});
+  a.npcToPlayer=npcTerm;
+ }
+ save();
+}
 function revisitPlayerAddress(ev){
  const v=initSim(),p=ev.person,a=memoryFor(p).address;
  if(v.activeEvent!==ev||ev.answered||!a.offerDay)return;
@@ -14469,7 +14528,7 @@ function eveVoiceProfile(p,day,historical=false){
   // Older albums did not store the agreement date with each line.
   if(historical&&(!a.offerDay||day<a.offerDay)){
    const laterNickname=side==='npc'&&a.nicknameOffered>0&&a.nicknameOffered<=day;
-   return {casual:false,call:laterNickname?(a.npcToPlayer||''):''};
+   return {casual:false,call:laterNickname||side==='npc'&&a.npcCallChanges?agreedAddress(p,side,day):''};
   }
   return {casual:!!speechRegisterIndex(p,side,day),call:agreedAddress(p,side,day)};
  }
@@ -15745,10 +15804,9 @@ function agreedAddress(p,side,day){
  if(!a)return '';
  const since=side==='npc'?Math.max(a.offerDay||0,a.nicknameOffered||0):a.offerDay||0;
  if(day<since)return '';
- if(side==='player'){
-  const change=a.playerCallChanges?.find(x=>x.day>day);
-  if(change)return change.before;
- }
+ const changes=side==='npc'?a.npcCallChanges:a.playerCallChanges;
+ const change=changes?.find(x=>x.day>day);
+ if(change)return change.before;
  return (side==='npc'?a.npcToPlayer:a.playerToNpc)||'';
 }
 // Reopening a scene on the same day keeps the same conversational beat.
@@ -15809,7 +15867,8 @@ function phoneLineDay(m,side){
 }
 function phoneAddress(p,m,line,side){
  if(!m)return line;
- const term=side==='player'&&m.callAtReply!==undefined?m.callAtReply:agreedAddress(p,side,phoneLineDay(m,side));
+ const saved=side==='player'?m.callAtReply:m.callAtSend;
+ const term=saved??agreedAddress(p,side,phoneLineDay(m,side));
  return withAddress(line,term,p,side);
 }
 function phoneChoiceText(p,m,label){

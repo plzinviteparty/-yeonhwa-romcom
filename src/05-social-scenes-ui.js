@@ -241,7 +241,7 @@ function storyIllustration(ev,day,slot){
   if(arrivesAtNight||step===1)return 'sky-evening';
   return 'trip-'+season+'-view';
  }
- const place=ev.venue||ev.place;
+ const place=ev.venue||practiceScenes[ev.practiceScene?.activity]?.place||ev.place;
  if(dateIllustrations.has(place))return dateIllustrations.get(place);
  const playerRoom=playerRoomIllustrations[slot]||playerRoomIllustrations[0];
  if(ev.doorVisit)return ev.doorVisit.approach==='inside'?playerRoom:indoorIllustration('villaHall',slot);

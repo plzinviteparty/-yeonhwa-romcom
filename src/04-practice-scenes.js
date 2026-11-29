@@ -51,7 +51,8 @@ const practiceScenes = {
   skill:'게임숙련도'
  },
  '지역 안전 교육': {
-  person:'정태오', place:'police', title:'아이 눈높이에서', after:1, publicEvent:true,
+  person:'정태오', place:'center', location:'연화동 문화센터 · 주민 안전교육 특강',
+  title:'아이 눈높이에서', after:1, publicEvent:true,
   opening:'주민 안전 교육이 끝날 무렵, 맨 앞줄 아이가 손을 들었다가 내렸다. 태오는 설명을 멈추고 아이 앞에 쪼그려 앉았다.',
   invitation:'질문 있으십니까? …천천히 말씀하셔도 됩니다. 뒤에 기다리는 사람 없습니다.',
   choice:'뒤쪽 의자를 치우고 아이가 말을 꺼낼 때까지 기다린다',

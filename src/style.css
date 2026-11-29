@@ -26,7 +26,8 @@
 .wrap>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 2px 15px;border-bottom:1px solid #c9d3c7}
 .wrap>header small{grid-column:1;color:#657568;font-size:12px}
 .wrap>header h1{grid-column:1;margin:0;color:#274d3c;font-family:ui-serif,"AppleMyungjo","Batang",serif;font-size:clamp(24px,5vw,31px);letter-spacing:-.055em}
-.wrap>header #helpOpen{grid-column:2;grid-row:1/3}
+.header-controls{grid-column:2;grid-row:1/3;display:grid;gap:5px}
+.header-controls button{width:100%;margin:0}
 #game>.tabs{padding:4px;border-radius:14px;background:#edf1eb}
 #game>.tabs button{min-height:38px;border-radius:10px;background:transparent;color:#48594e}
 #game>.tabs button.active{background:#345843;color:#fff}
@@ -122,6 +123,7 @@
  container-type:inline-size;
  background:#31405b url('assets/sky-evening.webp') center / cover;
 }
+#storyScene:not(.has-standing){--choice-clearance:40px}
 /* Align the portraits by their eyes and face scale within a shared frame. */
 #storyScene[data-person="서이준"]{--character-color:#62636a;--portrait-width:79.28%;--portrait-x:3.04%;--portrait-y:25.13%}
 #storyScene[data-person="백지한"]{--character-color:#704c40;--portrait-width:73.98%;--portrait-x:4.25%;--portrait-y:28.59%}
@@ -172,13 +174,13 @@
 #storyPlayback{
  grid-area:1/1;align-self:end;z-index:1;min-width:0;
  margin:275px clamp(8px,2%,16px) var(--dialogue-bottom);
- display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:end;
 }
 #story:not(.reading-script) #storyPlayback:has(#suggest > :not([hidden])){
- margin-top:calc(var(--choice-clearance) + 228px);
+ margin-top:76px;
 }
 #currentLine{
- grid-column:1/-1;
+ grid-row:2;
  box-sizing:border-box;width:100%;min-height:var(--dialogue-height);
  overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6;
  color:#27252b;background:#fffaf4fa;border:1px solid #fff8ed;border-radius:14px;
@@ -212,13 +214,12 @@
 }
 #story.reading-script :is(#suggest,#next,#send,#message,label[for="message"]){display:none}
 #storyPlayback #suggest{
- position:absolute;
- bottom:calc(var(--dialogue-bottom) + var(--dialogue-height) + var(--choice-clearance));
- left:50%;transform:translateX(-50%);
+ grid-row:1;
  display:grid;grid-template-columns:minmax(0,1fr);gap:7px;
- width:var(--choice-width);max-height:min(26svh,172px);
- overflow:auto;margin:0;padding:2px 3px 6px;
+ width:var(--choice-width);margin:0 auto var(--choice-clearance);
+ padding:2px 3px 6px;
 }
+#storyPlayback #suggest:not(:has(> :not([hidden]))){display:none}
 #game #storyPlayback #suggest button{
  width:100%;min-height:42px;margin:0;padding:7px 10px;
  background:#fffaf4fa;color:#292632;border:1px solid #eeddd2;border-radius:12px;

@@ -1246,7 +1246,7 @@ function aftermathRecord(p){return socialRecord(p).aftermath||null}
 function aftermathStart(p,day,reason,known,notify=true){const v=initSim(),soc=socialRecord(p),a=aftermathVoices[p];if(!a||aftermathRecord(p)||v.romance[p]==='dating')return false;const strong=soc.interest>=6||flirtRecord(p).interest>=6;const days=a.days+(strong?3:0);soc.aftermath={day,reason,known:known||null,status:'cooling',readyDay:day+days,history:[],interestAtStart:soc.interest};delete soc.jealousPending;delete soc.jealousKnown;delete soc.reunionPending;const t=phoneData().threads[p]||(phoneData().threads[p]=[]);for(const m of t)if(!m.reply&&m.npcOffer){m.reply=3;m.offerLabel='이전 제안 철회';m.offerReply=a.l[0]}for(const [d,b] of Object.entries(dateBook()))if(Number(d)>day&&b.p===p&&b.venue==='홈데이트')delete dateBook()[d];if(soc.contact&&notify)t.push({day,booking:true,playerLine:'',npcLine:a.l[0],reply:1});remember(p,'aftermath:start',reason);return true}
 function aftermathEligible(p){const s=socialRecord(p);return s.interest>=3||flirtRecord(p).interest>=3}
 function beginAftermath(candidates,lover,day){for(const p of candidates)if(p!==lover)aftermathStart(p,day,'고백에 대한 거절',null)}
-function tellRelationship(p){const v=initSim(),lover=currentLover();if(!lover||lovers().includes(p))return false;const a=aftermathRecord(p),soc=socialRecord(p),t=phoneData().threads[p]||(phoneData().threads[p]=[]);if(soc.knownLover===lover)return false;soc.knownLover=lover;t.push({day:v.day,booking:true,playerLine:lover+'와 교제하고 있어요.',npcLine:aftermathVoices[p].l[0],reply:1});if(a)a.known=lover;else if(aftermathEligible(p))aftermathStart(p,v.day,'교제 소식을 직접 들음',lover);remember(p,'relationship:known',lover+'와 교제한다는 사실을 들음');save();return true}
+function tellRelationship(p){const v=initSim(),lover=currentLover();if(!lover||lovers().includes(p))return false;const a=aftermathRecord(p),soc=socialRecord(p),t=phoneData().threads[p]||(phoneData().threads[p]=[]);if(soc.knownLover===lover)return false;soc.knownLover=lover;recordRelationshipDisclosure(p,lover,v.day);t.push({day:v.day,booking:true,playerLine:lover+'와 교제하고 있어요.',npcLine:aftermathVoices[p].l[0],reply:1});if(a)a.known=lover;else if(aftermathEligible(p))aftermathStart(p,v.day,'교제 소식을 직접 들음',lover);remember(p,'relationship:known',lover+'와 교제한다는 사실을 들음');save();return true}
 function aftermathNight(day){for(const p of people){const a=aftermathRecord(p);if(!a||a.status!=='cooling'||day<a.readyDay)continue;a.status='ready';const s=socialRecord(p);if(s.contact){const t=phoneData().threads[p]||(phoneData().threads[p]=[]);t.push({day,booking:true,playerLine:'',npcLine:aftermathVoices[p].l[2],reply:1})}}}
 function aftermathControls(p,root){const v=initSim(),lover=currentLover(),soc=socialRecord(p),a=aftermathRecord(p);if(lover&&!lovers().includes(p)&&soc.knownLover!==lover){const b=document.createElement('button');b.className='secondary';b.textContent='교제 중이라는 사실을 이야기하기';b.onclick=()=>{tellRelationship(p);renderPhone();renderSim();syncSchedule()};root.append(b)}if(a&&a.status!=='friend'){const b=document.createElement('button');b.className='secondary';b.textContent=a.status==='ready'?'다시 편하게 이야기하기':'마음을 정리하는 중';b.disabled=a.status!=='ready'||!!v.running||!!v.activeEvent||v.finished;b.onclick=()=>{if(v.running||v.activeEvent||a.status!=='ready')return;v.activeEvent={person:p,place:'home',day:v.day,description:'다시 이야기를 나눌 시간이 되었다.',aftermath:true};save();renderChoiceEvent()};root.append(b)}}
 function renderAftermath(ev){const v=initSim(),p=ev.person,a=aftermathRecord(p),l=aftermathVoices[p].l;if(!ev.aftermathStage){ev.aftermathStage=a.status;save()}$('progress').textContent='마음의 정리 · '+aftermathVoices[p].mode;if(ev.aftermathStage==='cooling'){add('이야기',l[1]);add(p,l[0],false,false,argumentPortraits[p]?.unresolved);choiceButton('가볍게 인사하고 자리를 비킨다',finishEvent);return}add(p,l[3],false,false,argumentPortraits[p]?.early);if(ev.aftermathAnswer){add(state.name,ev.aftermathAnswer.label,true);add(p,ev.aftermathAnswer.reply,false,false,ev.aftermathAnswer.friend?confessionPortraits[p]?.accepted:argumentPortraits[p]?.unresolved);
@@ -1676,3 +1676,28 @@ function renderCoupleMorning(ev){const v=initSim(),p=ev.person,a=coupleVoices[p]
  if(ev.morningAnswer){add(state.name,ev.morningAnswer.label,true);add(p,ev.morningAnswer.reply);choiceButton('오늘 하루 시작하기',finishEvent);return}for(const [label,reply,i] of [[a[6],a[7],0],[a[8],a[9],1]])choiceButton(label,()=>{if(ev.morningAnswer)return;ev.morningAnswer={label,reply};coupleRecord(p).history.push({day:v.day,stage:'morning',choice:i,label,reply});socialRecord(p).lastTogether=v.day;feel(p,{security:2});remember(p,'couple:morning',label+' / '+reply);writeJournal(p+' · 함께 맞이한 아침');save();renderChoiceEvent();renderSim()})}
 
 // Replies are written in both registers so an intimate aside keeps each partner's voice.
+
+function recordRelationshipDisclosure(witness,other,day){
+ const net=romanceNetwork(),facts=net.disclosures||(net.disclosures=[]),since=coupleRecord(other).since;
+ if(facts.some(x=>x.witness===witness&&x.other===other&&x.since===since))return;
+ facts.push({witness,other,day,since,source:'player',delivered:{}});
+ if(facts.length>100)facts.splice(0,facts.length-100);
+}
+function relationshipDisclosureNight(day){
+ const v=initSim(),facts=romanceNetwork().disclosures||[];
+ for(const x of facts){
+  if(x.day>=day||v.romance[x.other]!=='dating'||coupleRecord(x.other).since!==x.since)continue;
+  for(const p of lovers()){
+   if(p===x.other||p===x.witness||!v.met[p]||!secretUnknown(p,x.other)||bothConsented(p,x.other))continue;
+   if(coupleRecord(p).since>x.day)continue;
+   if(!(triangleTies[p]||[]).includes(x.witness)&&!(triangleTies[x.witness]||[]).includes(p))continue;
+   const key=p+':'+coupleRecord(p).since;
+   if(x.delivered[key]||Math.random()>=.45)continue;
+   x.delivered[key]=day;
+   if(!revealOne(p,x.other))continue;
+   remember(p,'disclosure:'+x.day+':'+x.other,x.witness+'에게 '+x.other+'와의 교제 사실을 들음');
+   const thread=phoneData().threads[p]||(phoneData().threads[p]=[]);
+   thread.push({day,booking:true,playerLine:'',npcLine:x.witness+'에게 '+x.other+'와 교제한다는 이야기를 들었어요. 직접 이야기하고 싶어요.',reply:1});
+  }
+ }
+}

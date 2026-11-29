@@ -16330,13 +16330,16 @@ const prefs=get(prefKey,{})||{};let volume=Number.isFinite(prefs.volume)?Math.ma
 const known=get(unlocksKey,[]),unlocked=new Set(["title",...(Array.isArray(known)?known:[])]);
 let ready=false,checking=false,gesture=false,blocked=false,failed=null,active=null,preview=null,desired="title";
 let scope=null,lastEvent=null,lastBase=null,sticky=null,scheduled=false,hooked=false;
-const channels=new Set(),id=k=>document.getElementById(k);
+const id=k=>document.getElementById(k);
+const audio=new Audio();audio.preload="none";audio.loop=true;
+let gainValue=1,fadeTimer=null,transition=null,epoch=0,attempt=null;
 function el(tag,txt,klass){const n=document.createElement(tag);if(txt)n.textContent=txt;if(klass)n.className=klass;return n}
 const game=()=>typeof state==="undefined"?null:state;
 const ev=()=>game()?.sim?.activeEvent||null;
 function season(){const d=game()?.sim?.day||1;return seasonal[d<=92?0:d<=184?1:d<=275?2:3]}
 function baseCue(){
- if(!game()||(!id("setup")?.classList.contains("hide"))||id("yearFinale")?.classList.contains("active"))return "title";
+ if(!game()||id("game")?.classList.contains("hide"))return "title";
+ if(id("yearFinale")?.classList.contains("active"))return "title";
  if(ev())return chooseEvent(ev(),season(),character,tracks);
  if(game()?.sim?.day===1&&game()?.introDone!==false&&id("story")?.classList.contains("active"))return character[scenes[game().scene]?.who]||season();
  if(id("intro")?.classList.contains("active"))return "title";
@@ -16363,30 +16366,58 @@ function refreshList(){
 }
 function status(msg){
  header.textContent=muted?"♪ 음악 끔":"♪ 음악";
- info.textContent=msg||(!ready?(checking?"음원 목록 확인 중…":"음원 파일 등록이 필요해요."):muted?"음소거 중":blocked?"재생하려면 음악 재생 버튼을 눌러 주세요.":active&&!active.audio.paused?"재생 중 · "+tracks[active.key]:"재생 대기 · "+tracks[preview||desired]);
+ info.textContent=msg||(!ready?(checking?"음원 목록 확인 중…":"음원 파일 등록이 필요해요."):muted?"음소거 중":blocked?"재생 대기 · "+tracks[preview||desired]+" · 음악 재생 버튼을 눌러 주세요.":failed===(preview||desired)?"음원 재생 실패 · 다시 시도해 주세요.":transition?"전환 중 · "+tracks[transition]:active&&!audio.paused?"재생 중 · "+tracks[active.key]:"재생 대기 · "+tracks[preview||desired]);
 }
-function gain(c){try{c.audio.volume=Math.max(0,Math.min(1,c.g*volume));c.audio.muted=muted}catch{}}
-function cancel(c){if(c.timer){clearInterval(c.timer);c.timer=null}}
-function dispose(c){cancel(c);c.audio.pause();c.audio.removeAttribute("src");c.audio.load();channels.delete(c);if(active===c)active=null}
-function fade(c,to,done){
- cancel(c);const from=c.g,t0=performance.now();
- c.timer=setInterval(()=>{if(!channels.has(c)){cancel(c);return}const t=Math.min(1,(performance.now()-t0)/650);c.g=from+(to-from)*t;gain(c);if(t===1){cancel(c);done?.()}},35);
+// Reuse a single media element so a failed transition cannot leave old music playing.
+function gain(){try{audio.volume=Math.max(0,Math.min(1,volume*gainValue));audio.muted=muted}catch{}}
+function cancelFade(){if(fadeTimer!==null){clearInterval(fadeTimer);fadeTimer=null}}
+function fade(to,ms,done){
+ cancelFade();const from=gainValue,t0=performance.now();
+ if(Math.abs(from-to)<.001){gainValue=to;gain();done?.();return}
+ fadeTimer=setInterval(()=>{const t=Math.min(1,(performance.now()-t0)/ms);gainValue=from+(to-from)*t;gain();if(t>=1){cancelFade();done?.()}},25);
 }
-function play(c){
- if(c.pending||!c.audio.paused||muted||!gesture)return;
- c.pending=true;gain(c);
- let result;try{result=c.audio.play()}catch(e){result=Promise.reject(e)}
- Promise.resolve(result).then(()=>{c.pending=false;if(!channels.has(c))return;if(active!==c){dispose(c);return}if(muted){c.audio.pause();return}blocked=false;failed=null;fade(c,1);for(const old of [...channels])if(old!==c)fade(old,0,()=>dispose(old));status()}).catch(e=>{c.pending=false;if(!channels.has(c))return;if(active!==c){dispose(c);return}if(e?.name==="NotAllowedError"){blocked=true;status();return}failed=c.key;dispose(c);const old=[...channels].find(x=>!x.audio.paused);if(old){active=old;fade(old,1)}status("음원 재생 실패 · 다시 시도해 주세요.")});
+function fail(e,key,version){
+ if(version!==epoch||active?.key!==key)return;
+ attempt=null;audio.pause();cancelFade();gainValue=1;gain();
+ if(e?.name==="NotAllowedError"){blocked=true;failed=null}else{blocked=false;failed=key}
+ status();
 }
-function select(k){
- if(!ready||!gesture||muted||blocked||failed===k||!tracks[k])return;
- if(active?.key===k){play(active);return}
- for(const c of [...channels])if(c.audio.paused)dispose(c);
- const a=new Audio(new URL(k+".mp3",root).href);a.preload="none";a.loop=true;
- const c={audio:a,key:k,g:0,timer:null,pending:false};channels.add(c);active=c;
- a.addEventListener("error",()=>{if(!channels.has(c))return;failed=c.key;dispose(c);const old=[...channels].find(x=>!x.audio.paused);if(old){active=old;fade(old,1)}status("음원 파일을 읽지 못했어요.")});
- play(c);
+function playCurrent(){
+ if(!ready||!gesture||muted||blocked||!active||failed===active.key||attempt===epoch||!audio.paused)return;
+ const version=epoch,key=active.key;
+ attempt=version;gain();
+ let result;try{result=audio.play()}catch(e){result=Promise.reject(e)}
+ Promise.resolve(result).then(()=>{
+  if(version!==epoch)return;attempt=null;
+  if(muted){audio.pause();return}
+  blocked=false;failed=null;
+  if(!transition)fade(1,350);status();
+ }).catch(e=>fail(e,key,version));
 }
+function switchTo(key){
+ transition=null;cancelFade();epoch++;attempt=null;
+ audio.pause();active={key,audio};failed=null;
+ gainValue=0;gain();
+ audio.src=new URL(key+".mp3",root).href;
+ audio.load();
+ if(!muted&&!blocked)playCurrent();
+ status();
+}
+function select(k,immediate=false){
+ if(!ready||!tracks[k]||muted||!gesture)return;
+ if(transition===k&&!immediate)return;
+ if(transition){transition=null;cancelFade()}
+ if(active?.key===k){
+  if(!audio.paused&&!blocked&&gainValue<.999&&!fadeTimer)fade(1,180);
+  else if(!blocked)playCurrent();
+  return;
+ }
+ if(!immediate&&!audio.paused&&!blocked){
+  transition=k;fade(0,160,()=>{if(transition===k)switchTo(k)});status();return;
+ }
+ switchTo(k);
+}
+audio.addEventListener("error",()=>{if(audio.error&&active)fail(audio.error,active.key,epoch)});
 function sync(){
  scheduled=false;desired=cue();unlock(desired);
  for(const [p,k] of Object.entries(character))if(game()?.sim?.met?.[p])unlock(k);
@@ -16394,11 +16425,12 @@ function sync(){
  if(dialog.open)status();
 }
 function soon(){if(!scheduled){scheduled=true;requestAnimationFrame(sync)}}
-function start(){gesture=true;blocked=false;failed=null;if(muted)mute(false);if(!ready){check();return}select(preview||desired);status()}
+function start(){gesture=true;blocked=false;failed=null;desired=cue();if(muted)mute(false);if(!ready){check();return}if(audio.error&&active?.key===(preview||desired)){switchTo(active.key)}else select(preview||desired,true);status()}
 function mute(value){
  muted=value;put(prefKey,{volume,muted});toggle.textContent=muted?"음악 켜기":"음악 끄기";
- if(muted){for(const c of [...channels]){if(c!==active)dispose(c);else{cancel(c);c.audio.muted=true;c.audio.pause()}}}
- else{gesture=true;blocked=false;failed=null;for(const c of channels)gain(c);select(preview||desired)}
+ transition=null;cancelFade();epoch++;attempt=null;gain();
+ if(muted){audio.pause()}
+ else{gesture=true;blocked=false;failed=null;desired=cue();if(audio.error&&active?.key===(preview||desired))switchTo(active.key);else select(preview||desired,true)}
  status();
 }
 const header=el("button",muted?"♪ 음악 끔":"♪ 음악","secondary");header.type="button";header.setAttribute("aria-haspopup","dialog");
@@ -16415,7 +16447,7 @@ dialog.append(heading,info,label,range,percent,toggle,startBtn,el("hr"),el("h3",
 document.body.append(dialog);(id("helpOpen")?.parentElement||document.querySelector("header"))?.append(header);
 function open(){refreshList();status();if(!dialog.open)dialog.showModal();if(!ready)check()}
 header.onclick=open;const albumBtn=button("♪ OST 감상실");albumBtn.onclick=open;id("albumCount")?.before(albumBtn);
-range.oninput=()=>{volume=Number(range.value)/100;percent.textContent=range.value+"%";for(const c of channels)gain(c);put(prefKey,{volume,muted})};
+range.oninput=()=>{volume=Number(range.value)/100;percent.textContent=range.value+"%";gain();put(prefKey,{volume,muted})};
 toggle.onclick=()=>mute(!muted);startBtn.onclick=()=>{preview=null;start()};
 previewBtn.onclick=()=>{if(unlocked.has(list.value)){preview=list.value;start()}};
 back.onclick=()=>{preview=null;start()};close.onclick=()=>dialog.close();
@@ -16440,10 +16472,15 @@ function install(){
  for(const k of ["currentLine","progress"])if(id(k))obs.observe(id(k),{childList:true,subtree:true,characterData:true});
  if(id("scheduleResult"))obs.observe(id("scheduleResult"),{attributes:true,attributeFilter:["hidden"]});
  for(const n of document.querySelectorAll("#setup,#game,.panel"))obs.observe(n,{attributes:true,attributeFilter:["class"]});
- function userGesture(){if(gesture&&!blocked)return;gesture=true;blocked=false;failed=null;desired=cue();select(preview||desired);soon()}
+ function userGesture(){
+  const retry=!gesture||blocked||failed===(preview||desired);
+  gesture=true;blocked=false;desired=cue();
+  if(retry){failed=null;if(audio.error&&active?.key===(preview||desired))switchTo(active.key);else select(preview||desired,true)}
+ }
  document.addEventListener("pointerdown",userGesture,{capture:true,passive:true});
  document.addEventListener("keydown",userGesture,true);
- document.addEventListener("click",()=>{if(!gesture)userGesture();soon()},true);
+ // Bubble after the game click handler has updated state.
+ document.addEventListener("click",()=>{userGesture();sync()});
 }
 async function check(){
  if(checking||ready)return;checking=true;status();

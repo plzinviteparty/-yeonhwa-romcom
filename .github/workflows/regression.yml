@@ -12,6 +12,15 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 build.py
       - run: git diff --exit-code -- index.html
+      - name: Validate regression JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s = Path('.github/workflows/regression.yml').read_text()
+          body = s.split("node <<'JS'\n", 1)[1].split("\n          JS", 1)[0]
+          Path('/tmp/regression-check.js').write_text('\n'.join(line[10:] for line in body.splitlines()))
+          PY
+          node --check /tmp/regression-check.js
       - run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium

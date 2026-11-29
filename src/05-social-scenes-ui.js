@@ -224,7 +224,10 @@ function storyIllustration(ev,day,slot){
  }
  const place=ev.venue||ev.place;
  if(dateIllustrations.has(place))return dateIllustrations.get(place);
- if(place==='home'&&!ev.venue)return playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+ if(place==='home'&&!ev.venue){
+  if(ev.description?.includes(placeArrival.home))return indoorIllustration('villaHall',slot);
+  return playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+ }
  if(place==='pool'||place==='수영장')return indoorIllustration('poolLobby',slot);
  if(place==='arcade'||place==='오락실')return indoorIllustration('arcadeRoom',slot);
  if(place==='dance'||place==='댄스 학원')return indoorIllustration('danceStudio',slot);

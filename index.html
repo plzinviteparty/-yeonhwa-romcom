@@ -6862,11 +6862,15 @@ function canStartApprovedSms(p,messages){
  return !v.finished&&!v.running&&!v.activeEvent&&approvedSmsStage(p)!==null&&
   !messages.some(m=>!m.reply||m.smsId==='03'&&v.day-m.day<4);
 }
+function approvedSmsLine(p,text,side,day,mode){
+ const register=mode??(speechRegisterIndex(p,side,day)?'반말':'존댓말');
+ return withAddress(formatSpeech(p,text,side,register,day),agreedAddress(p,side,day),p,side);
+}
 function approvedSmsControl(p,thread,d){
  if(!canStartApprovedSms(p,d.threads[p]||[]))return;
  const button=document.createElement('button');
  button.className='secondary';
- button.textContent='먼저 문자하기 · '+withAddress(approvedSms[p]['03'].playerOpening,agreedAddress(p,'player',initSim().day),p,'player');
+ button.textContent='먼저 문자하기 · '+approvedSmsLine(p,approvedSms[p]['03'].playerOpening,'player',initSim().day);
  button.onclick=()=>{
   const messages=d.threads[p]||(d.threads[p]=[]);
   if(!canStartApprovedSms(p,messages))return;
@@ -6878,19 +6882,18 @@ function approvedSmsControl(p,thread,d){
 }
 function renderApprovedSms(p,m,group,bubble){
  const topic=approvedSms[p][m.smsId];
- const line=(side,text,day)=>withAddress(text,agreedAddress(p,side,day),p,side);
- if(topic.playerOpening)bubble(state.name,line('player',topic.playerOpening,m.day),true,true);
- for(const text of topic.opening)bubble(p,line('npc',text,m.day),false,true);
+ if(topic.playerOpening)bubble(state.name,approvedSmsLine(p,topic.playerOpening,'player',m.day),true,true);
+ for(const text of topic.opening)bubble(p,approvedSmsLine(p,text,'npc',m.day,m.speechAtSend?.npc),false,true);
  const day=m.replyDay??(m.reply?m.day:initSim().day);
  if(m.reply){
   const choice=topic.choices[m.reply-1];
-  bubble(state.name,line('player',choice.label,day),true,true);
-  for(const text of choice.lines)bubble(p,line('npc',text,day),false,true);
+  bubble(state.name,approvedSmsLine(p,choice.label,'player',day,m.replySpeech?.player),true,true);
+  for(const text of choice.lines)bubble(p,approvedSmsLine(p,text,'npc',day,m.replySpeech?.npc),false,true);
   return;
  }
  for(const [index,choice] of topic.choices.entries()){
   const button=document.createElement('button');
-  button.className='secondary';button.textContent=line('player',choice.label,day);
+  button.className='secondary';button.textContent=approvedSmsLine(p,choice.label,'player',day);
   button.onclick=()=>{
    if(m.reply)return;
    const v=initSim();

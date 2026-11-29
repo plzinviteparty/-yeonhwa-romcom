@@ -1092,6 +1092,7 @@ function renderGroupDate(ev){
     add('이야기',o.answer);
     for(const w of partners)if(o.replies?.[w])add(w,formatSpeech(w,o.replies[w],'npc',undefined,day));
     if(o.stayed&&!o.morning){
+     addHomeLightsOut(host);
      renderGroupHomeNight(ev,o,d,live);return;
     }
     if(o.morning){
@@ -1646,7 +1647,7 @@ function renderOvernight(ev,p,warm){
  if(o?.answer!==undefined){
   add('이야기',a[0]);add(p,a[1]);
   add(state.name,o.answer===1?'좋아요. 오늘 밤 함께 보내요.':'오늘은 각자 쉬고 싶어요.',true);add(p,a[o.answer===1?2:3]);
-  if(o.answer===1){add('이야기','두 사람은 오늘 밤을 함께 보내기로 했다.');renderOvernightCloseness(p);choiceButton('일정 계속하기',finishEvent);return true}
+  if(o.answer===1){add('이야기','두 사람은 오늘 밤을 함께 보내기로 했다.');addHomeLightsOut(ev.homeScene===3?p:null);renderOvernightCloseness(p);choiceButton('일정 계속하기',finishEvent);return true}
   return false;
  }
  const regular=warm&&v.running?.slot===3&&(ev.slot??3)===3&&privateEveningReady(p,day);

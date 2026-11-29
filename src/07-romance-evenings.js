@@ -268,7 +268,7 @@ const nightInvitations={
   ask:['불 끄기 전에 조금만 더 얼굴 봐도 돼요? 아까는 눈 감고 있느라 잘 못 봤어요.','불 끄기 전에 조금만 더 얼굴 봐도 돼? 아까는 눈 감고 있느라 잘 못 봤어.'],
   yes:['이번엔 누가 먼저 눈 감나 봐요.','이번엔 누가 먼저 눈 감나 보자.'],
   together:'이번엔 내가 먼저 눈을 감았다. 이준이 웃는 소리에 슬쩍 눈을 뜨니, 그쪽도 벌써 두 눈을 꼭 감고 있었다.',
-  quiet:'이준이 불을 끄고 내 옆에 누웠다. 눈을 마주 보지 않아도 되니 오히려 말이 잘 나왔다. 한참 뒤에야 둘 다 제법 수다를 떨었다는 걸 깨달았다.'
+  quiet:'이준이 내 옆에 누웠다. 눈을 마주 보지 않아도 되니 오히려 말이 잘 나왔다. 한참 뒤에야 둘 다 제법 수다를 떨었다는 걸 깨달았다.'
  },
  '강도윤':{
   ask:['저 오늘 부탁 하나 해도 돼요? 잠깐만 나 좀 안아 줘요.','나 오늘 부탁 하나 해도 돼? 잠깐만 나 좀 안아 줘.'],
@@ -931,7 +931,7 @@ const nightFlowScenes={
   afterKiss:'하나가 눈을 뜨고 내 표정을 살폈다. 부끄러워하면서도 먼저 손을 놓지는 않았다.',
   linger:'하나가 내 어깨에 기대었다. 숨이 차분해질 때까지 말없이 있다가 오늘 가장 좋았던 순간을 조심스레 털어놨다.',
   stay:'하나가 먼저 내 손을 잡아끌었다. 가까워진 뒤에는 오히려 차분하게 눈을 맞추며 괜찮은지 물었다.',
-  soft:'하나는 내 손등을 한 번 쓰다듬고 옆에 누웠다. 불을 끄기 전까지 손은 꼭 맞잡고 있었다.',
+  soft:'하나는 내 손등을 한 번 쓰다듬고 옆에 누웠다. 잠들기 전까지 손은 꼭 맞잡고 있었다.',
   affirm:'하나가 고개를 끄덕이며 나를 바라봤다. 잠깐의 망설임 뒤에는 내가 아니라 하나가 먼저 다가왔다.'
  },
  '차유리':{
@@ -973,7 +973,7 @@ const nightResponsiveAdvance={
  '한시우':['저도 그러고 싶어요. 천천히 가까이 와요.','나도 그러고 싶어. 천천히 가까이 와.'],
  '정태오':['네. 조금 더 가까이 있어도 될까요?','응. 조금 더 가까이 있어도 될까?'],
  '백지한':['오늘은 조금 더 가까이 있고 싶어요. 괜찮아요?','오늘은 조금 더 가까이 있고 싶어. 괜찮아?'],
- '임하나':['불은 조금 이따 꺼요. 저도 더 가까이 있고 싶어요.','불은 조금 이따 끄자. 나도 더 가까이 있고 싶어.'],
+ '임하나':['저도 조금 더 가까이 있고 싶어요.','나도 조금 더 가까이 있고 싶어.'],
  '차유리':['내일 아침에도 곁에서 이야기하고 싶어요.','내일 아침에도 곁에서 이야기하고 싶어.'],
  '오세린':['그럼 이리 와요. 오늘은 오래 곁에 있고 싶어요.','그럼 이리 와. 오늘은 오래 곁에 있고 싶어.'],
  '유지안':['노래가 끝나도 조금 더 같이 있을래요?','노래가 끝나도 조금 더 같이 있을래?'],
@@ -1053,6 +1053,7 @@ function renderIntimateEvening(ev,p,beat,options){
   add(state.name,stay,true);
   const stayScene=stayEveningScenes[p];
   add(p,stayScene[npcCasual?1:0]);
+  if(host==='player'||host==='npc')addHomeLightsOut(host==='npc'?p:null);
   add('이야기',flow.stay);
   const item=npcProfiles[p].gender==='여'?'핑거돔':'콘돔';
   const prep=host==='npc'?'머리맡 서랍이 살짝 열렸다. 안쪽에 '+item+'을 챙겨 둔 게 보였다.':
@@ -2340,10 +2341,11 @@ function renderEveningHomeDate(ev,p,o=ev.homeEvening,legacy=false){
   if(o.choice==='bye'){
    add('이야기',host?'현관에서 인사를 나누고 집을 나섰다.':'현관까지 함께 걸어가 인사를 나눴다.');
   }else{
-   add(p,line(o.choice==='stay'?5:3));add('이야기',homeEveningKisses[p]);
+   add(p,line(o.choice==='stay'?5:3));
+   if(o.choice==='stay')addHomeLightsOut(host?p:null);
+   add('이야기',homeEveningKisses[p]);
    if(o.choice==='stay'){
     add('이야기',nightFlowScenes[p].stay);add('이야기',overnightClosenessVoices[p][2]);
-    add('이야기','잠시 후, 침대 옆 조명이 꺼졌다.');
    }
   }
   choiceButton('일정 계속하기',finishEvent);

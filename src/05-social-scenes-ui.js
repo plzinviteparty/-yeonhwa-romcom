@@ -174,6 +174,12 @@ const dateIllustrations=new Map([
  ['놀이공원','date-amusement-indoor']
 ]);
 const playerRoomIllustrations=['player-home-morning','player-home-day','player-home-afternoon','player-home-evening'];
+const residentNightRooms={
+ '서이준':'ijun','강도윤':'doyun','한시우':'siwoo','정태오':'taeo','백지한':'jihan',
+ '임하나':'hana','차유리':'yuri','오세린':'serin','유지안':'jian','공재희':'jaehee'
+};
+const preloadedNightRooms=new Set();
+let storyBaseIllustration=null;
 const portraitBackdrops={
  'festival-night':'연화천 위 밤하늘에서 터지는 연화제 불꽃',
  'christmas-evening':'저녁 시내 광장의 크리스마스트리와 멀리 모인 인파',
@@ -199,10 +205,23 @@ const portraitBackdrops={
  'player-home-morning':'아침 햇살이 드는 연화빌라 원룸',
  'player-home-day':'낮 햇빛이 드는 연화빌라 원룸',
  'player-home-afternoon':'오후 빛이 드는 연화빌라 원룸',
- 'player-home-evening':'천장등이 켜진 저녁의 연화빌라 원룸'
+ 'player-home-evening':'천장등이 켜진 저녁의 연화빌라 원룸',
+ 'player-home-night':'불이 꺼진 연화빌라 원룸'
 };
+for(const [person,room] of Object.entries(residentNightRooms)){
+ portraitBackdrops[room+'-home-night']='불이 꺼진 '+person+'의 방';
+}
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
+}
+function addHomeLightsOut(host=null){
+ const id=(residentNightRooms[host]||'player')+'-home-night';
+ if(!preloadedNightRooms.has(id)){
+  preloadedNightRooms.add(id);
+  const img=new Image();
+  img.src=sceneIllustrations[id].file;
+ }
+ add('이야기','방 안의 불을 껐다.').dataset.illustration=id;
 }
 function storyIllustration(ev,day,slot){
  slot=ev.slot??slot??0;
@@ -369,7 +388,7 @@ if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&
  save();
  playDay();
  return;
-}renderStoryIllustration(storyIllustration(ev,ev.day??v.day,v.slot));
+}storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);
 renderStoryParticipants(ev);
 const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=travelSceneLocation(ev)||(loc?loc.name:'연화동');$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
 let intro=ev.personalStory ? ev.personalStory.intro || personalStoryData[p]?.find(story=>story.title===ev.personalStory.title)?.intro || opening : opening;

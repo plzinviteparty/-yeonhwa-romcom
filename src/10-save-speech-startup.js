@@ -633,6 +633,7 @@ function renderStoryPlayback(){
  }
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
+ renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();
   if(visibleStoryLine){
@@ -695,12 +696,14 @@ function add(who,text,me=false,typed=false,expression,prepared=false){
  const npc=!me&&people.includes(who);
  const el=document.createElement('div');
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
+ const illustration=log.lastElementChild?.dataset.illustration;
+ if(illustration)el.dataset.illustration=illustration;
  const affection=who==='시스템'&&String(text).match(/ 호감도 ([+-]\d+)$/);
  if(affection)el.dataset.affection=affection[1];
  el.className='bubble'+(me?' me':'');const title=document.createElement('strong');title.textContent=who;const body=document.createElement('span');body.className='dialogue-text';body.textContent=text;
  const face=npc&&dialogueExpression(who,expression);
  if(face){el.classList.add('has-expression');el.append(face)}
- el.append(title,body);log.append(el);log.scrollTop=log.scrollHeight}
+ el.append(title,body);log.append(el);log.scrollTop=log.scrollHeight;return el}
 const introReplies=[
 [['서이준','“아, 죄송합니다. 바로 옮길게요.”',2],['서이준','“...그러네요. 죄송합니다.”',0],['서이준','“그런 농담은 별로 안 좋아합니다.”',-3]],
 [['백지한','“네. 이준이 형도 제가 중개해 드렸거든요.”',2],['백지한','“입주 전에 확인했지만, 불편한 곳이 있으면 바로 연락 주세요.”',1],['백지한','“하하, 시작부터 인상이 강렬했겠는데요?”',2]],
@@ -708,7 +711,7 @@ const introReplies=[
 [['강도윤','“네, 아이스 아메리카노 한 잔이요. 잠시만 기다려 주세요.”',1],['강도윤','“네, 창가 끝자리는 비어 있어요. 편하게 앉으세요.”',1],['강도윤','“노트북 쓰는 분은 유리 씨고, 방금 들어온 친구는 시우예요. 둘 다 단골이죠.”',2]],
 [['서이준','“네. 이사는 다 마치셨어요?”',1],['서이준','“빌라 뒤쪽에 분리수거장이 있어요. 현관 나가서 왼쪽으로 돌아가시면 됩니다.”',2],['이야기','가볍게 목례하고 집으로 들어왔다.',0]]
 ];
-function scene(){$('scheduleResult').hidden=true;$('story').classList.remove('showing-schedule-result');setStoryStanding(null);renderStoryParticipants(null);renderStoryIllustration(null);const v=initSim();if(v.day>1){$('next').classList.add('hide');switchTab('life');return}v.activeEvent=null;v.introChoices=v.introChoices||{};$('next').classList.remove('hide');renderSim();syncSchedule();switchTab('story');const n=state.scene,s=scenes[n];renderStoryIllustration(s.illustration);$('where').textContent=s.place;$('clock').textContent='DAY 01 · '+['14:00','14:20','16:00','17:00','21:00'][n];$('progress').textContent=(n+1)+' / '+scenes.length+' 장면';$('log').innerHTML='';add('이야기',s.intro);if(s.line)add(s.who,s.line);$('suggest').innerHTML='';const chosen=v.introChoices[n];$('next').disabled=chosen===undefined;for(const [i,t] of s.suggest.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t;b.disabled=chosen!==undefined;b.addEventListener('click',()=>{if(v.introChoices[n]!==undefined)return;v.introChoices[n]=i;const [p,response,delta]=introReplies[n][i];const key='intro-choice:'+n;if(!v.topicRewards[key]){v.topicRewards[key]=true;if(people.includes(p)){v.met[p]=true;v.talkCount[p]=(v.talkCount[p]||0)+1;const before=v.affection[p]||0;v.affection[p]=Math.max(0,Math.min(999,before+delta));(v.introAffection||(v.introAffection={}))[n]=v.affection[p]-before}}save();scene()});$('suggest').append(b)}if(chosen!==undefined){const [p,response]=introReplies[n][chosen];add(state.name,s.suggest[chosen],true);add(p,response);const change=v.introAffection?.[n];if(change)add('시스템',p+' 호감도 '+(change>0?'+':'')+change)}$('next').textContent=n===scenes.length-1?'첫날 마치기':'다음 장소로';save()}
+function scene(){$('scheduleResult').hidden=true;$('story').classList.remove('showing-schedule-result');setStoryStanding(null);renderStoryParticipants(null);storyBaseIllustration=null;renderStoryIllustration(null);const v=initSim();if(v.day>1){$('next').classList.add('hide');switchTab('life');return}v.activeEvent=null;v.introChoices=v.introChoices||{};$('next').classList.remove('hide');renderSim();syncSchedule();switchTab('story');const n=state.scene,s=scenes[n];storyBaseIllustration=s.illustration;$('where').textContent=s.place;$('clock').textContent='DAY 01 · '+['14:00','14:20','16:00','17:00','21:00'][n];$('progress').textContent=(n+1)+' / '+scenes.length+' 장면';$('log').innerHTML='';add('이야기',s.intro);if(s.line)add(s.who,s.line);$('suggest').innerHTML='';const chosen=v.introChoices[n];$('next').disabled=chosen===undefined;for(const [i,t] of s.suggest.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t;b.disabled=chosen!==undefined;b.addEventListener('click',()=>{if(v.introChoices[n]!==undefined)return;v.introChoices[n]=i;const [p,response,delta]=introReplies[n][i];const key='intro-choice:'+n;if(!v.topicRewards[key]){v.topicRewards[key]=true;if(people.includes(p)){v.met[p]=true;v.talkCount[p]=(v.talkCount[p]||0)+1;const before=v.affection[p]||0;v.affection[p]=Math.max(0,Math.min(999,before+delta));(v.introAffection||(v.introAffection={}))[n]=v.affection[p]-before}}save();scene()});$('suggest').append(b)}if(chosen!==undefined){const [p,response]=introReplies[n][chosen];add(state.name,s.suggest[chosen],true);add(p,response);const change=v.introAffection?.[n];if(change)add('시스템',p+' 호감도 '+(change>0?'+':'')+change)}$('next').textContent=n===scenes.length-1?'첫날 마치기':'다음 장소로';save()}
 function reply(t){
  t=String(t||'').trim();if(!t)return;
  const current=initSim(),active=current.activeEvent;

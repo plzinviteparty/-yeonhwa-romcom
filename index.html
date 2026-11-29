@@ -7261,6 +7261,12 @@ const dateIllustrations=new Map([
  ['놀이공원','date-amusement-indoor']
 ]);
 const playerRoomIllustrations=['player-home-morning','player-home-day','player-home-afternoon','player-home-evening'];
+const residentNightRooms={
+ '서이준':'ijun','강도윤':'doyun','한시우':'siwoo','정태오':'taeo','백지한':'jihan',
+ '임하나':'hana','차유리':'yuri','오세린':'serin','유지안':'jian','공재희':'jaehee'
+};
+const preloadedNightRooms=new Set();
+let storyBaseIllustration=null;
 const portraitBackdrops={
  'festival-night':'연화천 위 밤하늘에서 터지는 연화제 불꽃',
  'christmas-evening':'저녁 시내 광장의 크리스마스트리와 멀리 모인 인파',
@@ -7286,10 +7292,23 @@ const portraitBackdrops={
  'player-home-morning':'아침 햇살이 드는 연화빌라 원룸',
  'player-home-day':'낮 햇빛이 드는 연화빌라 원룸',
  'player-home-afternoon':'오후 빛이 드는 연화빌라 원룸',
- 'player-home-evening':'천장등이 켜진 저녁의 연화빌라 원룸'
+ 'player-home-evening':'천장등이 켜진 저녁의 연화빌라 원룸',
+ 'player-home-night':'불이 꺼진 연화빌라 원룸'
 };
+for(const [person,room] of Object.entries(residentNightRooms)){
+ portraitBackdrops[room+'-home-night']='불이 꺼진 '+person+'의 방';
+}
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
+}
+function addHomeLightsOut(host=null){
+ const id=(residentNightRooms[host]||'player')+'-home-night';
+ if(!preloadedNightRooms.has(id)){
+  preloadedNightRooms.add(id);
+  const img=new Image();
+  img.src=sceneIllustrations[id].file;
+ }
+ add('이야기','방 안의 불을 껐다.').dataset.illustration=id;
 }
 function storyIllustration(ev,day,slot){
  slot=ev.slot??slot??0;
@@ -7456,7 +7475,7 @@ if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&
  save();
  playDay();
  return;
-}renderStoryIllustration(storyIllustration(ev,ev.day??v.day,v.slot));
+}storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);
 renderStoryParticipants(ev);
 const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=travelSceneLocation(ev)||(loc?loc.name:'연화동');$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
 let intro=ev.personalStory ? ev.personalStory.intro || personalStoryData[p]?.find(story=>story.title===ev.personalStory.title)?.intro || opening : opening;
@@ -9855,6 +9874,7 @@ function renderGroupDate(ev){
     add('이야기',o.answer);
     for(const w of partners)if(o.replies?.[w])add(w,formatSpeech(w,o.replies[w],'npc',undefined,day));
     if(o.stayed&&!o.morning){
+     addHomeLightsOut(host);
      renderGroupHomeNight(ev,o,d,live);return;
     }
     if(o.morning){
@@ -10409,7 +10429,7 @@ function renderOvernight(ev,p,warm){
  if(o?.answer!==undefined){
   add('이야기',a[0]);add(p,a[1]);
   add(state.name,o.answer===1?'좋아요. 오늘 밤 함께 보내요.':'오늘은 각자 쉬고 싶어요.',true);add(p,a[o.answer===1?2:3]);
-  if(o.answer===1){add('이야기','두 사람은 오늘 밤을 함께 보내기로 했다.');renderOvernightCloseness(p);choiceButton('일정 계속하기',finishEvent);return true}
+  if(o.answer===1){add('이야기','두 사람은 오늘 밤을 함께 보내기로 했다.');addHomeLightsOut(ev.homeScene===3?p:null);renderOvernightCloseness(p);choiceButton('일정 계속하기',finishEvent);return true}
   return false;
  }
  const regular=warm&&v.running?.slot===3&&(ev.slot??3)===3&&privateEveningReady(p,day);
@@ -10708,7 +10728,7 @@ const nightInvitations={
   ask:['불 끄기 전에 조금만 더 얼굴 봐도 돼요? 아까는 눈 감고 있느라 잘 못 봤어요.','불 끄기 전에 조금만 더 얼굴 봐도 돼? 아까는 눈 감고 있느라 잘 못 봤어.'],
   yes:['이번엔 누가 먼저 눈 감나 봐요.','이번엔 누가 먼저 눈 감나 보자.'],
   together:'이번엔 내가 먼저 눈을 감았다. 이준이 웃는 소리에 슬쩍 눈을 뜨니, 그쪽도 벌써 두 눈을 꼭 감고 있었다.',
-  quiet:'이준이 불을 끄고 내 옆에 누웠다. 눈을 마주 보지 않아도 되니 오히려 말이 잘 나왔다. 한참 뒤에야 둘 다 제법 수다를 떨었다는 걸 깨달았다.'
+  quiet:'이준이 내 옆에 누웠다. 눈을 마주 보지 않아도 되니 오히려 말이 잘 나왔다. 한참 뒤에야 둘 다 제법 수다를 떨었다는 걸 깨달았다.'
  },
  '강도윤':{
   ask:['저 오늘 부탁 하나 해도 돼요? 잠깐만 나 좀 안아 줘요.','나 오늘 부탁 하나 해도 돼? 잠깐만 나 좀 안아 줘.'],
@@ -11371,7 +11391,7 @@ const nightFlowScenes={
   afterKiss:'하나가 눈을 뜨고 내 표정을 살폈다. 부끄러워하면서도 먼저 손을 놓지는 않았다.',
   linger:'하나가 내 어깨에 기대었다. 숨이 차분해질 때까지 말없이 있다가 오늘 가장 좋았던 순간을 조심스레 털어놨다.',
   stay:'하나가 먼저 내 손을 잡아끌었다. 가까워진 뒤에는 오히려 차분하게 눈을 맞추며 괜찮은지 물었다.',
-  soft:'하나는 내 손등을 한 번 쓰다듬고 옆에 누웠다. 불을 끄기 전까지 손은 꼭 맞잡고 있었다.',
+  soft:'하나는 내 손등을 한 번 쓰다듬고 옆에 누웠다. 잠들기 전까지 손은 꼭 맞잡고 있었다.',
   affirm:'하나가 고개를 끄덕이며 나를 바라봤다. 잠깐의 망설임 뒤에는 내가 아니라 하나가 먼저 다가왔다.'
  },
  '차유리':{
@@ -11413,7 +11433,7 @@ const nightResponsiveAdvance={
  '한시우':['저도 그러고 싶어요. 천천히 가까이 와요.','나도 그러고 싶어. 천천히 가까이 와.'],
  '정태오':['네. 조금 더 가까이 있어도 될까요?','응. 조금 더 가까이 있어도 될까?'],
  '백지한':['오늘은 조금 더 가까이 있고 싶어요. 괜찮아요?','오늘은 조금 더 가까이 있고 싶어. 괜찮아?'],
- '임하나':['불은 조금 이따 꺼요. 저도 더 가까이 있고 싶어요.','불은 조금 이따 끄자. 나도 더 가까이 있고 싶어.'],
+ '임하나':['저도 조금 더 가까이 있고 싶어요.','나도 조금 더 가까이 있고 싶어.'],
  '차유리':['내일 아침에도 곁에서 이야기하고 싶어요.','내일 아침에도 곁에서 이야기하고 싶어.'],
  '오세린':['그럼 이리 와요. 오늘은 오래 곁에 있고 싶어요.','그럼 이리 와. 오늘은 오래 곁에 있고 싶어.'],
  '유지안':['노래가 끝나도 조금 더 같이 있을래요?','노래가 끝나도 조금 더 같이 있을래?'],
@@ -11493,6 +11513,7 @@ function renderIntimateEvening(ev,p,beat,options){
   add(state.name,stay,true);
   const stayScene=stayEveningScenes[p];
   add(p,stayScene[npcCasual?1:0]);
+  if(host==='player'||host==='npc')addHomeLightsOut(host==='npc'?p:null);
   add('이야기',flow.stay);
   const item=npcProfiles[p].gender==='여'?'핑거돔':'콘돔';
   const prep=host==='npc'?'머리맡 서랍이 살짝 열렸다. 안쪽에 '+item+'을 챙겨 둔 게 보였다.':
@@ -12780,10 +12801,11 @@ function renderEveningHomeDate(ev,p,o=ev.homeEvening,legacy=false){
   if(o.choice==='bye'){
    add('이야기',host?'현관에서 인사를 나누고 집을 나섰다.':'현관까지 함께 걸어가 인사를 나눴다.');
   }else{
-   add(p,line(o.choice==='stay'?5:3));add('이야기',homeEveningKisses[p]);
+   add(p,line(o.choice==='stay'?5:3));
+   if(o.choice==='stay')addHomeLightsOut(host?p:null);
+   add('이야기',homeEveningKisses[p]);
    if(o.choice==='stay'){
     add('이야기',nightFlowScenes[p].stay);add('이야기',overnightClosenessVoices[p][2]);
-    add('이야기','잠시 후, 침대 옆 조명이 꺼졌다.');
    }
   }
   choiceButton('일정 계속하기',finishEvent);
@@ -15812,6 +15834,7 @@ function renderStoryPlayback(){
  }
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
+ renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();
   if(visibleStoryLine){
@@ -15874,12 +15897,14 @@ function add(who,text,me=false,typed=false,expression,prepared=false){
  const npc=!me&&people.includes(who);
  const el=document.createElement('div');
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
+ const illustration=log.lastElementChild?.dataset.illustration;
+ if(illustration)el.dataset.illustration=illustration;
  const affection=who==='시스템'&&String(text).match(/ 호감도 ([+-]\d+)$/);
  if(affection)el.dataset.affection=affection[1];
  el.className='bubble'+(me?' me':'');const title=document.createElement('strong');title.textContent=who;const body=document.createElement('span');body.className='dialogue-text';body.textContent=text;
  const face=npc&&dialogueExpression(who,expression);
  if(face){el.classList.add('has-expression');el.append(face)}
- el.append(title,body);log.append(el);log.scrollTop=log.scrollHeight}
+ el.append(title,body);log.append(el);log.scrollTop=log.scrollHeight;return el}
 const introReplies=[
 [['서이준','“아, 죄송합니다. 바로 옮길게요.”',2],['서이준','“...그러네요. 죄송합니다.”',0],['서이준','“그런 농담은 별로 안 좋아합니다.”',-3]],
 [['백지한','“네. 이준이 형도 제가 중개해 드렸거든요.”',2],['백지한','“입주 전에 확인했지만, 불편한 곳이 있으면 바로 연락 주세요.”',1],['백지한','“하하, 시작부터 인상이 강렬했겠는데요?”',2]],
@@ -15887,7 +15912,7 @@ const introReplies=[
 [['강도윤','“네, 아이스 아메리카노 한 잔이요. 잠시만 기다려 주세요.”',1],['강도윤','“네, 창가 끝자리는 비어 있어요. 편하게 앉으세요.”',1],['강도윤','“노트북 쓰는 분은 유리 씨고, 방금 들어온 친구는 시우예요. 둘 다 단골이죠.”',2]],
 [['서이준','“네. 이사는 다 마치셨어요?”',1],['서이준','“빌라 뒤쪽에 분리수거장이 있어요. 현관 나가서 왼쪽으로 돌아가시면 됩니다.”',2],['이야기','가볍게 목례하고 집으로 들어왔다.',0]]
 ];
-function scene(){$('scheduleResult').hidden=true;$('story').classList.remove('showing-schedule-result');setStoryStanding(null);renderStoryParticipants(null);renderStoryIllustration(null);const v=initSim();if(v.day>1){$('next').classList.add('hide');switchTab('life');return}v.activeEvent=null;v.introChoices=v.introChoices||{};$('next').classList.remove('hide');renderSim();syncSchedule();switchTab('story');const n=state.scene,s=scenes[n];renderStoryIllustration(s.illustration);$('where').textContent=s.place;$('clock').textContent='DAY 01 · '+['14:00','14:20','16:00','17:00','21:00'][n];$('progress').textContent=(n+1)+' / '+scenes.length+' 장면';$('log').innerHTML='';add('이야기',s.intro);if(s.line)add(s.who,s.line);$('suggest').innerHTML='';const chosen=v.introChoices[n];$('next').disabled=chosen===undefined;for(const [i,t] of s.suggest.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t;b.disabled=chosen!==undefined;b.addEventListener('click',()=>{if(v.introChoices[n]!==undefined)return;v.introChoices[n]=i;const [p,response,delta]=introReplies[n][i];const key='intro-choice:'+n;if(!v.topicRewards[key]){v.topicRewards[key]=true;if(people.includes(p)){v.met[p]=true;v.talkCount[p]=(v.talkCount[p]||0)+1;const before=v.affection[p]||0;v.affection[p]=Math.max(0,Math.min(999,before+delta));(v.introAffection||(v.introAffection={}))[n]=v.affection[p]-before}}save();scene()});$('suggest').append(b)}if(chosen!==undefined){const [p,response]=introReplies[n][chosen];add(state.name,s.suggest[chosen],true);add(p,response);const change=v.introAffection?.[n];if(change)add('시스템',p+' 호감도 '+(change>0?'+':'')+change)}$('next').textContent=n===scenes.length-1?'첫날 마치기':'다음 장소로';save()}
+function scene(){$('scheduleResult').hidden=true;$('story').classList.remove('showing-schedule-result');setStoryStanding(null);renderStoryParticipants(null);storyBaseIllustration=null;renderStoryIllustration(null);const v=initSim();if(v.day>1){$('next').classList.add('hide');switchTab('life');return}v.activeEvent=null;v.introChoices=v.introChoices||{};$('next').classList.remove('hide');renderSim();syncSchedule();switchTab('story');const n=state.scene,s=scenes[n];storyBaseIllustration=s.illustration;$('where').textContent=s.place;$('clock').textContent='DAY 01 · '+['14:00','14:20','16:00','17:00','21:00'][n];$('progress').textContent=(n+1)+' / '+scenes.length+' 장면';$('log').innerHTML='';add('이야기',s.intro);if(s.line)add(s.who,s.line);$('suggest').innerHTML='';const chosen=v.introChoices[n];$('next').disabled=chosen===undefined;for(const [i,t] of s.suggest.entries()){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=t;b.disabled=chosen!==undefined;b.addEventListener('click',()=>{if(v.introChoices[n]!==undefined)return;v.introChoices[n]=i;const [p,response,delta]=introReplies[n][i];const key='intro-choice:'+n;if(!v.topicRewards[key]){v.topicRewards[key]=true;if(people.includes(p)){v.met[p]=true;v.talkCount[p]=(v.talkCount[p]||0)+1;const before=v.affection[p]||0;v.affection[p]=Math.max(0,Math.min(999,before+delta));(v.introAffection||(v.introAffection={}))[n]=v.affection[p]-before}}save();scene()});$('suggest').append(b)}if(chosen!==undefined){const [p,response]=introReplies[n][chosen];add(state.name,s.suggest[chosen],true);add(p,response);const change=v.introAffection?.[n];if(change)add('시스템',p+' 호감도 '+(change>0?'+':'')+change)}$('next').textContent=n===scenes.length-1?'첫날 마치기':'다음 장소로';save()}
 function reply(t){
  t=String(t||'').trim();if(!t)return;
  const current=initSim(),active=current.activeEvent;

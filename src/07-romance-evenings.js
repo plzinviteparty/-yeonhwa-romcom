@@ -2646,9 +2646,17 @@ function renderPairItemQuestion(ev,p){
  return true;
 }
 
+function homeDateSceneNumber(p,day){
+ const {seen}=flirtRecord(p);
+ if(seen.home5&&day-seen.home4>=14)return 4;
+ if(seen.home4)return 5;
+ if(seen.home3)return 4;
+ if(seen.home2)return 3;
+ return seen.home1||dateHistory(p).some(x=>x.venue==='홈데이트'&&x.day<day)?2:1;
+}
 function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev.homeScene===undefined){
  ev.chapterOffered=chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0;
- ev.homeScene=f.seen.home5&&v.day-f.seen.home4>=14?4:f.seen.home4?5:f.seen.home3?4:f.seen.home2?3:(f.seen.home1||dateHistory(p).some(x=>x.venue==='홈데이트'&&x.day<v.day)?2:1);save()}
+ ev.homeScene=homeDateSceneNumber(p,ev.day??v.day);save()}
  if(ev.homeScene!==3&&(ev.pairItemQuestion||!ev.answered&&!ev.coupleChapter)&&renderPairItemQuestion(ev,p))return;
  if(ev.chapterOffered&&!ev.answered&&(ev.coupleChapter||chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0)){
   const host=ev.homeScene===3?'npc':'player';

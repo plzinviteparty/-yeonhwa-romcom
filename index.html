@@ -7311,9 +7311,16 @@ function storyIllustration(ev,day,slot){
  }
  const place=ev.venue||ev.place;
  if(dateIllustrations.has(place))return dateIllustrations.get(place);
+ const playerRoom=playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+ if(ev.doorVisit)return ev.doorVisit.approach==='inside'?playerRoom:indoorIllustration('villaHall',slot);
+ if(place==='홈데이트'){
+  const homeScene=ev.homeScene??(ev.dateEvent&&ev.person&&!platonicOnly(ev.person)?homeDateSceneNumber(ev.person,day):null);
+  return homeScene===3?sky:playerRoom;
+ }
+ if(place==='우리 집 홈데이트')return playerRoom;
  if(place==='home'&&!ev.venue){
   if(ev.description?.includes(placeArrival.home))return indoorIllustration('villaHall',slot);
-  return playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+  return playerRoom;
  }
  if(place==='pool'||place==='수영장')return indoorIllustration('poolLobby',slot);
  if(place==='arcade'||place==='오락실')return indoorIllustration('arcadeRoom',slot);
@@ -13079,9 +13086,17 @@ function renderPairItemQuestion(ev,p){
  return true;
 }
 
+function homeDateSceneNumber(p,day){
+ const {seen}=flirtRecord(p);
+ if(seen.home5&&day-seen.home4>=14)return 4;
+ if(seen.home4)return 5;
+ if(seen.home3)return 4;
+ if(seen.home2)return 3;
+ return seen.home1||dateHistory(p).some(x=>x.venue==='홈데이트'&&x.day<day)?2:1;
+}
 function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev.homeScene===undefined){
  ev.chapterOffered=chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0;
- ev.homeScene=f.seen.home5&&v.day-f.seen.home4>=14?4:f.seen.home4?5:f.seen.home3?4:f.seen.home2?3:(f.seen.home1||dateHistory(p).some(x=>x.venue==='홈데이트'&&x.day<v.day)?2:1);save()}
+ ev.homeScene=homeDateSceneNumber(p,ev.day??v.day);save()}
  if(ev.homeScene!==3&&(ev.pairItemQuestion||!ev.answered&&!ev.coupleChapter)&&renderPairItemQuestion(ev,p))return;
  if(ev.chapterOffered&&!ev.answered&&(ev.coupleChapter||chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0)){
   const host=ev.homeScene===3?'npc':'player';
@@ -14850,7 +14865,7 @@ function renderDoorVisit(ev){
   o.outcome=outcome;o.finalLabel=choices[key];o.finalReply=reply;
   applyDoorVisitOutcome(ev,outcome);
  }
- $('where').textContent='연화빌라 · 우리 집';
+ $('where').textContent=approach==='inside'?'연화빌라 · 우리 집':'연화빌라 · 복도';
  $('progress').textContent=repair?'문 앞에서 꺼낸 이야기':worry?'안부를 물으러 온 손님':'보고 싶어서 온 손님';
  add(p,turn%3!==2?spokenCall(p,'npc',day,opening):opening);
  if(!repair&&!worry&&spoke){

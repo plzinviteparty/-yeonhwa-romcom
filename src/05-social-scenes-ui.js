@@ -224,9 +224,16 @@ function storyIllustration(ev,day,slot){
  }
  const place=ev.venue||ev.place;
  if(dateIllustrations.has(place))return dateIllustrations.get(place);
+ const playerRoom=playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+ if(ev.doorVisit)return ev.doorVisit.approach==='inside'?playerRoom:indoorIllustration('villaHall',slot);
+ if(place==='홈데이트'){
+  const homeScene=ev.homeScene??(ev.dateEvent&&ev.person&&!platonicOnly(ev.person)?homeDateSceneNumber(ev.person,day):null);
+  return homeScene===3?sky:playerRoom;
+ }
+ if(place==='우리 집 홈데이트')return playerRoom;
  if(place==='home'&&!ev.venue){
   if(ev.description?.includes(placeArrival.home))return indoorIllustration('villaHall',slot);
-  return playerRoomIllustrations[slot]||playerRoomIllustrations[0];
+  return playerRoom;
  }
  if(place==='pool'||place==='수영장')return indoorIllustration('poolLobby',slot);
  if(place==='arcade'||place==='오락실')return indoorIllustration('arcadeRoom',slot);

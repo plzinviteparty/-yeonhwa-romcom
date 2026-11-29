@@ -412,7 +412,7 @@ function renderDoorVisit(ev){
   o.outcome=outcome;o.finalLabel=choices[key];o.finalReply=reply;
   applyDoorVisitOutcome(ev,outcome);
  }
- $('where').textContent='연화빌라 · 우리 집';
+ $('where').textContent=approach==='inside'?'연화빌라 · 우리 집':'연화빌라 · 복도';
  $('progress').textContent=repair?'문 앞에서 꺼낸 이야기':worry?'안부를 물으러 온 손님':'보고 싶어서 온 손님';
  add(p,turn%3!==2?spokenCall(p,'npc',day,opening):opening);
  if(!repair&&!worry&&spoke){

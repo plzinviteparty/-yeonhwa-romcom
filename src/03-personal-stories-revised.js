@@ -168,3 +168,37 @@ renderPersonalStory=function(ev){
 // NPC-to-NPC conversations retain their existing relationship-specific settings.
 const oldStoryLine=storyLine;
 storyLine=function(who,line,me,typed,ev){const out=oldStoryLine(who,line,me,typed,ev);if(who==='이야기'&&typeof out==='string'&&state?.sim)return revisedNarration(out);return out;};
+
+const revisedCrossDrafts={"서이준":{"id":"11-02","p":"서이준","title":"굳이 그럴 필요는 없는데","lead":[["이야기","편의점에서 나온 이준과 마주쳤다. 이준은 담배를 꺼내려다가 나를 발견하고 도로 주머니에 넣었다."],["서이준","안녕하세요. 뭐 사러 오셨어요?"],["이야기","잠시 이야기를 나누던 중 편의점에서 시우와 마주쳤던 일이 생각났다."],["플레이어","여기 한시우 씨도 자주 오더라고요."],["서이준","……그런가요."],["이야기","이준은 짧게 대답했다."],["이야기","지난번에도 그랬다. 시우가 반갑게 인사했는데 이준은 어딘가 불편해 보였고, 시우 역시 평소 와 달리 이준의 눈치를 살폈다."]],"question":"혹시 시우 씨랑 무슨 일 있었어요?","reveal":[["서이준","티가 많이 났어요?"],["이야기","이준이 작게 한숨을 내쉬었다."],["서이준","딱히 그 사람이랑 무슨 일이 있었던 건 아니에요."],["이야기","그는 편의점 유리창 너머를 바라보다가 말을 이었다."],["서이준","예전에 게임 개발할 때 알게 됐어요. 테스트하는 데 도움을 받은 적도 있고요."],["서이준","그때 같이 일하던 사람 중에 제가 만들던 프로젝트를 자기 것처럼 가져간 사람이 있었는데…… 시우 씨가 그 사람이랑 친했거든요."],["플레이어","시우 씨도 그 일에 관련돼 있었어요?"],["서이준","아뇨. 아무것도 안 했어요."],["이야기","이준은 단호하게 대답했다."],["서이준","그 사람이 뭘 잘못했으면 제가 이렇게 불편하지도 않았을 거예요. 그냥 화내고 말면 되니까."],["서이준","그런데 만날 때마다 저한테 미안한 얼굴을 하잖아요."],["서이준","그럼 저는 또 괜찮다고 해야 할 것 같고."],["이야기","이준이 주머니에 손을 넣었다."],["서이준","……제가 왜 괜찮아야 하죠?"],["이야기","그의 목소리는 여전히 낮고 차분했다."],["서이준","시우 씨한테 화가 난 것도 아닌데, 그렇다고 그때 있었던 일이 괜찮은 것도 아니거든요."]],"choices":[{"key":"A","label":"이준 씨가 그 마음까지 책임질 필요는 없잖아요.","lines":[["서이준","……네."],["서이준","저도 그렇게 생각해요. 그런데 막상 마주치면 잘 안 되더라고요."]]},{"key":"B","label":"시우 씨도 이준 씨를 어떻게 대해야 할지 모르나 봐요.","lines":[["서이준","그럴 수도 있겠죠."],["서이준","그냥 평소처럼 인사하면 될 일을……."]]},{"key":"C","label":"그때 일이 아직 많이 속상해요?","lines":[["서이준","……."],["서이준","네. 아무렇지도 않다고 할 정도는 아니에요."]]}],"end":[["이야기","이준은 다시 담배를 꺼내려다가 내 쪽을 보았다."],["서이준","……그냥 들어가죠."],["이야기","그는 담배를 피우지 않고 빌라 쪽으로 걸었다."],["이야기","나는 그가 한 말을 곱씹었다."],["이야기","괜찮지 않아도 되는 사람에게 괜찮다는 말을 기대하는 것."],["이야기","어쩌면 시우가 저지른 유일한 잘못은 그것인지도 모르겠다."]]},"한시우":{"id":"11-03","p":"한시우","title":"내가 한 일은 아닌데","lead":[["이야기","시우와 음료를 고르던 중 지난번 편의점에서 있었던 일이 생각났다."],["플레이어","그러고 보니 서이준 씨도 여기 자주 오던데."],["한시우","아, 이준이 형이요?"],["이야기","시우는 곧바로 대답했다. 그러고는 냉장고 안쪽으로 손을 뻗어 음료 하나를 집어 들었다."],["한시우","형 여기 살잖아요. 저도 가끔 봐요."],["플레이어","두 분 원래 아는 사이였죠?"],["한시우","네. 꽤 됐어요."],["이야기","시우는 음료의 성분표를 읽는 척했다."],["이야기","아까까지 별것 아닌 이야기에도 웃음을 터뜨리던 사람이 갑자기 조용해졌다."]],"question":"혹시 이준 씨랑 무슨 일 있었어요?","reveal":[["이야기","시우가 냉장고 문을 닫았다."],["한시우","……저희 좀 어색해 보였죠?"],["플레이어","응. 평소 시우 씨 같지 않아서."],["한시우","아하하. 진짜 티 많이 났나 보다."],["이야기","시우는 잠시 고민하더니 음료를 계산하고 나와서 이야기하자고 했다."],["이야기","편의점 앞에 나란히 섰다. 시우는 음료를 따지도 않고 손에 쥔 채였다."],["한시우","형 예전에 게임 개발했거든요. 제가 테스트도 도와 드리고 그랬어요."],["한시우","그때 형이랑 같이 일하던 사람 중에 저랑 친한 사람이 있었는데요."],["이야기","시우가 말을 멈추었다."],["한시우","……그 사람이 형 프로젝트를 가로챘어요."],["플레이어","……."],["한시우","저는 처음에 그거 몰랐거든요."],["이야기","시우는 손에 든 음료의 포장지를 뜯었다."],["한시우","나중에 알았는데, 그때부터 형 얼굴 보기가 좀 그렇더라고요."],["한시우","제가 그 사람이랑 친하게 지내고 그랬으니까. 형 앞에서도 그 사람 얘기 많이 했었고요."],["한시우","형은 저한테 뭐라고 한 적 없어요."],["한시우","그래서 더 어떻게 해야 될지 모르겠어요."],["이야기","시우는 한참 동안 음료를 내려다보았다."],["한시우","사과하려고 해도 제가 한 일이 아닌데 뭘 사과해요. 그렇다고 아무렇지도 않게 인사하기에는……."],["이야기","시우가 작게 한숨을 내쉬었다."],["한시우","아, 저 진짜 형이랑 친하게 지내고 싶었는데."]],"choices":[{"key":"A","label":"시우 씨가 그 사람의 잘못까지 책임질 필요는 없잖아요.","lines":[["한시우","……저도 알아요."],["한시우","근데 형이랑 딱 눈 마주치면 괜히 그게 생각나요."]]},{"key":"B","label":"이준 씨가 시우 씨에게 바라는 게 사과는 아닐 수도 있어요.","lines":[["한시우","그런가요?"],["한시우","……저 혼자 너무 의식하고 있는 건가."],["이야기","시우가 잠시 생각에 잠겼다."]]},{"key":"C","label":"이준 씨와 다시 편하게 지내고 싶어요?","lines":[["한시우","네."],["한시우","형 원래 재밌는 사람이거든요. 은근 게임 욕심도 많고."],["한시우","그냥 예전처럼 게임 얘기하고 싶은데……."]]}],"end":[["이야기","시우는 그제야 음료를 따서 마셨다."],["한시우","아무한테도 이런 얘기 안 했는데."],["이야기","그가 내 쪽을 힐끔 바라보았다."],["한시우","들어 줘서 고마워요."],["이야기","시우가 평소처럼 웃으려다가 그만두었다."],["이야기","한동안은 아무 말도 하지 않고 나란히 서 있었다."]]}};
+// Cross stories retain the original introduction gate and the separate seen/deferred flags.
+for(const [p,s] of Object.entries(revisedCrossDrafts)){
+ if(crossPastData[p]){crossPastData[p].richCrossId=s.id;crossPastData[p].places=['store'];crossPastData[p].intro=' ';}
+}
+const renderPersonalStoryWith100=renderPersonalStory;
+renderPersonalStory=function(ev){
+ const e=ev.personalStory,p=ev.person,s=revisedCrossDrafts[p];
+ if(!e?.richCrossId||!s||e.richCrossId!==s.id)return renderPersonalStoryWith100(ev);
+ const v=initSim();$('progress').textContent='교차 이야기 · '+e.title;
+ const rows=a=>revisedStoryRows(ev,s,a);
+ const say=t=>add(state.name,revisedStorySpeech(ev,'플레이어',t),true,false,undefined,true);
+ rows(s.lead);
+ if(ev.crossDeferred){say('다른 이야기를 한다.');choiceButton('일정 계속하기',finishEvent,true);return;}
+ if(!ev.crossAsked){
+  choiceButton(revisedStorySpeech(ev,'플레이어',s.question),()=>{if(ev.crossAsked||ev.crossDeferred)return;ev.crossAsked=true;save();renderChoiceEvent();},true);
+  choiceButton('다른 이야기를 한다.',()=>{if(ev.crossAsked||ev.crossDeferred)return;ev.crossDeferred=true;v.crossDeferredDays=v.crossDeferredDays||{};v.crossDeferredDays[p]=v.day;save();renderChoiceEvent();},true);return;
+ }
+ say(s.question);rows(s.reveal);
+ if(ev.answered){const c=s.choices.find(x=>x.key===ev.richChoice);if(c){say(c.label);rows(c.lines);rows(s.end);}if(ev.delta)add('시스템',p+' 호감도 '+(ev.delta>0?'+':'')+ev.delta);choiceButton('일정 계속하기',finishEvent,true);return;}
+ for(const [index,c] of s.choices.entries())choiceButton(revisedStorySpeech(ev,'플레이어',c.label),()=>{
+  if(ev.answered)return;ev.answered=true;ev.richChoice=c.key;ev.selected=c.label;ev.response=c.lines.find(r=>r[0]===p)?.[1]||'';
+  const before=v.affection[p]||0;const delta=Number(e.options?.[index]?.[2])||0;v.affection[p]=Math.max(0,Math.min(999,before+delta));ev.delta=v.affection[p]-before;v.talkCount[p]=(v.talkCount[p]||0)+1;
+  v.crossPastSeen=v.crossPastSeen||{};v.crossPastSeen[p]=true;
+  remember(p,'story:-1',e.title);feel(p,delta<0?{hurt:3}:{security:2,awareness:1});writeJournal(p+' · '+e.title);save();renderChoiceEvent();renderSim();
+ },true);
+};
+// Do not repeat the earlier project revelation as if it were new information.
+const revisedStoryRowsOriginal=revisedStoryRows;
+revisedStoryRows=function(ev,s,rows){
+ if(s.id==='01-06'&&initSim().crossPastSeen?.['서이준'])rows=rows.map(([w,t])=>[w,t.includes('예전에 제가 만들던 프로젝트를 같이 일하던 사람이 자기 것처럼 가져간 적이 있어요.')?'전에 이야기했었죠. 같이 일하던 사람이 제 프로젝트를 자기 것처럼 가져갔던 일.':t]);
+ return revisedStoryRowsOriginal(ev,s,rows);
+};

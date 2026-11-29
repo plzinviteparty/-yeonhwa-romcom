@@ -45,6 +45,31 @@ jobs:
               }
               if(errors.length)throw Error(errors.join('\\n'));
               console.log('New game and initial scene interactions passed');
+              const fs=require('fs');
+              const html=fs.readFileSync('index.html','utf8');
+              const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+              const extract=name=>{
+                const start=script.indexOf('function '+name+'(');
+                const end=script.indexOf('\nfunction ',start+1);
+                if(start<0)throw Error('Missing '+name);
+                return script.slice(start,end);
+              };
+              const test=await page.evaluate(({reveal,secret})=>{
+                const people=['A','B','C','D','E','F','G','H','I','J'];
+                const v={day:100},pairs={},issues={},history=[],effects=[];
+                const pairKey=(a,b)=>[a,b].sort().join('|');
+                for(let i=0;i<people.length;i++)for(let j=i+1;j<people.length;j++)pairs[pairKey(people[i],people[j])]={mode:'secret',known:{}};
+                const pairState=(a,b)=>pairs[pairKey(a,b)],initSim=()=>v,romanceNetwork=()=>({history}),JIHAN='none',jihanScar=()=>{},feel=(p,x)=>effects.push(p),coupleIssueRecord=p=>issues[p]??=( {active:null,queue:[]} ),remember=()=>{},writeJournal=()=>{};
+                const secretUnknown=eval('('+secret+')');
+                const revealOne=eval('('+reveal+')');
+                issues.A={active:{kind:'everyday'},queue:[]};
+                for(const p of people.slice(1))if(!revealOne('A',p))throw Error('Missing reveal '+p);
+                if(revealOne('A','B'))throw Error('Duplicate reveal');
+                if(history.length!==9||effects.length!==9||issues.A.queue.length!==9)throw Error('Incorrect queue or effects');
+                if(!secretUnknown('B','A'))throw Error('Reverse knowledge leaked');
+                return {partners:10,confirmed:history.length,queued:issues.A.queue.length,reverseKnowledge:false};
+              },{reveal:extract('revealOne'),secret:extract('secretUnknown')});
+              console.log('N-dating stress result',JSON.stringify(test));
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

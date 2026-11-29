@@ -88,6 +88,38 @@ jobs:
                 return {partners,source:witness,discovered};
               },{night:extract('relationshipDisclosureNight'),record:extract('recordRelationshipDisclosure'),reveal:extract('revealOne'),secret:extract('secretUnknown'),ties:JSON.stringify({"서이준":["한시우"],"강도윤":["정태오","백지한"],"한시우":["서이준","강도윤"],"정태오":["강도윤","백지한"],"백지한":["강도윤","정태오"],"임하나":["유지안"],"차유리":["오세린","강도윤"],"오세린":["차유리"],"유지안":["임하나"],"공재희":[]})});
               console.log('Named disclosure simulation',JSON.stringify(report));
+              const annual=await browser.newPage();
+              const annualErrors=[];
+              annual.on('pageerror',e=>annualErrors.push(e.message));
+              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, 'window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating};})();</script>')}));
+              await annual.goto('http://localhost:8765/index.html?annual-test=1');
+              await annual.locator('#birthday').fill('06-02');
+              await annual.locator('#start').click();
+              await annual.waitForFunction(()=>!!window.__annual);
+              for(let i=0;i<100;i++){
+                let acted=false;
+                for(const selector of ['#introNext','#storyAdvance','#suggest button:visible','#next']){
+                  const b=annual.locator(selector).first();
+                  if(await b.count()&&await b.isVisible()&&await b.isEnabled()){await b.click();acted=true;break;}
+                }
+                if(!acted)break;
+              }
+              const initial=await annual.evaluate(()=>({day:__annual.get().day,active:!!__annual.get().activeEvent}));
+              console.log('Annual initial state',JSON.stringify(initial));
+              const result=await annual.evaluate(()=>{
+                const api=__annual,v=api.get(),start=v.day;
+                let iterations=0,blocked=null;
+                while(v.day<366&&!v.finished&&iterations++<4000){
+                  if(v.activeEvent){blocked={day:v.day,reason:'interactive event',keys:Object.keys(v.activeEvent)};break;}
+                  if(v.running?.outing){v.running.outing=false;v.running.slot++;api.advance();continue;}
+                  if(v.running){api.advance();continue;}
+                  api.start();
+                  if(v.day===start&&!v.running&&!v.activeEvent){blocked={day:v.day,reason:'day start blocked'};break;}
+                }
+                return {start,day:v.day,finished:!!v.finished,iterations,blocked};
+              });
+              console.log('Annual progression probe',JSON.stringify(result));
+              if(annualErrors.length)throw Error(annualErrors.join('\\n'));
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

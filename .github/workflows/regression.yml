@@ -106,18 +106,23 @@ jobs:
               }
               const initial=await annual.evaluate(()=>({day:__annual.get().day,active:!!__annual.get().activeEvent}));
               console.log('Annual initial state',JSON.stringify(initial));
-              const result=await annual.evaluate(()=>{
-                const api=__annual,v=api.get(),start=v.day;
-                let iterations=0,blocked=null;
-                while(v.day<366&&!v.finished&&iterations++<4000){
-                  if(v.activeEvent){blocked={day:v.day,reason:'interactive event',keys:Object.keys(v.activeEvent)};break;}
-                  if(v.running?.outing){v.running.outing=false;v.running.slot++;api.advance();continue;}
-                  if(v.running){api.advance();continue;}
-                  api.start();
-                  if(v.day===start&&!v.running&&!v.activeEvent){blocked={day:v.day,reason:'day start blocked'};break;}
-                }
-                return {start,day:v.day,finished:!!v.finished,iterations,blocked};
-              });
+              let result;
+              for(let i=0;i<6000;i++){
+                result=await annual.evaluate(()=>{const v=__annual.get();return {day:v.day,finished:!!v.finished,active:!!v.activeEvent,keys:Object.keys(v.activeEvent||{}),running:!!v.running,outing:!!v.running?.outing}});
+                if(result.finished)break;
+                if(result.active){
+                  if(result.keys.includes('scheduleResult')){await annual.evaluate(()=>__annual.finish());continue;}
+                  let acted=false;
+                  for(const selector of ['#storyAdvance','#suggest button:visible','#next']){
+                    const b=annual.locator(selector).first();
+                    if(await b.count()&&await b.isVisible()&&await b.isEnabled()){await b.click();acted=true;break;}
+                  }
+                  if(!acted){result.blocked='No supported event control';break;}
+                }else if(result.outing){await annual.evaluate(()=>{const v=__annual.get();v.running.outing=false;v.running.slot++;__annual.advance()});}
+                else if(result.running){await annual.evaluate(()=>__annual.advance());}
+                else{await annual.evaluate(()=>__annual.start());}
+                if(annualErrors.length)throw Error(annualErrors.join('\\n'));
+              }
               console.log('Annual progression probe',JSON.stringify(result));
               if(annualErrors.length)throw Error(annualErrors.join('\\n'));
             } finally {await browser.close()}

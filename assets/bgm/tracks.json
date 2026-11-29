@@ -1,0 +1,232 @@
+[
+  {
+    "id": "title",
+    "title": "연화동에 어서오세요",
+    "source": "연화동에 어서오세요(타이틀, 엔딩 bgm).mp3",
+    "original_bytes": 960931,
+    "bytes": 720710,
+    "duration": 60.029388,
+    "input_lufs": -15.34,
+    "file": "title.mp3"
+  },
+  {
+    "id": "christmas",
+    "title": "메리, 우리의 크리스마스",
+    "source": "메리, 우리의 크리스마스(크리스마스 bgm).mp3",
+    "original_bytes": 4856947,
+    "bytes": 2434447,
+    "duration": 202.840816,
+    "input_lufs": -15.14,
+    "file": "christmas.mp3"
+  },
+  {
+    "id": "festival",
+    "title": "소란스러운 낭만",
+    "source": "소란스러운 낭만(연화제 bgm).mp3",
+    "original_bytes": 3904118,
+    "bytes": 1997157,
+    "duration": 166.4,
+    "input_lufs": -15.5,
+    "file": "festival.mp3"
+  },
+  {
+    "id": "reconcile",
+    "title": "그래도 너와",
+    "source": "그래도 너와(화해, 감동 bgm).mp3",
+    "original_bytes": 3698560,
+    "bytes": 1980230,
+    "duration": 164.989388,
+    "input_lufs": -16.17,
+    "file": "reconcile.mp3"
+  },
+  {
+    "id": "comedy",
+    "title": "잠깐만요!",
+    "source": "잠깐만요_!(코믹 bgm).mp3",
+    "original_bytes": 2843142,
+    "bytes": 1416925,
+    "duration": 118.047347,
+    "input_lufs": -16.75,
+    "file": "comedy.mp3"
+  },
+  {
+    "id": "sad",
+    "title": "아직 여기",
+    "source": "아직 여기(이별 bgm).mp3",
+    "original_bytes": 3234899,
+    "bytes": 1772086,
+    "duration": 147.644082,
+    "input_lufs": -16.04,
+    "file": "sad.mp3"
+  },
+  {
+    "id": "conflict",
+    "title": "우리는 왜",
+    "source": "우리는 왜(갈등 bgm).mp3",
+    "original_bytes": 3799348,
+    "bytes": 2021294,
+    "duration": 168.411429,
+    "input_lufs": -15.27,
+    "file": "conflict.mp3"
+  },
+  {
+    "id": "intimate",
+    "title": "우리만 아는 시간",
+    "source": "우리만 아는 시간(밀회 bgm).mp3",
+    "original_bytes": 1366831,
+    "bytes": 716635,
+    "duration": 59.689796,
+    "input_lufs": -14.97,
+    "file": "intimate.mp3"
+  },
+  {
+    "id": "romance",
+    "title": "사랑하게 될 거야",
+    "source": "사랑하게 될 거야(설렘 bgm).mp3",
+    "original_bytes": 4132940,
+    "bytes": 2129128,
+    "duration": 177.397551,
+    "input_lufs": -15.73,
+    "file": "romance.mp3"
+  },
+  {
+    "id": "winter",
+    "title": "하얀 고요",
+    "source": "하얀 고요(겨울 bgm).mp3",
+    "original_bytes": 3600712,
+    "bytes": 1896847,
+    "duration": 158.040816,
+    "input_lufs": -15.94,
+    "file": "winter.mp3"
+  },
+  {
+    "id": "autumn",
+    "title": "낙엽 책갈피",
+    "source": "낙엽 책갈피(가을 bgm).mp3",
+    "original_bytes": 4104572,
+    "bytes": 2119097,
+    "duration": 176.561633,
+    "input_lufs": -16.36,
+    "file": "autumn.mp3"
+  },
+  {
+    "id": "summer",
+    "title": "푸름은 여전히",
+    "source": "푸름은 여전히(여름 bgm).mp3",
+    "original_bytes": 4511579,
+    "bytes": 2303417,
+    "duration": 191.921633,
+    "input_lufs": -15.73,
+    "file": "summer.mp3"
+  },
+  {
+    "id": "spring",
+    "title": "꽃이 피는 골목",
+    "source": "꽃이 피는 골목(봄 bgm).mp3",
+    "original_bytes": 4550191,
+    "bytes": 2314388,
+    "duration": 192.835918,
+    "input_lufs": -16.1,
+    "file": "spring.mp3"
+  },
+  {
+    "id": "jaehee",
+    "title": "마음은 반칙이야",
+    "source": "마음은 반칙이야(공재희 bgm).mp3",
+    "original_bytes": 2389177,
+    "bytes": 1221947,
+    "duration": 101.799184,
+    "input_lufs": -16.01,
+    "file": "jaehee.mp3"
+  },
+  {
+    "id": "jian",
+    "title": "나만의 템포",
+    "source": "나만의 템포(유지안 bgm).mp3",
+    "original_bytes": 4141953,
+    "bytes": 1980857,
+    "duration": 165.041633,
+    "input_lufs": -15.47,
+    "file": "jian.mp3"
+  },
+  {
+    "id": "serin",
+    "title": "Gentle Pulse",
+    "source": "Gentle Pulse(오세린 bgm).mp3",
+    "original_bytes": 4538899,
+    "bytes": 2333510,
+    "duration": 194.429388,
+    "input_lufs": -16.16,
+    "file": "serin.mp3"
+  },
+  {
+    "id": "yuri",
+    "title": "In Your Palette",
+    "source": "In Your Palette(차유리 bgm).mp3",
+    "original_bytes": 4218067,
+    "bytes": 2074270,
+    "duration": 172.826122,
+    "input_lufs": -15.5,
+    "file": "yuri.mp3"
+  },
+  {
+    "id": "jihan",
+    "title": "Exclusive",
+    "source": "Exclusive(백지한 bgm).mp3",
+    "original_bytes": 4823484,
+    "bytes": 2559208,
+    "duration": 213.237551,
+    "input_lufs": -16.24,
+    "file": "jihan.mp3"
+  },
+  {
+    "id": "taeo",
+    "title": "Off Duty",
+    "source": "Off Duty(정태오 bgm).mp3",
+    "original_bytes": 4129030,
+    "bytes": 2084928,
+    "duration": 173.714286,
+    "input_lufs": -15.76,
+    "file": "taeo.mp3"
+  },
+  {
+    "id": "siwoo",
+    "title": "8-bit Heart",
+    "source": "8-bit Heart(한시우 bgm).mp3",
+    "original_bytes": 3529800,
+    "bytes": 1714408,
+    "duration": 142.837551,
+    "input_lufs": -15.98,
+    "file": "siwoo.mp3"
+  },
+  {
+    "id": "ijun",
+    "title": "허용된 접근",
+    "source": "허용된 접근(서이준bgm).mp3",
+    "original_bytes": 4021631,
+    "bytes": 2083675,
+    "duration": 173.609796,
+    "input_lufs": -15.61,
+    "file": "ijun.mp3"
+  },
+  {
+    "id": "hana",
+    "title": "나의 몫, 나의 바다",
+    "source": "나의 몫, 나의 바다(임하나bgm).mp3",
+    "original_bytes": 3883549,
+    "bytes": 1960168,
+    "duration": 163.317551,
+    "input_lufs": -15.88,
+    "file": "hana.mp3"
+  },
+  {
+    "id": "doyun",
+    "title": "내가 고른 향",
+    "source": "내가 고른 향(강도윤bgm).mp3",
+    "original_bytes": 4812382,
+    "bytes": 2448239,
+    "duration": 203.990204,
+    "input_lufs": -15.5,
+    "file": "doyun.mp3"
+  }
+]

@@ -70,6 +70,24 @@ jobs:
                 return {partners:10,confirmed:history.length,queued:issues.A.queue.length,reverseKnowledge:false};
               },{reveal:extract('revealOne'),secret:extract('secretUnknown')});
               console.log('N-dating stress result',JSON.stringify(test));
+              const report=await page.evaluate(({night,record,reveal,secret,ties})=>{
+                const people=['서이준','강도윤','한시우','정태오','백지한','임하나','차유리','오세린','유지안','공재희'];
+                const witness='정태오',other='강도윤';
+                const partners=people.filter(p=>p!==witness);
+                const v={day:100,romance:Object.fromEntries(partners.map(p=>[p,'dating'])),met:Object.fromEntries(people.map(p=>[p,true]))};
+                const net={history:[],pairs:{}},issues={},threads={},couples=Object.fromEntries(partners.map(p=>[p,{since:90}]));
+                const pairKey=(a,b)=>[a,b].sort().join('|');
+                for(let i=0;i<partners.length;i++)for(let j=i+1;j<partners.length;j++)net.pairs[pairKey(partners[i],partners[j])]={mode:'secret',known:{}};
+                const pairState=(a,b)=>net.pairs[pairKey(a,b)],initSim=()=>v,romanceNetwork=()=>net,JIHAN='백지한',jihanScar=()=>{},feel=()=>{},coupleIssueRecord=p=>issues[p]??={active:null,queue:[]},remember=()=>{},writeJournal=()=>{},coupleRecord=p=>couples[p],lovers=()=>partners,bothConsented=(a,b)=>pairState(a,b)?.mode==='agreed',phoneData=()=>({threads}),disclosureMessage=(p,w,o)=>w+' → '+p+': '+o;
+                const triangleTies=JSON.parse(ties),secretUnknown=eval('('+secret+')'),revealOne=eval('('+reveal+')'),recordRelationshipDisclosure=eval('('+record+')'),relationshipDisclosureNight=eval('('+night+')');
+                let seed=42;Math.random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+                recordRelationshipDisclosure(witness,other,100);
+                for(let day=101;day<=365;day++){v.day=day;relationshipDisclosureNight(day)}
+                const discovered=net.history.map(x=>({day:x.day,knower:x.knower,other:x.people[1]}));
+                if(discovered.length!==1||discovered[0].knower!=='백지한')throw Error(JSON.stringify(discovered));
+                return {partners,source:witness,discovered};
+              },{night:extract('relationshipDisclosureNight'),record:extract('recordRelationshipDisclosure'),reveal:extract('revealOne'),secret:extract('secretUnknown'),ties:JSON.stringify({"서이준":["한시우"],"강도윤":["정태오","백지한"],"한시우":["서이준","강도윤"],"정태오":["강도윤","백지한"],"백지한":["강도윤","정태오"],"임하나":["유지안"],"차유리":["오세린","강도윤"],"오세린":["차유리"],"유지안":["임하나"],"공재희":[]})});
+              console.log('Named disclosure simulation',JSON.stringify(report));
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

@@ -168,7 +168,7 @@ jobs:
                     if(!c.routes[name]||lines.some(x=>!x)||!c.scene({name,ready:true},person)||c.scene({name,ready:false},person)||c.scene({name,ready:true},'__unknown__'))throw Error('Combination '+name+' '+person);
                   }
                   return {retry:checked,combinations:c.combos.length};
-                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);}
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);v.development=dev;v.experience=experience;}
               });
               console.log('Retry thresholds and career romance combinations',JSON.stringify(extra));
               const catalogue=await annual.evaluate(()=>{

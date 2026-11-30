@@ -498,7 +498,8 @@ function keepVocative(line,term,format){
 }
 function withAddress(line,name,p,side){
  if(!name||typeof line!=='string')return line;
- const defaults=(side==='player'?[p,p.slice(1)]:[state.name,state.name?.slice(1)]).filter(Boolean);
+ const full=side==='player'?p:state.name;
+ const defaults=[...new Set([full,full?.slice(1),full?.slice(-2)].filter(Boolean))];
  const stem=defaults.find(base=>vocative(base)===name)||((name==='자기야')?'자기':name);
  const final=(stem.charCodeAt(stem.length-1)-0xac00)%28;
  const hasFinal=/[가-힣]$/.test(stem)&&final!==0;
@@ -513,13 +514,7 @@ function withAddress(line,name,p,side){
    });
   }
   if(stem!==name){
-   const escaped=name.replace(/[.*+?^}()|[\]\\]/g,'\\$&');
-   body=body.replace(new RegExp('(?<![가-힣])'+escaped+'(에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께)(?![가-힣])','g'),(_,particle)=>stem+((particle==='이랑'||particle==='랑')?(hasFinal?'이랑':'랑'):(particles[particle]||particle)));
-  }
-  return body;
- });
-}
-function addressAvailableInEvent');
+   const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
    body=body.replace(new RegExp('(?<![가-힣])'+escaped+'(에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께)(?![가-힣])','g'),(_,particle)=>stem+((particle==='이랑'||particle==='랑')?(hasFinal?'이랑':'랑'):(particles[particle]||particle)));
   }
   return body;

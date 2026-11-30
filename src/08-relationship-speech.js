@@ -341,7 +341,9 @@ function speechControls(p,root){const a=memoryFor(p).address,wrap=document.creat
  }
  root.append(wrap)}
 
-function renderFlirtOuting(ev,p){if(!romanceBonusAllowed(ev,'flirtOuting'))return false;const v=initSim(),f=flirtRecord(p),venue=ev.venue||dateLines[p][0];let id=ev.flirtOuting?.id; if(!id){if(!f.seen.outing1&&flirtOutingOne[p]?.[0]===venue&&f.interest>=3)id='outing1';else if(!f.seen.outing2&&flirtOutingTwo[p]?.[0]===venue&&f.interest>=6)id='outing2';else if(!f.seen.outing3&&flirtOutingThree[p]?.[0]===venue&&f.interest>=6)id='outing3';}let a=id==='outing3'?flirtOutingThree[p]:id==='outing2'?flirtOutingTwo[p]:id==='outing1'?flirtOutingOne[p]:null;
+function renderFlirtOuting(ev,p,phase='legacy'){if(!romanceBonusAllowed(ev,'flirtOuting'))return false;const v=initSim(),f=flirtRecord(p),venue=ev.venue||dateLines[p][0];let id=ev.flirtOuting?.id; if(!id){if(!f.seen.outing1&&flirtOutingOne[p]?.[0]===venue&&f.interest>=3)id='outing1';else if(!f.seen.outing2&&flirtOutingTwo[p]?.[0]===venue&&f.interest>=6)id='outing2';else if(!f.seen.outing3&&flirtOutingThree[p]?.[0]===venue&&f.interest>=6)id='outing3';}if(phase==='legacy'&&!ev.flirtOuting)return false;
+ if(phase!=='legacy'&&(!id||phase!==(id==='outing3'&&['백지한','오세린','정태오','유지안','강도윤','서이준'].includes(p)?'arrival':id==='outing2'?'departure':'middle')))return false;
+ let a=id==='outing3'?flirtOutingThree[p]:id==='outing2'?flirtOutingTwo[p]:id==='outing1'?flirtOutingOne[p]:null;
  if(id==='outing2'&&p==='한시우'&&Object.hasOwn(ev,'dateSpark')){
   a=['영화관','극장을 나서자 시우가 나보다 반 발짝 앞서 걷다가 돌아섰다. 슬쩍 손바닥을 펴 보였다.','집 가는 길엔 화면 볼 일도 없잖아요. 손잡고 갈래요?','손을 잡는다.','히히. 이러면 나 일부러 좀 천천히 걷는데.'];
  }
@@ -402,6 +404,9 @@ const firstDessert=Number.isInteger(ev.firstDessertFrom);
  const dateLabel=(i,label)=>i===4&&label===opts[4][0][0]?meetingCall(p,ev,'player',label,'after'):label;
 const sparkStep=firstDessert?3:2;
 for(let i=0;i<=Math.min(stage,4);i++){
+  if(!firstDessert&&i===1&&renderFlirtOuting(ev,p,'arrival'))return;
+  if(!firstDessert&&i===3&&renderFlirtOuting(ev,p,'middle'))return;
+  if(!firstDessert&&i===4&&renderFlirtOuting(ev,p,'departure'))return;
   if(i===sparkStep&&renderDateSpark(ev,a[0],[p],stage===i&&!ev.answered))return;
   if(firstDessert&&i>=ev.firstDessertFrom){
     const [scene,line,choices]=firstDessertStops[i];
@@ -411,7 +416,7 @@ for(let i=0;i<=Math.min(stage,4);i++){
   }else{add(...scenes[i]);if(i===1)add(p,h[1]);if(i===3)add(p,h[5]);}if(steps[i]){add(state.name,dateLabel(i,steps[i].label),true);add(p,steps[i].reply)}if(i===0&&stage===1&&renderMatchingOffer(ev,p))return;if(i===2&&steps[i]&&!firstDessert){if(renderDateDepth(ev,p))return;}if(i===3&&steps[i]&&p==='서이준'&&steps[i].label==='조금 더 걸어요.')add('이야기','이준과 극장 밖의 거리를 조금 더 걸었다. 한참 이야기를 나눈 뒤 역 쪽으로 발길을 돌렸다.');}if(ev.answered||stage>=5){if(firstDessert){
   if(renderDateTriangle(ev,p)||renderDateSouvenir(ev,p)||renderSouvenirReaction(ev,p))return;
   choiceButton('일정 계속하기',finishEvent);return;
-}if(renderDateTriangle(ev,p))return;if(ev.alleyDate){renderAlleyDate(ev,p);return}if(renderPartnerComfort(ev,p))return;if(renderSpringRain(ev,p))return;if(renderSeasonalDate(ev,p))return;if(renderSummerDate(ev,p))return;if(renderAutumnDate(ev,p))return;if(renderWinterDate(ev,p))return;if(renderHeartMoment(ev,p))return;if(renderFlirtOuting(ev,p))return;if(renderCoupleDate(ev,p))return;if(renderLoverAffection(ev,p))return;if(renderAfterglowMeeting(ev,p))return;if(renderRelationshipTouch(ev,p))return;if(renderCoupleHabit(ev,p))return;if(renderPlayfulCouple(ev,p))return;coupleHabitRecall(ev,p);if(renderSensoryRomance(ev,p))return;if(renderSpontaneousInvite(ev,p))return;if(renderSpontaneousVisit(ev,p))return;if(renderDateSouvenir(ev,p))return;if(renderSouvenirReaction(ev,p))return;if(renderFarewell(ev,p))return;choiceButton('일정 계속하기',finishEvent);return}
+}if(renderDateTriangle(ev,p))return;if(ev.alleyDate){renderAlleyDate(ev,p);return}if(renderPartnerComfort(ev,p))return;if(renderSpringRain(ev,p))return;if(renderSeasonalDate(ev,p))return;if(renderSummerDate(ev,p))return;if(renderAutumnDate(ev,p))return;if(renderWinterDate(ev,p))return;if(renderHeartMoment(ev,p))return;if(renderCoupleDate(ev,p))return;if(renderLoverAffection(ev,p))return;if(renderAfterglowMeeting(ev,p))return;if(renderRelationshipTouch(ev,p))return;if(renderCoupleHabit(ev,p))return;if(renderPlayfulCouple(ev,p))return;coupleHabitRecall(ev,p);if(renderSensoryRomance(ev,p))return;if(renderSpontaneousInvite(ev,p))return;if(renderSpontaneousVisit(ev,p))return;if(renderDateSouvenir(ev,p))return;if(renderSouvenirReaction(ev,p))return;if(renderFarewell(ev,p))return;choiceButton('일정 계속하기',finishEvent);return}
  if(stage===4&&!firstDessert)offerAlleyWalk(ev,p,opts[stage]);
  for(const [label,reply,delta,route] of opts[stage])choiceButton(dateLabel(stage,label),()=>{
   if(v.activeEvent!==ev||ev.answered||steps.length!==stage)return;

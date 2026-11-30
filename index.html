@@ -4324,7 +4324,13 @@ const villaNeighborTalks={
  ],answers:[
   ['지금 얼굴 봤는데, 문자도 보낼 거예요?','지금 얼굴 봤는데, 문자도 보낼 거야?','네. 쓰던 게 아까워서요. …근데 읽고 여기서 바로 웃으면 안 돼요.','응. 쓰던 게 아까워서. …근데 읽고 여기서 바로 웃으면 안 돼.'],
   ['잠깐 여기 같이 있어요.','잠깐 여기 같이 있자.','좋아요. 이 층 센서등 꺼질 때까진 있어요. 그럼 누가 먼저 움직이나 보게.','좋아. 이 층 센서등 꺼질 때까진 있자. 누가 먼저 움직이나 보게.']
- ]}
+ ]},
+shoes:{"lines":["택배 받으러 나왔다가 슬리퍼 한 짝을 거꾸로 신었네요. …어쩐지 발이 불편하더라고요.","택배 받으러 나왔다가 슬리퍼 한 짝을 거꾸로 신었네. …어쩐지 발이 불편하더라."],"answers":[["지금이라도 바꿔 신어요.","지금이라도 바꿔 신어.","그러려고요. 못 본 걸로 해 줘요.","그러려고. 못 본 걸로 해 줘."],["저도 가끔 그래요.","나도 가끔 그래.","…그럼 좀 덜 민망하네요.","…그럼 좀 덜 민망하네."]]},
+laundry:{"lines":["빨래 널어 놓고 나왔는데 비가 오려나 싶어서요. 밖에 하늘 보고 오셨어요?","빨래 널어 놓고 나왔는데 비가 오려나 싶어서. 밖에 하늘 보고 왔어?"],"answers":[["같이 창문 쪽에서 확인해 봐요.","같이 창문 쪽에서 확인해 보자.","좋아요. 저기서는 하늘이 좀 보이겠네요.","좋아. 저기서는 하늘이 좀 보이겠네."],["걱정되면 안쪽에 널어요.","걱정되면 안쪽에 널어.","그게 낫겠네요. 다시 옮겨야겠어요.","그게 낫겠다. 다시 옮겨야겠어."]]},
+keys:{"slot":0,"lines":["분명 열쇠를 챙겼는데 문 앞에 서면 꼭 주머니부터 다시 뒤지게 돼요.","분명 열쇠 챙겼는데 문 앞에 서면 꼭 주머니부터 다시 뒤지게 돼."],"answers":[["저도 문 잠갔는지 다시 확인해요.","나도 문 잠갔는지 다시 확인해.","저만 그런 건 아니었네요.","나만 그런 건 아니었네."],["열쇠고리를 큰 걸로 바꿔 봐요.","열쇠고리를 큰 걸로 바꿔 봐.","주머니에서 바로 만져지는 걸로요? 괜찮겠네요.","주머니에서 바로 만져지는 걸로? 괜찮겠네."]]},
+groceries:{"slot":3,"close":true,"lines":["저녁거리 사러 나갔다가 두부만 사 왔어요. 정작 두부랑 같이 먹을 게 없네요.","저녁거리 사러 나갔다가 두부만 사 왔어. 정작 두부랑 같이 먹을 게 없네."],"answers":[["간장에 부쳐 먹어도 맛있어요.","간장에 부쳐 먹어도 맛있어.","그렇게 해야겠어요. 밥은 있으니까.","그렇게 해야겠다. 밥은 있으니까."],["다음엔 장보기 목록을 써요.","다음엔 장보기 목록 써.","써 놓고 두고 나왔어요. …다음엔 주머니에 넣을게요.","써 놓고 두고 나왔어. …다음엔 주머니에 넣을게."]]},
+coat:{"dating":true,"lines":["잠깐만요. 옷깃이 안쪽으로 접혔어요. 펴 줘도 돼요?","잠깐만. 옷깃이 안쪽으로 접혔어. 펴 줘도 돼?"],"answers":[["네. 고마워요.","응. 고마워.","됐어요. …이제 됐는데, 조금 더 보고 싶네요.","됐어. …이제 됐는데, 조금 더 보고 싶네."],["제가 할게요.","내가 할게.","그래요. 반대쪽도 한번 확인해 봐요.","그래. 반대쪽도 한번 확인해 봐."]]},
+tomorrow:{"dating":true,"slot":3,"lines":["내일 아침에도 마주치면 좋겠네요. 오늘은 생각보다 늦게 만났으니까.","내일 아침에도 마주치면 좋겠네. 오늘은 생각보다 늦게 만났으니까."],"answers":[["내일 보면 먼저 인사할게요.","내일 보면 먼저 인사할게.","…제가 먼저 할 수도 있잖아요.","…내가 먼저 할 수도 있잖아."],["오늘 조금 더 얘기할까요?","오늘 조금 더 얘기할까?","좋아요. 잠깐은 괜찮아요.","좋아. 잠깐은 괜찮아."]]}
 };
 // Keep the picked beat on the encounter. A reload, a topic change, and opening
 // the schedule again must never consume a second conversation.
@@ -4372,6 +4378,12 @@ function chooseMeetingBeat(ev,p){
    (beat.slot==null||beat.slot===slot)&&(!beat.weather||beat.weather===weather)&&
    (!beat.close||couple||relationshipTier(p)>=2)&&(!beat.dating||couple)
   ).map(([id])=>'villa:'+id);
+  // Shared, location-neutral approved dialogue is also valid in the corridor.
+  // Never revive deferred or venue-only rows; retain the same permanent IDs.
+  const approved=dailyBeatKeys(ev,stage);
+  const freshVilla=pool.filter(k=>!(socialRecord(p).meetingTalkHistory||[]).includes(k));
+  const preferred=approved.length&&freshVilla.length&&((socialRecord(p).meetingTalkHistory||[]).at(-1)?.startsWith('villa:'))?approved:pool;
+  pool=[...new Set([...preferred,...pool,...approved])];
  }else{
   const intro=hanaIntroMeeting(ev);
   const approved=dailyBeatKeys(ev,stage);

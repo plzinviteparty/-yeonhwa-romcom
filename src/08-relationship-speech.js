@@ -6,7 +6,7 @@ function voiceMoment(ev){const p=ev.person;if(!p||!relationshipVoices[p]||(ev.jo
   delete ev.voiceMoment;
   return;
 }
-if(ev.jobEvent&&!ev.meetingBeat&&(ev.options||ev.answered||!dailyBeatKeys(ev,relationshipVoiceStage(p)).length))return;
+if(ev.jobEvent&&!ev.meetingBeat&&(ev.options||ev.answered||!dailyBeatKeys(ev,relationshipVoiceStage(p)).length&&!memoryBeatKeys(ev,p,relationshipVoiceStage(p)).length))return;
 if(!ev.voiceMoment){const stage=relationshipVoiceStage(p);if(!['normal','friend','flirt','early','steady'].includes(stage))return;ev.voiceMoment=relationshipVoice(p,stage)}if(!ev.voiceMoment)return;
  chooseMeetingBeat(ev,p);
  const daily=approvedDailyBeat(ev);

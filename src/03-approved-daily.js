@@ -1299,7 +1299,6 @@ const approvedDailyTalks = {
     "02": {
       stage: "growing",
       place: "pc",
-      deferred: true,
       opening: "이 게임 출시 첫날부터 했는데 아직도 못 깨는 구간이 있어요.",
       choices: [
         {label: "이준 씨도 못하는 게 있네요.", reply: [
@@ -1502,7 +1501,6 @@ const approvedDailyTalks = {
     "18": {
       stage: "dating",
       place: "pc",
-      deferred: true,
       opening: "오늘은 네가 하고 싶은 거 해. 난 옆에 있을게.",
       choices: [
         {label: "같이 게임 안 해?", reply: [

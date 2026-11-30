@@ -445,6 +445,12 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('개발 일정')&&ev.activity!=='개발')return false;
   if(c.includes('빌라 복도')&&ev.place!=='home')return false;
   if(c.includes('PC방 또는 빌라')&&!['pc','home'].includes(ev.place))return false;
+  const sharedCareer=(names)=>names.some(name=>facts.some(([key,x])=>key==='career:shared:'+name&&recent(x.day,1,365)));
+  if(id==='14'&&p==='강도윤')return sharedCareer(['바리스타','제과제빵사']);
+  if(id==='14'&&p==='한시우')return sharedCareer(['프로게이머']);
+  if(id==='14'&&p==='정태오')return sharedCareer(['경찰']);
+  if(id==='14'&&p==='차유리')return sharedCareer(['일러스트레이터']);
+  if(id==='14'&&p==='오세린')return sharedCareer(['애견유치원 선생님'])&&professionCount('반려견 돌봄 실습')>0;
   if(c.includes('화해'))return fact('couple:repair:',1,c.includes('다음 날')?1:7)||(p==='차유리'&&fact('repair:yuri-art-space',1,c.includes('다음 날')?1:7));
   if(p==='강도윤'&&id==='08')return fact('sharedLife:shopping:',1,7)&&fact('sharedLife:cooking:',1,7);
   if(p==='임하나'&&id==='08')return fact('sharedLife:cooking:')||recent(z.homeCookingDay);

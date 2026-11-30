@@ -35,3 +35,5 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 2026-12-01: added browser verification of all ten exact SHA256 WebPs, ten single endings and solo, ten-partner existing order, second-CG save/reload, original image aspect and mobile portrait/landscape viewport, deferred loads, individual album replay, and actual pre-CG build unfinished/completed save migration. Pending CI.
 
 - Monthly planner: 10-monthly-planner.js calendar, copy/lock, autofill, NPC recommendations; 10-save-speech-startup.js sync/editor; 09-seasonal-schedule.js records completed plans and preselects suggested map place. Optional plannerLockedDays/plannerPlanHistory/plannerOutings fields, existing weekPlans. tests/release-regression.cjs monthlyPlannerPlay.
+
+- Household shop: src/01-archive-core-life.js householdShopLocked, householdBuy, householdPanel. Purchases and display toggles are time-free during live schedules; tests/release-regression.cjs householdShoppingPlay.

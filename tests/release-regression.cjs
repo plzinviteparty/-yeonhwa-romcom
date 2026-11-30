@@ -556,10 +556,46 @@ async function monthlyPlannerPlay(browser,html){
   console.log('RELEASE MONTH: calendar, multi-date and weekday copy, locks, diversified autofill, bookings, next month and persistence passed');
  }finally{await context.close();}
 }
+
+async function householdShoppingPlay(browser,html){
+ const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
+ try{
+  await openHook(page,html,'__shop',bindings+',household,householdBuy,syncSchedule,monthAuto,playDay');
+  await startNew(page,'생활 상점 검사','__shop');
+  await page.evaluate(()=>{const a=__shop,v=a.v();v.day=10;v.activeEvent=null;v.running=null;v.finished=false;v.money=400000;v.weekPlans={10:['자유외출','휴식','휴식','휴식']};v.weekEnd=16;v.datePlans={12:{p:'강도윤',slot:3,venue:'디저트 투어'}};v.household=null;a.household();a.save();a.playDay();});
+  await dismissNotices(page);
+  assert(await page.evaluate(()=>__shop.v().running?.outing===true),'Real outing must be in progress');
+  const life=page.locator('[data-tab="life"]').first();await life.click();
+  const shop=page.locator('#householdPanel details');if(await shop.getAttribute('open')===null)await shop.locator('summary').click();
+  const lamp=page.locator('[data-household-item="lamp"] button'),rug=page.locator('[data-household-item="rug"] button');
+  const before=await page.evaluate(()=>{const v=__shop.v();return {money:v.money,day:v.day,run:JSON.stringify(v.running),active:JSON.stringify(v.activeEvent),weekEnd:v.weekEnd,plans:JSON.stringify(v.weekPlans),dates:JSON.stringify(v.datePlans),energy:v.energy};});
+  assert(await lamp.isEnabled());await lamp.click();assert.equal(await lamp.textContent(),'보관');
+  let after=await page.evaluate(()=>{const a=__shop,v=a.v();return {money:v.money,day:v.day,run:JSON.stringify(v.running),active:JSON.stringify(v.activeEvent),weekEnd:v.weekEnd,plans:JSON.stringify(v.weekPlans),dates:JSON.stringify(v.datePlans),energy:v.energy,owned:a.household().owned.lamp,display:a.household().display.lamp,count:a.household().history.filter(x=>x.kind==='purchase'&&x.id==='lamp').length};});
+  assert.deepEqual(after,{...before,money:before.money-28000,owned:true,display:true,count:1});
+  assert(!(await page.evaluate(()=>__shop.householdBuy('lamp'))),'Duplicate purchase rejected');
+  await lamp.click();assert.equal(await lamp.textContent(),'전시');await lamp.click();assert.equal(await lamp.textContent(),'보관');assert.equal(await page.evaluate(()=>__shop.v().money),before.money-28000);
+  // Visit a real place to enter an encounter rather than leaving the outing unfinished.
+  await page.locator('[data-tab="map"]').first().click();
+  await page.locator('#placeDetail').getByRole('button',{name:/방문하기/}).click();
+  await page.waitForFunction(()=>!!__shop.v().activeEvent);
+  await life.click();if(await shop.getAttribute('open')===null)await shop.locator('summary').click();
+  const event=await page.evaluate(()=>{const v=__shop.v();return {day:v.day,event:JSON.stringify(v.activeEvent),run:JSON.stringify(v.running),money:v.money,weekEnd:v.weekEnd};});
+  assert(await rug.isEnabled());await rug.click();
+  assert.deepEqual(await page.evaluate(()=>{const v=__shop.v();return {day:v.day,event:JSON.stringify(v.activeEvent),run:JSON.stringify(v.running),money:v.money,weekEnd:v.weekEnd};}),{...event,money:event.money-35000});
+  await page.reload();await page.waitForFunction(()=>!!window.__shop);await dismissNotices(page);await life.click();
+  assert(await page.evaluate(()=>{const a=__shop,v=a.v();return a.household().owned.lamp&&a.household().display.lamp&&a.household().owned.rug&&!!v.running&&!!v.activeEvent&&v.weekEnd===16&&v.datePlans[12].p==='강도윤';}));assert.equal(await page.evaluate(()=>__shop.v().money),event.money-35000);
+  await page.evaluate(()=>{const a=__shop,v=a.v();v.money=0;a.renderSim();});if(await shop.getAttribute('open')===null)await shop.locator('summary').click();
+  assert(await page.locator('[data-household-item="books"] button').isDisabled());assert(!(await page.evaluate(()=>__shop.householdBuy('books'))));
+  await page.evaluate(()=>{const a=__shop,v=a.v();v.money=400000;v.finished=true;a.renderSim();});if(await shop.getAttribute('open')===null)await shop.locator('summary').click();
+  assert(await page.locator('[data-household-item="books"] button').isDisabled());assert(await lamp.isDisabled());assert(!(await page.evaluate(()=>__shop.householdBuy('books'))));
+  console.log('RELEASE SHOP: actual outing and encounter purchase, display toggles, slot/booking preservation, reload, funds and finished guards passed');
+ }finally{await context.close();}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

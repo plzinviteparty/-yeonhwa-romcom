@@ -4328,7 +4328,7 @@ const villaNeighborTalks={
 shoes:{"lines":["택배 받으러 나왔다가 슬리퍼 한 짝을 거꾸로 신었네요. …어쩐지 발이 불편하더라고요.","택배 받으러 나왔다가 슬리퍼 한 짝을 거꾸로 신었네. …어쩐지 발이 불편하더라."],"answers":[["지금이라도 바꿔 신어요.","지금이라도 바꿔 신어.","그러려고요. 못 본 걸로 해 줘요.","그러려고. 못 본 걸로 해 줘."],["저도 가끔 그래요.","나도 가끔 그래.","…그럼 좀 덜 민망하네요.","…그럼 좀 덜 민망하네."]]},
 laundry:{"lines":["빨래 널어 놓고 나왔는데 비가 오려나 싶어서요. 밖에 하늘 보고 오셨어요?","빨래 널어 놓고 나왔는데 비가 오려나 싶어서. 밖에 하늘 보고 왔어?"],"answers":[["같이 창문 쪽에서 확인해 봐요.","같이 창문 쪽에서 확인해 보자.","좋아요. 저기서는 하늘이 좀 보이겠네요.","좋아. 저기서는 하늘이 좀 보이겠네."],["걱정되면 안쪽에 널어요.","걱정되면 안쪽에 널어.","그게 낫겠네요. 다시 옮겨야겠어요.","그게 낫겠다. 다시 옮겨야겠어."]]},
 keys:{"slot":0,"lines":["분명 열쇠를 챙겼는데 문 앞에 서면 꼭 주머니부터 다시 뒤지게 돼요.","분명 열쇠 챙겼는데 문 앞에 서면 꼭 주머니부터 다시 뒤지게 돼."],"answers":[["저도 문 잠갔는지 다시 확인해요.","나도 문 잠갔는지 다시 확인해.","저만 그런 건 아니었네요.","나만 그런 건 아니었네."],["열쇠고리를 큰 걸로 바꿔 봐요.","열쇠고리를 큰 걸로 바꿔 봐.","주머니에서 바로 만져지는 걸로요? 괜찮겠네요.","주머니에서 바로 만져지는 걸로? 괜찮겠네."]]},
-groceries:{"slot":3,"close":true,"lines":["저녁거리 사러 나갔다가 두부만 사 왔어요. 정작 두부랑 같이 먹을 게 없네요.","저녁거리 사러 나갔다가 두부만 사 왔어. 정작 두부랑 같이 먹을 게 없네."],"answers":[["간장에 부쳐 먹어도 맛있어요.","간장에 부쳐 먹어도 맛있어.","그렇게 해야겠어요. 밥은 있으니까.","그렇게 해야겠다. 밥은 있으니까."],["다음엔 장보기 목록을 써요.","다음엔 장보기 목록 써.","써 놓고 두고 나왔어요. …다음엔 주머니에 넣을게요.","써 놓고 두고 나왔어. …다음엔 주머니에 넣을게."]]},
+groceries:{"slot":3,"close":true,"lines":["저녁거리 사러 나갔다가 두부만 사 왔어요. 정작 두부랑 같이 먹을 게 없네요.","저녁거리 사러 나갔다가 두부만 사 왔어. 정작 두부랑 같이 먹을 게 없네."],"answers":[["두부 부쳐서 간장에 찍어 먹어도 맛있어요.","두부 부쳐서 간장에 찍어 먹어도 맛있어.","그렇게 해야겠어요. 밥은 있으니까.","그렇게 해야겠다. 밥은 있으니까."],["다음엔 장보기 목록을 써요.","다음엔 장보기 목록 써.","써 놓고 두고 나왔어요. …다음엔 주머니에 넣을게요.","써 놓고 두고 나왔어. …다음엔 주머니에 넣을게."]]},
 coat:{"dating":true,"lines":["잠깐만요. 옷깃이 안쪽으로 접혔어요. 펴 줘도 돼요?","잠깐만. 옷깃이 안쪽으로 접혔어. 펴 줘도 돼?"],"answers":[["네. 고마워요.","응. 고마워.","됐어요. …이제 됐는데, 조금 더 보고 싶네요.","됐어. …이제 됐는데, 조금 더 보고 싶네."],["제가 할게요.","내가 할게.","그래요. 반대쪽도 한번 확인해 봐요.","그래. 반대쪽도 한번 확인해 봐."]]},
 tomorrow:{"dating":true,"slot":3,"lines":["내일 아침에도 마주치면 좋겠네요. 오늘은 생각보다 늦게 만났으니까.","내일 아침에도 마주치면 좋겠네. 오늘은 생각보다 늦게 만났으니까."],"answers":[["내일 보면 먼저 인사할게요.","내일 보면 먼저 인사할게.","…제가 먼저 할 수도 있잖아요.","…내가 먼저 할 수도 있잖아."],["오늘 조금 더 얘기할까요?","오늘 조금 더 얘기할까?","좋아요. 잠깐은 괜찮아요.","좋아. 잠깐은 괜찮아."]]}
 };
@@ -7198,9 +7198,9 @@ function canStartApprovedSms(p,messages){
  return !v.finished&&!v.running&&!v.activeEvent&&approvedSmsStage(p)!==null&&
   !messages.some(m=>!m.reply||m.smsId==='03'&&v.day-m.day<4);
 }
-function approvedSmsLine(p,text,side,day,mode){
+function approvedSmsLine(p,text,side,day,mode,call){
  const register=mode??(speechRegisterIndex(p,side,day)?'반말':'존댓말');
- return withAddress(formatSpeech(p,text,side,register,day),agreedAddress(p,side,day),p,side);
+ return withAddress(formatSpeech(p,text,side,register,day),call??agreedAddress(p,side,day),p,side);
 }
 function approvedSmsControl(p,thread,d){
  if(!canStartApprovedSms(p,d.threads[p]||[]))return;
@@ -7218,13 +7218,13 @@ function approvedSmsControl(p,thread,d){
 }
 function renderApprovedSms(p,m,group,bubble){
  const topic=approvedSms[p][m.smsId];
- if(topic.playerOpening)bubble(state.name,approvedSmsLine(p,topic.playerOpening,'player',m.day),true,true);
- for(const text of topic.opening)bubble(p,approvedSmsLine(p,text,'npc',m.day,m.speechAtSend?.npc),false,true);
+ if(topic.playerOpening)bubble(state.name,approvedSmsLine(p,topic.playerOpening,'player',m.day,undefined,m.playerCallAtSend),true,true);
+ for(const text of topic.opening)bubble(p,approvedSmsLine(p,text,'npc',m.day,m.speechAtSend?.npc,m.callAtSend),false,true);
  const day=m.replyDay??(m.reply?m.day:initSim().day);
  if(m.reply){
   const choice=topic.choices[m.reply-1];
-  bubble(state.name,approvedSmsLine(p,choice.label,'player',day,m.replySpeech?.player),true,true);
-  for(const text of choice.lines)bubble(p,approvedSmsLine(p,text,'npc',day,m.replySpeech?.npc),false,true);
+  bubble(state.name,approvedSmsLine(p,choice.label,'player',day,m.replySpeech?.player,m.callAtReply),true,true);
+  for(const text of choice.lines)bubble(p,approvedSmsLine(p,text,'npc',day,m.replySpeech?.npc,m.npcCallAtReply),false,true);
   return;
  }
  for(const [index,choice] of topic.choices.entries()){
@@ -7271,7 +7271,7 @@ function phoneAvatar(p){
 }
 function renderPhone(){const v=initSim();movePendingHomeVisits(v);confirmPendingOutings(v.day);const d=phoneData(),contacts=$('phoneContacts'),thread=$('phoneThread');contacts.replaceChildren();thread.replaceChildren();const names=people.filter(p=>socialRecord(p).contact);if(!names.length){contacts.textContent='아직 교환한 연락처가 없어요.';return}if(!names.includes(phoneSelected))phoneSelected=names[0];for(const p of names){const b=document.createElement('button');b.className=p===phoneSelected?'':'secondary';b.setAttribute('aria-pressed',String(p===phoneSelected));const unread=unreadPhoneCount(d.threads[p]||[]);const label=document.createElement('span');label.className='phone-contact-label';
 label.textContent=p;if(unread){const badge=document.createElement('small');badge.textContent='새 메시지 '+unread;label.append(badge)}b.append(phoneAvatar(p),label);b.onclick=()=>{phoneSelected=p;phoneHistoryLimits[p]=3;renderPhone()};contacts.append(b)}const p=phoneSelected,h=document.createElement('h2');let currentMessage=null,messageGroup=null,lastDate=null,phonePlayerSpoke=false;const datingDay=datingDayLabel(v,p);h.className='phone-thread-heading';h.append(phoneAvatar(p),document.createTextNode(datingDay?p+' · '+datingDay:p));thread.append(h);function bubble(who,line,me=false,verbatim=false){const b=document.createElement('div');b.className='bubble'+(me?' me':'');const datePrefix=!me&&who.endsWith(' · '+p)?who.slice(0,-(' · '+p).length):null;if(datePrefix&&datePrefix!==lastDate){appendPhoneDate(messageGroup,datePrefix);lastDate=datePrefix;}const mode=currentMessage?(me?phoneSpeechMode(p,currentMessage,'player'):phoneSpeechMode(p,currentMessage,'npc',phonePlayerSpoke)):undefined;const side=me?'player':'npc',spoken=verbatim?line:formatSpeech(p,line,side,mode,currentMessage?phoneLineDay(currentMessage,me||phonePlayerSpoke?'player':'npc'):undefined);
- const addressed=verbatim?spoken:phoneAddress(p,currentMessage,spoken,side);
+ const addressed=verbatim?spoken:phoneAddress(p,currentMessage,spoken,side,!me&&phonePlayerSpoke);
  if(!me&&(!messageGroup.lastElementChild?.classList.contains('bubble')||messageGroup.lastElementChild.classList.contains('me'))){
   const name=document.createElement('strong');name.textContent=p;b.append(phoneAvatar(p),name);
  }
@@ -14294,7 +14294,7 @@ if(!ev.voiceMoment){const stage=relationshipVoiceStage(p);if(!['normal','friend'
  add(p,meetingCall(p,ev,'npc',line),false,false,'기본')}
 function nicknameReady(p){const v=initSim(),a=memoryFor(p).address;return vIsDating(p)&&v.day-coupleRecord(p).since>=10&&!coupleIssueRecord(p).active&&!a.nicknameOffered&&!a.npcToPlayer}
 function nicknameGate(){const v=initSim();if(v.day>=365||[299,300].includes(v.day))return false;const p=lovers().find(nicknameReady);if(!p)return false;v.activeEvent={person:p,place:'home',day:v.day,description:'연인이 둘만의 호칭에 관한 이야기를 꺼냈다.',nicknameScene:{}};v.weekEnd=null;save();renderChoiceEvent();return true}
-function renderNickname(ev){const p=ev.person,o=ev.nicknameScene,a=memoryFor(p).address;$('progress').textContent='둘만의 호칭';add(p,relationshipVoices[p][10]);if(o.answer){add(state.name,o.answer,true);add(p,o.reply);choiceButton('일정 계속하기',finishEvent);return}const input=document.createElement('input');input.placeholder='원하는 애칭 (선택)';$('suggest').append(input);for(const [label,k] of [['이름으로 불러 줘요.',1],['내가 정한 애칭으로 불러 줘요.',2],['지금 호칭이 좋아요.',3]])choiceButton(label,()=>{if(o.answer)return;const chosen=k===2?input.value.trim().slice(0,20):k===1?state.name:'';if(k===2&&!chosen)return;a.nicknameOffered=initSim().day;if(chosen)a.npcToPlayer=chosen;o.answer=label;o.reply=chosen?spokenCall(p,'npc',initSim().day,relationshipVoice(p,'early')):npcVoice[p][0];remember(p,'nickname:agreement',chosen||'기존 호칭 유지');save();renderChoiceEvent();renderSim()})}
+function renderNickname(ev){const p=ev.person,o=ev.nicknameScene,a=memoryFor(p).address;$('progress').textContent='둘만의 호칭';add(p,relationshipVoices[p][10]);if(o.answer){add(state.name,o.answer,true);add(p,o.reply);choiceButton('일정 계속하기',finishEvent);return}const input=document.createElement('input');input.placeholder='원하는 애칭 (선택)';$('suggest').append(input);for(const [label,k] of [['이름으로 불러 줘요.',1],['내가 정한 애칭으로 불러 줘요.',2],['지금 호칭이 좋아요.',3]])choiceButton(label,()=>{if(o.answer)return;const chosen=k===2?input.value.trim().slice(0,20):k===1?state.name:'';if(k===2&&!chosen)return;stampPhoneSpeech();if(chosen){const history=a.npcCallChanges||(a.npcCallChanges=[]);if(history.at(-1)?.day!==initSim().day)history.push({day:initSim().day,before:a.npcToPlayer||''});a.npcToPlayer=chosen;}a.nicknameOffered=initSim().day;o.answer=label;o.reply=chosen?spokenCall(p,'npc',initSim().day,relationshipVoice(p,'early')):npcVoice[p][0];remember(p,'nickname:agreement',chosen||'기존 호칭 유지');save();renderChoiceEvent();renderSim()})}
 function findCrushMeeting(place,person){const v=initSim();if(!person||!v.running)return null;const present=trianglePresent(place,v.day,v.slot);if(!present.includes(person))return null;for(const p of lovers())for(const q of people){if(q===p||![p,q].includes(person)||!present.includes(p)||!present.includes(q))continue;const r=crushRecord(q);if(!r.known[p]||vIsDating(q)||!['cooling','settled','hidden','aware'].includes(r.status)||coupleIssueRecord(p).active)continue;r.meetings=r.meetings||{};if(r.meetings[p]&&v.day-r.meetings[p]<14)continue;return {lover:p,friend:q,day:v.day}}return null}
 function renderCrushMeeting(ev){const v=initSim(),o=ev.crushMeeting,p=o.lover,q=o.friend,r=crushRecord(q),a=relationshipVoices[p];$('progress').textContent='친구와 연인 사이';add('이야기','같은 장소에서 세 사람이 마주쳤다.');add(p,a[11]);add(q,friendCrushVoices[q][3]);if(o.answer){add(state.name,o.answer,true);add(p,o.reply);choiceButton('일정 계속하기',finishEvent);return}for(const [label,i] of [['함께 자연스럽게 대화를 나눈다',0],['연인에게 나중에 둘이 이야기하자고 한다',1],['친구와 먼저 인사를 나누고 헤어진다',2]])choiceButton(label,()=>{if(o.answer)return;o.answer=label;o.reply=a[12];r.meetings[p]=v.day;r.history.push({day:v.day,kind:'meeting',lover:p,choice:i});feel(p,{jealousy:i===2?2:-2,security:i===1?2:1});for(const who of [p,q])socialRecord(who).lastSeen=v.day;remember(p,'crushMeeting:'+v.day,q+'와 함께 마주침 / '+label);save();renderChoiceEvent();renderSim()})}
 
@@ -14391,6 +14391,7 @@ function rememberEarlierPlayerCall(p,day){
 }
 function changeCoupleAddresses(p,playerTerm,npcTerm){
  const v=initSim(),a=memoryFor(p).address;
+ stampPhoneSpeech();
  if(playerTerm===(a.playerToNpc||'')&&npcTerm===(a.npcToPlayer||''))return;
  for(const m of v.phone?.threads?.[p]||[]){
   m.callAtSend??=agreedAddress(p,'npc',phoneLineDay(m,'npc'));
@@ -16154,8 +16155,9 @@ function formatSpeech(p,line,side,mode,day=state?.sim?.activeEvent?.day??state?.
 function agreedAddress(p,side,day){
  const a=state?.sim?.relationshipMemory?.[p]?.address;
  if(!a)return '';
- const since=side==='npc'?Math.max(a.offerDay||0,a.nicknameOffered||0):a.offerDay||0;
- if(day<since)return '';
+ const since=a.offerDay||0;
+ if(day<since&&!(side==='npc'&&a.nicknameOffered&&day>=a.nicknameOffered))return '';
+ if(side==='npc'&&a.nicknameOffered&&day<a.nicknameOffered&&!a.npcCallChanges?.length)return '';
  const changes=side==='npc'?a.npcCallChanges:a.playerCallChanges;
  const change=changes?.find(x=>x.day>day);
  if(change)return change.before;
@@ -16222,10 +16224,10 @@ function addressAvailableInEvent(ev){
 function phoneLineDay(m,side){
  return side==='player'?(m.replyDay??(m.reply?m.day:initSim().day)):m.day;
 }
-function phoneAddress(p,m,line,side){
+function phoneAddress(p,m,line,side,responding=false){
  if(!m)return line;
- const saved=side==='player'?m.callAtReply:m.callAtSend;
- const term=saved??agreedAddress(p,side,phoneLineDay(m,side));
+ const saved=side==='player'?m.callAtReply:responding?m.npcCallAtReply:m.callAtSend;
+ const term=saved??agreedAddress(p,side,phoneLineDay(m,responding?'player':side));
  return withAddress(line,term,p,side);
 }
 function phoneChoiceText(p,m,label){
@@ -16246,6 +16248,9 @@ function stampPhoneSpeech(){
  for(const [p,ms] of Object.entries(v.phone.threads)){
   const a=v.relationshipMemory?.[p]?.address||{};
   for(const m of ms){
+   m.callAtSend??=agreedAddress(p,'npc',m.day);
+   m.playerCallAtSend??=agreedAddress(p,'player',m.day);
+   if(m.reply){m.callAtReply??=agreedAddress(p,'player',phoneLineDay(m,'player'));m.npcCallAtReply??=agreedAddress(p,'npc',phoneLineDay(m,'player'));}
    if(!m.speechAtSend)m.speechAtSend={npc:a.offerDay&&m.day<a.offerDay?'존댓말':a.npcSpeech||'존댓말'};
    if(m.reply&&!m.replySpeech)m.replySpeech={npc:a.offerDay&&m.day<a.offerDay?'존댓말':a.npcSpeech||'존댓말',player:a.offerDay&&m.day<a.offerDay?'존댓말':a.playerSpeech||'존댓말'};
   }

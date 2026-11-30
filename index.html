@@ -7638,6 +7638,11 @@ for(const [person,room] of Object.entries(residentNightRooms)){
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
 }
+function setLineBackdrop(line,id,location){
+ if(id&&sceneIllustrations[id])line.dataset.illustration=id;
+ if(location)line.dataset.location=location;
+ return line;
+}
 function addHomeLightsOut(host=null){
  const id=(residentNightRooms[host]||'player')+'-home-night';
  if(!preloadedNightRooms.has(id)){
@@ -7645,7 +7650,7 @@ function addHomeLightsOut(host=null){
   const img=new Image();
   img.src=sceneIllustrations[id].file;
  }
- add('이야기','방 안의 불을 껐다.').dataset.illustration=id;
+ setLineBackdrop(add('이야기','방 안의 불을 껐다.'),id,host?host+'의 집':'연화빌라 · 우리 집');
 }
 function storyIllustration(ev,day,slot){
  slot=ev.slot??slot??0;
@@ -7667,8 +7672,9 @@ function storyIllustration(ev,day,slot){
  }
  const place=ev.venue||practiceScenes[ev.practiceScene?.activity]?.place||ev.place;
  if(dateIllustrations.has(place))return dateIllustrations.get(place);
- const playerRoom=playerRoomIllustrations[slot]||playerRoomIllustrations[0];
- if(ev.doorVisit)return ev.doorVisit.approach==='inside'?playerRoom:indoorIllustration('villaHall',slot);
+ const roomSlot=ev.homeOriginalSlot??slot;
+ const playerRoom=playerRoomIllustrations[roomSlot]||playerRoomIllustrations[0];
+ if(ev.doorVisit)return indoorIllustration('villaHall',slot);
  if(place==='홈데이트'){
   const homeScene=ev.homeScene??(ev.dateEvent&&ev.person&&!platonicOnly(ev.person)?homeDateSceneNumber(ev.person,day):null);
   return homeScene===3?sky:playerRoom;
@@ -13289,7 +13295,7 @@ function homeDateCanContinue(ev,p){
 function renderHomeExtension(ev,p){
  const v=initSim(),casual=speechRegisterIndex(p,'player',v.day);
  if(ev.extendedEvening===true){
-  add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.');
+  setLineBackdrop(add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
   return false;
  }
  if(ev.extendedEvening===false||!homeDateCanContinue(ev,p))return false;
@@ -13298,6 +13304,7 @@ function renderHomeExtension(ev,p){
   if(!live())return;
   ev.extendedEvening=true;
   v.running.notes.push(p+'와 홈데이트를 저녁까지 이어 갔다.');
+  ev.homeOriginalSlot??=ev.slot??v.running.slot;
   v.running.slot=3;v.slot=3;ev.slot=3;ev.homeEvening={};
   save();renderChoiceEvent();renderSim();
  });
@@ -13585,7 +13592,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  add('이야기',a[1]);add(p,a[2]);if(ev.answered){add(state.name,ev.selected,true);if(ev.homeTouchText)add('이야기',ev.homeTouchText);if(ev.response)add(p,ev.response);
  if(a[5]&&ev.selected===a[6]&&!romanceBonusFields.some(key=>ev[key])){choiceButton('일정 계속하기',finishEvent);return}
  if((ev.selected===a[3]||ev.homeScene===3)&&!ev.overnight&&!ev.homeEvening?.intimacy?.kiss&&renderHomeExtension(ev,p))return;
- if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.');
+ if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
  if(!ev.homeEvening&&!ev.overnight&&vIsDating(p)&&(ev.selected===a[3]||ev.homeScene===3)){
   const blocked=privateEveningBlock(p,v.day);
   if(blocked)add('시스템',blocked);
@@ -15366,7 +15373,7 @@ function renderDoorVisit(ev){
   o.outcome=outcome;o.finalLabel=choices[key];o.finalReply=reply;
   applyDoorVisitOutcome(ev,outcome);
  }
- $('where').textContent=approach==='inside'?'연화빌라 · 우리 집':'연화빌라 · 복도';
+ $('where').textContent='연화빌라 · 복도';
  $('progress').textContent=repair?'문 앞에서 꺼낸 이야기':worry?'안부를 물으러 온 손님':'보고 싶어서 온 손님';
  add(p,turn%3!==2?spokenCall(p,'npc',day,opening):opening);
  if(!repair&&!worry&&spoke){
@@ -15390,7 +15397,8 @@ function renderDoorVisit(ev){
   add(p,o.finalReply);
   add('이야기','짧은 인사 뒤에 복도를 따라 발소리가 멀어졌다.');
  }else{
-  add('이야기',approach==='inside'?'현관문을 활짝 열고 안으로 안내했다. 마주 앉으니 복도의 소음이 한결 멀게 들렸다.':'문을 열었다. 우리는 현관 앞에 잠시 마주 섰다.');
+  const entry=add('이야기',approach==='inside'?'현관문을 활짝 열고 안으로 안내했다. 마주 앉으니 복도의 소음이 한결 멀게 들렸다.':'문을 열었다. 우리는 현관 앞에 잠시 마주 섰다.');
+  if(approach==='inside')setLineBackdrop(entry,playerRoomIllustrations[ev.slot??v.slot??0],'연화빌라 · 우리 집');
   if(repair){
    add(p,admission);
    const expected=o.repair,issue=v.couple?.[p]?.issue?.active;
@@ -16340,6 +16348,7 @@ function renderStoryPlayback(){
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
  renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
+ $('storyLocation').textContent=visibleStoryLine?.dataset.location||$('where').textContent;
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();
   if(visibleStoryLine){
@@ -16404,6 +16413,8 @@ function add(who,text,me=false,typed=false,expression,prepared=false){
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
  const illustration=log.lastElementChild?.dataset.illustration;
  if(illustration)el.dataset.illustration=illustration;
+ const location=log.lastElementChild?.dataset.location;
+ if(location)el.dataset.location=location;
  const affection=who==='시스템'&&String(text).match(/ 호감도 ([+-]\d+)$/);
  if(affection)el.dataset.affection=affection[1];
  el.className='bubble'+(me?' me':'');const title=document.createElement('strong');title.textContent=who;const body=document.createElement('span');body.className='dialogue-text';body.textContent=text;

@@ -241,6 +241,7 @@ jobs:
                 const a=__recall,v=a.v(),p='차유리';
                 if(v.day!==20||!a.memoryFor(p).facts['recall:shared:06'])throw Error('Clicked sharing did not persist');
                 v.day=21;
+                v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};
                 const ev={person:p,place:'home',day:21,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
                 v.activeEvent=ev;
                 const candidates=a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p));

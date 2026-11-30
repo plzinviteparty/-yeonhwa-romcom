@@ -1,0 +1,87 @@
+{
+  "source": "yeonhwa_ending_cg_final(1).zip",
+  "status": "approved",
+  "notes": "원본 WebP 그대로. 이준 사원증 없는 시안. 날짜/계절/장소 분기 금지. 폐기 시안 제외.",
+  "assets": {
+    "강도윤": {
+      "id": "doyun",
+      "path": "assets/ending_cg/ending_doyun.webp",
+      "width": 1671,
+      "height": 941,
+      "gitsha": "9592a66783143f0918fd630fe955ff4df92e668c",
+      "sha256": "747db456211ca6ebf294ad21b595f946dc55f0c4c6e06622b6ee91ec228945f8"
+    },
+    "서이준": {
+      "id": "ijun",
+      "path": "assets/ending_cg/ending_ijun.webp",
+      "width": 1670,
+      "height": 941,
+      "gitsha": "759bb48c7d9078ecf8c30c6530b9c76fc7c774ce",
+      "sha256": "906084575d2dd59322b8ed4164e5c5afd3ed2a733aaf21359807d8d62d1f5251"
+    },
+    "한시우": {
+      "id": "siwoo",
+      "path": "assets/ending_cg/ending_siwoo.webp",
+      "width": 1671,
+      "height": 941,
+      "gitsha": "6ed5dfd1727d8bbd1a9597798976772c2e9c82e8",
+      "sha256": "114a64dc8084c3edae844bd57ab7d40c0799f4809c5cca0d62eaf0218a1be139"
+    },
+    "정태오": {
+      "id": "taeo",
+      "path": "assets/ending_cg/ending_taeo.webp",
+      "width": 1670,
+      "height": 941,
+      "gitsha": "da48ddd83bbf80b61adde4475e30d9a70bc95350",
+      "sha256": "d51220420da48a2e0a42867163bac71438da26ab86af4a982842f78203d2ab93"
+    },
+    "백지한": {
+      "id": "jihan",
+      "path": "assets/ending_cg/ending_jihan.webp",
+      "width": 1671,
+      "height": 941,
+      "gitsha": "9a9fad7145f7531fd1e4bb0a69b0dd6df786f1fe",
+      "sha256": "dec63d6798b2fec2284bcbf342b7a895b995d848195630ba8687a671ba9cff56"
+    },
+    "임하나": {
+      "id": "hana",
+      "path": "assets/ending_cg/ending_hana.webp",
+      "width": 1670,
+      "height": 941,
+      "gitsha": "191daa6eb9e17312007983c494bfc772e008bace",
+      "sha256": "b00ddb2507f499da090302b49be34186385a7accd9e058c62efb74a56b84d216"
+    },
+    "차유리": {
+      "id": "yuri",
+      "path": "assets/ending_cg/ending_yuri.webp",
+      "width": 1672,
+      "height": 941,
+      "gitsha": "91cbd8e357850b53015ed8366ea763cbc81cf938",
+      "sha256": "d58944f9543542c16ed1ba1ca0d28eb74742b34f1722366d04fd4293351c1363"
+    },
+    "오세린": {
+      "id": "serin",
+      "path": "assets/ending_cg/ending_serin.webp",
+      "width": 1672,
+      "height": 941,
+      "gitsha": "5bc1e25428c65eca90ea861ba4731abaf66861a4",
+      "sha256": "46fde44afe08a2efb2295cb07b62b9edb04e65971d9914f65cc8274de59f990d"
+    },
+    "공재희": {
+      "id": "jaehee",
+      "path": "assets/ending_cg/ending_jaehee.webp",
+      "width": 1671,
+      "height": 941,
+      "gitsha": "6d01d92529be064bc929454c2113eb54b2c03c85",
+      "sha256": "f8e71d108d327d8019cef9ecd383bc5b7122d8e8aa9ea889df3d212dfa3aa0d2"
+    },
+    "유지안": {
+      "id": "jian",
+      "path": "assets/ending_cg/ending_jian.webp",
+      "width": 1672,
+      "height": 941,
+      "gitsha": "7bfae80b0fc7c381962c16656f37a0cbaf349b8a",
+      "sha256": "0f0537c9da38b831cef887ff8791b5cf7b1ad8123a311b9c7d609460c6a5578c"
+    }
+  }
+}

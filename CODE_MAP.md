@@ -29,3 +29,5 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - 회상 말투: 03-dialogue-stories.js approvedRecallRegisters, approvedDailyBeat의 recallRegister 스냅샷. 원문 data/approved-recall-register-variants.json. 09 albumLog는 .dialogue-text 읽기(표정 span 제외).
 
 - tests/release-regression.cjs: old published build SAV export and restore, corrupt-date backup/recovery, multi-relationship actual UI choices, group date and album, ending credits. Existing annual smoke calls verifyEnding; release workflow runs independently.
+
+- 연인 엔딩 CG: data/approved-ending-cg.json, assets/ending_cg/ending_<id>.webp. 06 endingCgAssets/endingCgFigure/renderEndingCg/captureEndingCg/migrateEndingCgs/lifeEndingRender; 10 renderStoryPlayback (visible line only; endingReadIndex); 09 albumUnlock/albumCapture/albumMigrate/albumCatalogue/openAlbumEntry; template/style endingCgArt.

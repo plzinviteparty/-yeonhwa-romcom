@@ -254,3 +254,17 @@
 .story-log-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #storyLogDialog #log{max-height:60svh;overflow:auto}
 #log .bubble[hidden],#storyAdvance[hidden]{display:none}
+
+/* Ending CGs are illustrations, not cropped story backgrounds. */
+.ending-cg-figure{margin:0;min-width:0;width:100%;display:flex;justify-content:center;background:#182421;border-radius:12px;overflow:hidden}
+.ending-cg-figure img{display:block;width:100%;max-width:100%;height:auto;object-fit:contain;margin:0;align-self:center}
+#endingCgArt[hidden]{display:none}
+#storyScene.ending-cg-active{display:flex;flex-direction:column;min-height:0;gap:12px;padding:12px;box-sizing:border-box;background:#263a35}
+#storyScene.ending-cg-active #storyArt,#storyScene.ending-cg-active #storyStanding{display:none!important}
+#storyScene.ending-cg-active .story-stage-header{position:static;order:-2}
+#storyScene.ending-cg-active #endingCgArt{order:-1;min-width:0}
+#storyScene.ending-cg-active .ending-cg-figure img{max-width:min(100%,calc(60svh * 1.78));height:auto}
+#storyScene.ending-cg-active #storyPlayback{display:flex;flex-direction:column;gap:12px;align-items:stretch;margin:0!important;min-width:0}
+#storyScene.ending-cg-active #currentLine{min-height:calc(4rem + 34px)}
+#game #storyScene.ending-cg-active #storyAdvance{position:static;transform:none;align-self:center;margin:0;width:min(100%,14rem)}
+#albumReplay .ending-cg-figure{margin:0 0 12px}

@@ -629,7 +629,8 @@ function renderStoryPlayback(){
  const key=ev??state?.scene;
  const lines=Array.from(storyLog.children).filter(line=>!isInlineStoryAffection(line));
  if(key!==storyPlaybackKey){
-  visibleStoryLine=lines[0]||null;
+  const savedIndex=ev?.christmasEvent==='ending'&&Number.isInteger(ev.endingReadIndex)?Math.max(0,Math.min(lines.length-1,ev.endingReadIndex)):0;
+  visibleStoryLine=lines[savedIndex]||null;
  }else if(!storyLog.contains(visibleStoryLine)){
   const previous=storyPlaybackLines.indexOf(visibleStoryLine);
   let common=0;
@@ -642,7 +643,9 @@ function renderStoryPlayback(){
  }
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
- renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
+ const endingCg=ev?.christmasEvent==='ending'?visibleStoryLine?.dataset.endingCg:null;
+ renderEndingCg(endingCg);
+ if(endingCg)renderStoryIllustration(null);else renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
  $('storyLocation').textContent=visibleStoryLine?.dataset.location||$('where').textContent;
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();
@@ -651,7 +654,7 @@ function renderStoryPlayback(){
    line.hidden=false;
    line.sourceLine=visibleStoryLine;
    current.append(line);
-   setStoryStanding(line.dataset.voice==='npc'?line.querySelector('strong').textContent:null);
+   setStoryStanding(!endingCg&&line.dataset.voice==='npc'?line.querySelector('strong').textContent:null);
   }else{
    setStoryStanding(null);
   }
@@ -666,7 +669,7 @@ function renderStoryPlayback(){
  }
  const nextLine=nextStoryLine(visibleStoryLine);
  const currentSpeaker=visibleStoryLine?.dataset.voice==='npc'?visibleStoryLine.querySelector('strong').textContent:null;
- for(let line=nextLine;line;line=nextStoryLine(line)){
+ for(let line=endingCg?null:nextLine;line;line=nextStoryLine(line)){
   if(line.dataset.voice!=='npc')continue;
   const speaker=line.querySelector('strong').textContent;
   if(speaker!==currentSpeaker){
@@ -674,6 +677,7 @@ function renderStoryPlayback(){
    break;
   }
  }
+ $('storyAdvance').textContent=ev?.christmasEvent==='ending'?'계속하기':'계속 ▾';
  $('storyAdvance').hidden=!nextLine;
  $('storyLogOpen').disabled=!visibleStoryLine;
  $('story').classList.toggle('reading-script',Boolean(nextLine));
@@ -684,6 +688,8 @@ $('storyAdvance').addEventListener('click',()=>{
  const next=nextStoryLine(visibleStoryLine);
  if(!next)return;
  visibleStoryLine=next;
+ const ev=state?.sim?.activeEvent;
+ if(ev?.christmasEvent==='ending'){ev.endingReadIndex=storyPlaybackLines.indexOf(next);save();}
  renderStoryPlayback();
  if($('storyAdvance').hidden){
   const action=$('suggest').querySelector('button:not(:disabled)');

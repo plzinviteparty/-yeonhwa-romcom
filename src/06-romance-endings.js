@@ -300,15 +300,45 @@ function savedYearEnding(ev){
  if(names.length>2)[cached.title,cached.line]=groupEndingText(cached.code,names.length);
  return cached;
 }
+const endingCgAssets={"강도윤":{"path":"assets/ending_cg/ending_doyun.webp","width":1671,"height":941},"서이준":{"path":"assets/ending_cg/ending_ijun.webp","width":1670,"height":941},"한시우":{"path":"assets/ending_cg/ending_siwoo.webp","width":1671,"height":941},"정태오":{"path":"assets/ending_cg/ending_taeo.webp","width":1670,"height":941},"백지한":{"path":"assets/ending_cg/ending_jihan.webp","width":1671,"height":941},"임하나":{"path":"assets/ending_cg/ending_hana.webp","width":1670,"height":941},"차유리":{"path":"assets/ending_cg/ending_yuri.webp","width":1672,"height":941},"오세린":{"path":"assets/ending_cg/ending_serin.webp","width":1672,"height":941},"공재희":{"path":"assets/ending_cg/ending_jaehee.webp","width":1671,"height":941},"유지안":{"path":"assets/ending_cg/ending_jian.webp","width":1672,"height":941}};
+function endingCgFigure(p){
+ const a=endingCgAssets[p];if(!a)return null;
+ const figure=document.createElement('figure');figure.className='ending-cg-figure';figure.dataset.person=p;
+ const img=document.createElement('img');img.alt=p+' · 연인 엔딩 CG';img.width=a.width;img.height=a.height;img.decoding='async';img.src=a.path;
+ figure.append(img);return figure;
+}
+function renderEndingCg(p){
+ const root=$('endingCgArt'),active=!!endingCgAssets[p];
+ $('storyScene').classList.toggle('ending-cg-active',active);
+ if(!active){root.hidden=true;root.replaceChildren();delete root.dataset.person;return}
+ if(root.dataset.person!==p){root.replaceChildren(endingCgFigure(p));root.dataset.person=p;}
+ root.hidden=false;
+}
+// Album keys identify earned character endings, never image bytes or current weather.
+function captureEndingCg(p,lines,day=365,player=state.name){
+ if(!endingCgAssets[p]||!Array.isArray(lines)||!lines.length)return;
+ albumUnlock('ending','cg:'+p,p,p+' · 연인 엔딩 CG',lines,day,player);
+}
+function migrateEndingCgs(){
+ const v=initSim(),books=yearArchiveLoad();
+ if(yearReady(v)&&v.yearBook)books.push(v.yearBook);
+ for(const book of books){
+  if(!Array.isArray(book.partners))continue;
+  for(const p of book.partners){
+   if(!p?.name||!p.lines?.length)continue;
+   captureEndingCg(p.name,p.lines,365,book.name||state.name);
+  }
+ }
+}
 function lifeEndingRender(ev){const v=initSim(),e=savedYearEnding(ev);$('progress').textContent='365일 · '+e.title;add('이야기',e.title);add('이야기',e.line);const chapterEnd=coupleChapterEnding(e),partners=yearPartners(ev.day??365);
  if(partners.length){
   add('이야기','마지막 날에도 곁에 있는 연인 · '+partners.map(row=>row.p).join(', '));
   for(const row of partners){
-   add('이야기',nameWith(row.p)+' 맞는 다음 계절');
-   for(const [who,line] of yearPartnerLines(row,ev.day??365))add(who,line);
+   add('이야기',nameWith(row.p)+' 맞는 다음 계절').dataset.endingCg=row.p;
+   for(const [who,line] of yearPartnerLines(row,ev.day??365))add(who,line).dataset.endingCg=row.p;
   }
  }
- if(chapterEnd){add('이야기','다음 봄 · '+chapterEnd.title);for(const [who,line] of chapterEnd.lines)add(who,line)}
+ if(chapterEnd){add('이야기','다음 봄 · '+chapterEnd.title).dataset.endingCg=chapterEnd.p;for(const [who,line] of chapterEnd.lines)add(who,line).dataset.endingCg=chapterEnd.p}
  add('시스템','연화동 365일의 기록 · 교제한 사람 '+e.summary.names.length+'명 · 교제 시작 '+e.summary.starts+'회 · 이별 '+e.summary.ends+'회 · 재결합한 사람 '+e.summary.reunited.length+'명');const c=ev.careerEnding||(ev.careerEnding=annualCareerEnding());add('이야기','직업과 자기계발 · '+c.title);add('이야기',c.line);for(const result of c.results)add('시스템','완성한 목표 · '+result);add('이야기',c.balance);const friends=friendCandidates().filter(name=>!e.active.includes(name));if(friends.length){add('이야기','오래 이어질 우정');for(const p of friends)add(p,friendFarewell(p,ev.day??365))}const pr=ev.professionEnding||(ev.professionEnding=professionEnding());if(pr){add('이야기',pr.ready?'이후의 이야기 · '+professionDisplayName(pr):'앞으로의 목표 · '+professionDisplayName(pr));add('이야기',pr.line);for(const p of e.active){const scene=professionScene(pr,p);if(scene){add('이야기',scene[2]);if(pr.name==='창업가'&&pr.field!=='반려동물')add(p,professionSceneReply(pr,p,scene,ev.day??365),false,false,undefined,true);else add(p,formatSpeech(p,scene[3],'npc',undefined,ev.day??365))}}}add('시스템','현재 직업: '+state.job+' · 소지금 '+v.money.toLocaleString()+'원 · 자기계발 성취 '+c.summary.projects+'개');if(!v.yearBook){checkLifeAchievements(true);v.yearBook=makeYearRecord(ev);save()}choiceButton('한 해의 결산 보기',()=>finishYear(ev));setStoryStanding(null);$('log').scrollTop=0}
 
 function romanceNetwork(){const v=initSim();return v.romanceNetwork||(v.romanceNetwork={pairs:{},history:[],offers:{},lastOffer:0})}

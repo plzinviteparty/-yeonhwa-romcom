@@ -2,7 +2,7 @@ name: Rebuild development HTML
 on:
   push:
     branches: [memory-recall-phase4]
-    paths: ['src/**', 'tests/**', 'build.py', '.github/workflows/regression.yml', '.github/workflows/rebuild-development.yml']
+    paths: ['src/**', 'assets/ending_cg/**', 'data/approved-ending-cg.json', 'tests/**', 'build.py', '.github/workflows/regression.yml', '.github/workflows/rebuild-development.yml']
 permissions:
   contents: write
 concurrency:

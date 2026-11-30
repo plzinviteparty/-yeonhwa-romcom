@@ -70,7 +70,7 @@ function renderYearFuture(panel,b){
  yearElement(cover,'small',b.name+' · 그로부터 몇 년 뒤');
  yearElement(cover,'h2','내가 선택한 내일').id='yearHeading';
  yearElement(cover,'p','연화동에서 맞은 첫 번째 봄이 지나고, 나에게도 새로운 계절이 몇 번 더 찾아왔다.');
- const career=yearSection(panel,'yearCareerStory',b.career?.profession?.ready?b.career.profession.name:b.career?.title||'나의 일');
+ const career=yearSection(panel,'yearCareerStory',b.career?.profession?.ready?professionDisplayName(b.career.profession):b.career?.title||'나의 일');
  yearElement(career,'p',b.career?.profession?.ready?b.career.profession.line:b.career?.line||YEAR_JOB_FUTURES[b.job]||YEAR_JOB_FUTURES['기타']);
  yearElement(career,'p',YEAR_JOB_FUTURES[b.job]||YEAR_JOB_FUTURES['기타']);
  const love=yearSection(panel,'yearLoveStory',b.partners?.length?'그때도 함께 걷는 사람':'나 자신과 함께 걷는 시간');
@@ -83,8 +83,8 @@ function renderYearFuture(panel,b){
  if(b.career?.profession?.ready){
   for(const x of b.partners||[]){const combo=professionScene(b.career.profession,x.name);
    if(!combo)continue;
-   const extra=yearSection(panel,'','특별 후일담 · '+b.career.profession.name+' × '+x.name);
-   yearElement(extra,'h4',combo[2]);yearElement(extra,'p',combo[3]);
+   const extra=yearSection(panel,'','특별 후일담 · '+professionDisplayName(b.career.profession)+' × '+x.name);
+   yearElement(extra,'h4',combo[2]);yearElement(extra,'p',b.career.profession.name==='창업가'&&b.career.profession.field!=='반려동물'?professionSceneReply(b.career.profession,x.name,combo,365):combo[3]);
   }
  }
  yearStoryNav(panel,'future');
@@ -133,12 +133,12 @@ function archiveDetailShow(record,mode,where){
  }else{
   yearElement(where,'h3',record.title+' · '+record.name);
   yearElement(where,'p',record.line);
-  yearElement(where,'h4','나의 미래 · '+(record.career?.profession?.ready?record.career.profession.name:record.career?.title||record.job));
+  yearElement(where,'h4','나의 미래 · '+(record.career?.profession?.ready?professionDisplayName(record.career.profession):record.career?.title||record.job));
   yearElement(where,'p',record.career?.profession?.ready?record.career.profession.line:record.career?.line||'');
   yearElement(where,'h4','함께한 사람들');
   for(const x of record.partners||[]){yearElement(where,'b',x.name);for(const [who,line] of x.lines||[])yearElement(where,'p',who===x.name?'“'+line+'”':line)}
   if(!record.partners?.length)yearElement(where,'p','이 해를 마칠 때는 연인이 없었다.');
-  for(const [job,p] of record.combos||[]){const scene=professionScene(record.career?.profession?.name===job?record.career.profession:{name:job,ready:true},p);if(scene){yearElement(where,'h4','특별 후일담 · '+job+' × '+p+' · '+scene[2]);yearElement(where,'p',scene[3])}}
+  for(const [job,p] of record.combos||[]){const scene=professionScene(record.career?.profession?.name===job?record.career.profession:{name:job,ready:true},p);if(scene){yearElement(where,'h4','특별 후일담 · '+professionDisplayName(record.career?.profession?.name===job?record.career.profession:{name:job})+' × '+p+' · '+scene[2]);yearElement(where,'p',scene[3])}}
   yearElement(where,'h4','획득 업적 · '+(record.achievements?.length||0)+'개');
   yearElement(where,'p',(record.achievements||[]).map(x=>x.name).join(' · ')||'아직 없음');
  }

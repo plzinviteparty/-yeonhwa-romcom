@@ -45,3 +45,5 @@
 2026-12-01: 46449389291 passed career discovery, rain and home-film checks. Implement approved startup profession replacement, seven experience-unlocked fields, actual requirements and migration of pet-business saves. Preserve old pet combination and previous archive, add field ending collection keys. Other startup narrative/combination dialogue remains pending approval. Build/CI pending.
 
 2026-12-01: added actual growth-tab profession/field selection, locked option and unlock, save/reload, and legacy schema localStorage reload checks. Previous completed pet route shows legacy completion instead of unmet new requirements; no old achievement lost. Full CI pending.
+
+2026-12-01: startup actual field selection/reload/legacy migration passed 46452427974. User approved all draft solo and combination endings; backed up verbatim and implemented field/partner matching, album keys and future/archive display. New CI pending; no deployment.

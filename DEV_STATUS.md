@@ -6,7 +6,7 @@
 - 최신 수정 1d88756 (generated 04b495d): 이준 봄비 회상 연결, 실제 영화 선택 후 다음 날 홈데이트 회상 조건, 기존 진로 발견 공유 6개 사례의 UI 검증. Rebuild 46449389291 생성/문법/재현성 성공, 브라우저 검사 최종 결과 확인 필요. 직전 실패는 스토리 넘기기 전 숨겨진 선택지에 접근한 테스트 절차 문제로, 실제 스토리 진행을 추가함.
 ## 다음 작업
 1. 46449389291 회귀 결과 확인, 실패 원인 수정. 회상 10종을 처음부터 다시 구현하지 말 것.
-2. 창업가 개편: 기존 반려동물 관련 사업가 대체, 총 16종 유지, 지성/사교성, 활동/능력치/자금 평가, 백지한 발견 NPC. 실제 경험에 따라 카페·베이커리(도윤), 반려동물(세린), 게임 스튜디오(이준/시우), 디자인(유리), 댄스 학원(지안), 콘텐츠 제작사(재희), 일반 자영업(지한). 분야와 연인에 따른 복합 엔딩. 기존 지한 조언·세린 복합 엔딩 및 구 세이브 보존. 사용자 승인 완료: 경험 해금 후 직접 선택, 일반 자영업 기본, 활동 3종 각 10회·지성70·사교성40·보유 자금 300만원. 신규 대사/엔딩 문구만 승인 대기.
+2. 창업가 개편: 기존 반려동물 관련 사업가 대체, 총 16종 유지, 지성/사교성, 활동/능력치/자금 평가, 백지한 발견 NPC. 실제 경험에 따라 카페·베이커리(도윤), 반려동물(세린), 게임 스튜디오(이준/시우), 디자인(유리), 댄스 학원(지안), 콘텐츠 제작사(재희), 일반 자영업(지한). 분야와 연인에 따른 복합 엔딩. 기존 지한 조언·세린 복합 엔딩 및 구 세이브 보존. 사용자 승인 완료: 경험 해금 후 직접 선택, 일반 자영업 기본, 활동 3종 각 10회·지성70·사교성40·보유 자금 300만원. 신규 단독 엔딩 6종·복합 엔딩 7종 사용자 승인 완료, 원문 반영. 기존 반려동물 단독/세린 복합 유지.
 3. 날씨/선물/개인서사 → 홈데이트/화해 → 회상 종합 검증 → 이준/태오 말투 → 전체 테스트 → 승인 후 배포.
 4. 신규 회상 반말 대사(특히 시우15)는 별도 승인 필요. 이미 승인한 공유 선택지는 그대로 유지.
 CI: 분할 원본 변경 시 branch-only rebuild로 index.html 자동 생성, 생성 커밋 기준 기존 regression 실행. 원본 push 직후 별도 regression은 HTML 미동기화로 실패할 수 있음. 생성 커밋 테스트 결과를 기준으로 판단.
@@ -47,3 +47,5 @@ CI: branch-only rebuild workflow invokes existing regression on generated commit
 2026-12-01: CI 46449389291 and 46449819739 passed; six career discovery sharing cases (absent mentor, decline, acceptance), spring/summer rain and actual home film conditions verified. Startup route now replaces pet-business as one of 16 professions, with seven selectable fields, approved preparation thresholds and legacy pet completion migration, prior Jihan advice and Serin pet combo preserved. Non-pet narrative pending approval, so UI field summary only. Related experience unlock uses >=3 actual field activities (pet also >=2 shelter days, matching existing discovery). New tests include exact thresholds, locked fields, album and migration. Rebuild pending.
 
 2026-12-01: added actual growth-tab profession/field selection, locked option and unlock, save/reload, and legacy schema localStorage reload checks. Previous completed pet route shows legacy completion instead of unmet new requirements; no old achievement lost. Full CI pending.
+
+2026-12-01: startup actual UI, locked option, reload and legacy migration regression 46452427974 passed (generated ad04715). User approved draft startup endings verbatim. Archived data/approved-startup-endings.json; wired six solo narratives and seven field-specific combos, distinct field combo collection keys, existing pet combo key unchanged. Tests compare approved text, all partner/field mismatches, catalogue, archive and actual future-view DOM. Rebuild pending. No main merge/deploy.

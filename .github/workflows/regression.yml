@@ -119,7 +119,7 @@ jobs:
               const annual=await browser.newPage();
               const annualErrors=[];
               annual.on('pageerror',e=>annualErrors.push(e.message));
-              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,setCount:(k,n)=>{if(developmentProjects[k]){developmentRecord().counts[k]=n;const v=initSim();v.experience[k==='카페 실습'?'카페':k]=0;}else professionRecord().counts[k]=n;},count:professionCount,fieldAvailable:startupFieldAvailable,selectField:selectStartupField,fields:startupFields,requirements:professionRequirements,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos,startBooked:startBookedAssessment,capture:albumCapture,album:albumData,catalog:albumCatalogue}};})();</script>`)}));
+              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,setCount:(k,n)=>{if(developmentProjects[k]){developmentRecord().counts[k]=n;const v=initSim();v.experience[k==='카페 실습'?'카페':k]=0;}else professionRecord().counts[k]=n;},count:professionCount,fieldAvailable:startupFieldAvailable,selectField:selectStartupField,fields:startupFields,requirements:professionRequirements,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos,startBooked:startBookedAssessment,capture:albumCapture,album:albumData,catalog:albumCatalogue,comboKey:professionComboKey,sceneReply:professionSceneReply,startupCombos:approvedStartupCombos,yearArchiveSummary,renderYearFuture,lifeEndingRender}};})();</script>`)}));
               await annual.goto('http://localhost:8765/index.html?annual-test=1');
               await annual.locator('#birthday').fill('06-02');
               await annual.locator('#start').click();
@@ -535,6 +535,39 @@ jobs:
                 }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,JSON.parse(backup));Object.assign(v.skills,skills);v.development=JSON.parse(dev);v.experience=experience;v.money=money;v.day=day;}
               });
               console.log('Startup field unlocks, exact thresholds and legacy migration',JSON.stringify(startupReport));
+              const approvedStartup=JSON.parse(fs.readFileSync('data/approved-startup-endings.json','utf8'));
+              const startupEndings=await annual.evaluate(approved=>{
+                const c=__annual.career,v=__annual.get(),r=c.record(),backup=JSON.stringify(r),skills={...v.skills},dev=JSON.stringify(v.development??null),experience={...v.experience},money=v.money,day=v.day;
+                const results=[];
+                try{
+                  r.target='창업가';r.prepared=true;delete r.startupLegacyPet;v.day=365;
+                  for(const k of ['창업 공부','사업계획서 작성','시장 조사'])c.setCount(k,10);
+                  for(const f of Object.values(c.fields))for(const a of f.activities)c.setCount(a,3);
+                  r.volunteerDays=[1,2,3,4];v.skills.지성=70;v.skills.사교성=40;v.money=3000000;
+                  if(c.startupCombos.length!==approved.combinations.length)throw Error('Startup approved combo count');
+                  for(const [field,line] of Object.entries(approved.career)){
+                    r.startupField=field;const e=c.ending();
+                    if(!e.ready||e.line!==line||e.field!==field)throw Error('Approved startup ending mismatch '+field);
+                    for(const p of __annual.people()){
+                      const expected=approved.combinations.find(x=>x.field===field&&x.npc===p);
+                      const scene=c.scene(e,p);
+                      if(!!scene!==!!expected)throw Error('Wrong field or partner '+field+'/'+p);
+                      if(!expected)continue;
+                      if(scene[2]!==expected.narration||scene[3]!==expected.reply||c.scene({...e,ready:false},p))throw Error('Approved startup combo mismatch '+p);
+                      const key='ending:'+c.comboKey(e,p);
+                      if(!c.catalog().some(x=>x.key===key&&x.person===p))throw Error('Startup combo album missing '+key);
+                      const b={name:'테스트',career:{profession:e},partners:[{name:p,lines:[]}]};
+                      const archived=c.yearArchiveSummary(b);
+                      if(archived.combos.length!==1||archived.career.profession.field!==field)throw Error('Startup archive lost '+field);
+                      const root=document.createElement('div');c.renderYearFuture(root,b);
+                      if(!root.textContent.includes(expected.narration)||!root.textContent.includes(c.sceneReply(e,p,scene,365)))throw Error('Startup future view missing '+p);
+                      results.push(field+'/'+p);
+                    }
+                  }
+                  return results;
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,JSON.parse(backup));Object.assign(v.skills,skills);v.development=JSON.parse(dev);v.experience=experience;v.money=money;v.day=day;}
+              },approvedStartup);
+              console.log('Approved startup field endings, partner-specific scenes, archive and future view',JSON.stringify(startupEndings));
               const extra=await annual.evaluate(()=>{
                 const c=__annual.career,r=c.record(),v=__annual.get(),backup=JSON.parse(JSON.stringify(r)),dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience};
                 try{

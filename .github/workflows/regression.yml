@@ -145,7 +145,7 @@ jobs:
                 const memoryFor=p=>memories[p]??={facts:{},preferences:{}},socialRecord=p=>socials[p]??={meetingTalkHistory:[],dateHistory:[]};
                 const remember=(p,key,detail)=>memoryFor(p).facts[key]={day:v.day,detail};
                 const relationshipTier=()=>2,unresolvedOutingConflict=()=>false,platonicOnly=()=>false,vIsDating=p=>v.romance[p]==='dating',speechRegisterIndex=p=>vIsDating(p)?1:0;
-                const api=eval(defs+'\n'+block+'\n({recallSharingChoices,recordRecallSharing,memoryBeatKeys})');
+                const api=eval(defs+'\n'+block+'\n({recallSharingChoices,recordRecallSharing,memoryBeatKeys,approvedMemoryTalks})');
                 const cases=[['서이준','07','07'],['한시우','14','15'],['정태오','08','08'],['백지한','05','05'],['백지한','14','14'],['임하나','14','14'],['차유리','06','06'],['오세린','05','05'],['유지안','14','14'],['공재희','14','14']];
                 // Restrict candidate evaluation to the target beat to isolate unrelated recall systems.
                 const result=[];
@@ -155,6 +155,12 @@ jobs:
                   r.volunteerDays=[10];r.assessments={test:{attempts:1,passed:false,lastFeedback:['failed']}};
                   if(p==='정태오')v.romance[p]='dating';
                   const ev={person:p,day:20,place:'home'};
+                  const all=api.approvedMemoryTalks[p],beat=all[id];
+                  api.approvedMemoryTalks[p]={[id]:beat};
+                  const candidate=()=>api.memoryBeatKeys({...ev,day:v.day},p,'normal').includes('memory:'+id);
+                  v.day=21;
+                  if(candidate())throw Error('Recall without sharing '+p+id);
+                  v.day=20;
                   const opts=api.recallSharingChoices(ev),opt=opts.find(x=>x[3]==='recall-share:'+share);
                   if(!opt)throw Error('Missing sharing option '+p+share);
                   if(memoryFor(p).facts['recall:shared:'+share])throw Error('Unexpected prior sharing '+p+share);
@@ -163,6 +169,19 @@ jobs:
                   if(!memoryFor(p).facts['recall:shared:'+share])throw Error('Missing fact '+p+share);
                   if(api.recallSharingChoices(ev).some(x=>x[3]===opt[3]))throw Error('Repeated sharing '+p+share);
                   if(['정태오','차유리','유지안','공재희'].includes(p)&&!ev.recallSharingNarration)throw Error('Missing action narration '+p);
+                  if(candidate())throw Error('Same day recall '+p+id);
+                  v.day=21;
+                  if(p==='유지안'){
+                    if(candidate())throw Error('Dance recall without further practice');
+                    counts['댄스 연습']++;
+                  }
+                  if(!candidate())throw Error('Missing recall candidate '+p+id);
+                  if(p==='백지한'&&id==='14'||p==='임하나'){r.target=null;if(candidate())throw Error('Recall after preparation stopped '+p);}
+                  const saved=JSON.stringify(memories[p]);
+                  memories[p]={facts:{},preferences:{}};
+                  if(candidate())throw Error('Recall without restored facts '+p);
+                  memories[p]=JSON.parse(saved);
+                  api.approvedMemoryTalks[p]=all;
                   result.push(p+share);
                 }
                 return result;

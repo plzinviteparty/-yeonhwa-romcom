@@ -3,9 +3,9 @@
 ## 최신 확정 결과
 - 회상 공유 10종: 실제 선택 버튼 → 승인 대사/행동 지문 → 경험 저장 → 재접속 → 이후 회상 및 답변 출력 모두 통과. Rebuild 46448124769 / generated 482071c0.
 - 창업 준비 활동 3종 (창업 공부, 사업계획서 작성, 시장 조사) 추가. 실제 횟수·능력치 증가, 체력 부족 시 미기록, 저장 복원 검증 성공. 기존 진로 16종과 반려동물 사업가 엔딩 유지. 365일 종료까지 기존 회귀 통과.
-- 최신 수정 1d88756 (generated 04b495d): 이준 봄비 회상 연결, 실제 영화 선택 후 다음 날 홈데이트 회상 조건, 기존 진로 발견 공유 6개 사례의 UI 검증. Rebuild 46449389291 생성/문법/재현성 성공, 브라우저 검사 최종 결과 확인 필요. 직전 실패는 스토리 넘기기 전 숨겨진 선택지에 접근한 테스트 절차 문제로, 실제 스토리 진행을 추가함.
+- 이준 봄비·홈데이트 영화 회상, 진로 발견 6사례 UI 통과(46449389291). 창업가 엔딩·저장 호환·365일 통과(46453786120). 선물 9, 개인서사 8, 홈데이트 9, 화해 10 및 일상 화해, 시우 첫 만남 복구·완독 조건, 365일 통과(46457981151).
 ## 다음 작업
-1. 46449389291 회귀 결과 확인, 실패 원인 수정. 회상 10종을 처음부터 다시 구현하지 말 것.
+1. 완료된 회상 공유/진로/창업/선물/서사/홈데이트/화해 테스트 반복 구현 금지. 최신 말투 및 실제 출력 검사 확인.
 2. 창업가 개편: 기존 반려동물 관련 사업가 대체, 총 16종 유지, 지성/사교성, 활동/능력치/자금 평가, 백지한 발견 NPC. 실제 경험에 따라 카페·베이커리(도윤), 반려동물(세린), 게임 스튜디오(이준/시우), 디자인(유리), 댄스 학원(지안), 콘텐츠 제작사(재희), 일반 자영업(지한). 분야와 연인에 따른 복합 엔딩. 기존 지한 조언·세린 복합 엔딩 및 구 세이브 보존. 사용자 승인 완료: 경험 해금 후 직접 선택, 일반 자영업 기본, 활동 3종 각 10회·지성70·사교성40·보유 자금 300만원. 신규 단독 엔딩 6종·복합 엔딩 7종 사용자 승인 완료, 원문 반영·검증 완료. 기존 반려동물 단독/세린 복합 유지.
 3. 날씨/선물/개인서사 → 홈데이트/화해 → 회상 종합 검증 → 이준/태오 말투 → 전체 테스트 → 승인 후 배포.
 4. 신규 회상 반말 대사(특히 시우15)는 별도 승인 필요. 이미 승인한 공유 선택지는 그대로 유지.
@@ -57,3 +57,5 @@ CI: branch-only rebuild workflow invokes existing regression on generated commit
 2026-12-01: prior gift regression 46454846529 blocked by visible festival dialog (earlier checks passed). Regression now acknowledges the actual festival dialog before interaction. Everyday argument repair now records common repair fact; legacy actual everyday repair fact also eligible; active conflict blocks recall. Added actual home activity acceptance/refusal and all ten couple repair choice/timing tests plus everyday repair/refusal. New CI pending; no deployment.
 
 2026-12-01: found Siwoo's original first-meeting recall had been overwritten by the approved developer recall on ID15. Restored original verbatim under ID16 while preserving current developer ID15 and existing histories. Completed-story recalls for Ijun/Siwoo now require actual prior completion date, not same-day or incomplete records. Tests added, CI pending. No new dialogue; ambiguous legacy ID15 history not rewritten.
+
+2026-12-01: rebuild 46457981151 passed all added gift/story/home/repair/Siwoo/365-day regression. Fixed approved Ijun09/Taeo07 opening stage direction output (not NPC speech), Ijun09 action choice as narration, explicit user-approved 더군요/더구나 normalization in approved lines, speech agreement date and zero sentinel for absence recall. Added actual DOM and register tests. New CI pending. No newly authored dialogue or deployment.

@@ -449,7 +449,7 @@ function formatSpeech(p,line,side,mode,day=state?.sim?.activeEvent?.day??state?.
  // Older saves can still contain the previous scripted endings.
  line=line.replace(/더군요|더구나/g,ending=>ending==='더군요'?'더라고요':'더라');
  const a=state?.sim?.relationshipMemory?.[p]?.address;
- const m=mode??(side==='npc'?a?.npcSpeech:a?.playerSpeech);
+ const m=mode??(a?.offerDay>day?'존댓말':side==='npc'?a?.npcSpeech:a?.playerSpeech);
  if(m==='반말'||(m==='혼용'&&day%2===0)){
   return keepVocative(line,agreedAddress(p,side,day),part=>casualSpeech(part,p,side));
  }

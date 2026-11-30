@@ -508,7 +508,7 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('머리끈'))return recent(z.hairTieLeftDay,0,0)&&recent(z.lastSharedMorning,0,0);
   if(c.includes('함께 밤을 보내고 헤어진 다음 날'))return recent(z.lastSharedMorning,0,0);
   if(c.includes('교제 100일')&&!c.includes('사진'))return day-coupleRecord(p).since>=99&&day-coupleRecord(p).since<=101;
-  if(c.includes('며칠간 못 만남'))return recent(ev.previousMeetingDay,3,14);
+  if(c.includes('며칠간 못 만남'))return ev.previousMeetingDay>0&&recent(ev.previousMeetingDay,3,14);
   if(c.includes('커플링')&&!c.includes('착용 중'))return pairItemFor(p)?.kind==='ring';
   if(c.includes('커플링 착용 중'))return pairItemFor(p)?.kind==='ring'&&wornPairItem()?.id===pairItemFor(p)?.id;
   if(c.includes('첫 키스'))return flirtRecord(p).touches.some(x=>x.type==='입맞춤'&&recent(x.day,7,365));
@@ -534,7 +534,16 @@ function memoryBeatKeys(ev,p,stage){
  }).map(([id])=>'memory:'+id);
 }
 function approvedDailyBeat(ev){
- if(ev.meetingBeat?.startsWith('memory:'))return approvedMemoryTalks[ev.person]?.[ev.meetingBeat.slice(7)]||null;
+ if(ev.meetingBeat?.startsWith('memory:')){
+  const id=ev.meetingBeat.slice(7),b=approvedMemoryTalks[ev.person]?.[id];
+  if(!b)return null;
+  // The original manuscript remains intact. Separate its approved stage direction from speech.
+  if((ev.person==='서이준'&&id==='09')||(ev.person==='정태오'&&id==='07')){
+   const parts=/^\[([^\]]+)\]\s*(.*)$/.exec(b.opening);
+   if(parts)return {...b,beforeOpening:parts[1],opening:parts[2],choices:b.choices.map((c,i)=>ev.person==='서이준'&&i===0?{...c,action:true}:c)};
+  }
+  return b;
+ }
  if(!ev.meetingBeat?.startsWith('daily:'))return null;
  return approvedDailyTalks[ev.person]?.[ev.meetingBeat.slice(6)]||null;
 }
@@ -999,6 +1008,8 @@ function meetingCall(p,ev,side,line,position='before',prepared=false){
 }
 function dailySpeech(ev,side,line,position){
  const p=ev.person,day=ev.day??initSim().day;
+ // Apply only the previously agreed ending normalization to approved authored text.
+ line=formatSpeech(p,line,side,'존댓말',day);
  if(position)line=meetingCall(p,ev,side,line,position,true);
  return withAddress(line,agreedAddress(p,side,day),p,side);
 }

@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,personalStoryData,giftPrefs,coupleIssueRecord,KEY};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,personalStoryData,giftPrefs,coupleIssueRecord,approvedDailyBeat,flirtRecord,relationshipVoice,formatSpeech,KEY};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -643,6 +643,51 @@ jobs:
                 return ['한시우15 개발','한시우16 첫 만남','이준·시우 완독 다음 날'];
               });
               console.log('Preserved first meeting and completed story recalls',JSON.stringify(preservedRecall));
+              // Preserve authored stage directions and the difference between a choice and narration.
+              const stageDirectionCases=[['서이준','09'],['정태오','07']];
+              for(const [index,[p,id]] of stageDirectionCases.entries()){
+                const day=344+index*2;
+                const expected=await recallPage.evaluate(({p,id,day})=>{
+                  const a=__recall,v=a.v();v.day=day-15;v.romance={};v.conflicts={};v.running=null;v.activeEvent=null;v.finished=false;
+                  a.beginDating(p);v.day=day;v.slot=1;v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;
+                  Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:day-15});
+                  const z=a.socialRecord(p);z.meetingTalkHistory=[];
+                  a.flirtRecord(p).touches=[{type:'손잡기',day:day-5}];
+                  v.running={plan:['자유외출','자유외출','휴식','휴식'],slot:1,notes:[],outing:false};
+                  const ev={person:p,place:'home',day,slot:1,description:'',voiceMoment:a.relationshipVoices[p][6],answered:false};
+                  v.activeEvent=ev;
+                  if(!a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:'+id))throw Error('Hand recall not eligible '+p);
+                  ev.meetingBeat='memory:'+id;
+                  a.render();const b=a.approvedDailyBeat(ev);
+                  return {narration:b.beforeOpening,opening:a.dailySpeech(ev,'npc',b.opening,'before'),label:a.openingAnswerLabel(ev,b.choices[0].label),action:!!b.choices[0].action};
+                },{p,id,day});
+                const rows=await recallPage.locator('#log .bubble').evaluateAll(els=>els.map(e=>({speaker:e.querySelector('strong')?.textContent,line:e.querySelector('span')?.textContent})));
+                if(!rows.some(x=>x.speaker==='이야기'&&x.line===expected.narration)||!rows.some(x=>x.speaker===p&&x.line===expected.opening)||rows.some(x=>x.line?.includes('['+expected.narration+']')))throw Error('Stage direction shown as speech '+p+' '+JSON.stringify(rows));
+                await clickRecallChoice(recallPage,0);
+                const after=await recallPage.locator('#log .bubble').evaluateAll(els=>els.map(e=>({speaker:e.querySelector('strong')?.textContent,line:e.querySelector('span')?.textContent,me:e.classList.contains('me')})));
+                if(expected.action&&!after.some(x=>x.speaker==='이야기'&&x.line===expected.label&&!x.me))throw Error('Action spoken by player '+p);
+              }
+              const speechChecks=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),p='정태오',day=350;
+                v.day=day-20;v.romance={};v.conflicts={};v.running=null;v.activeEvent=null;a.beginDating(p);v.day=day;
+                Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:day});
+                a.socialRecord(p).meetingTalkHistory=[];
+                const ev={person:p,place:'home',day,slot:1};
+                if(a.dailySpeech(ev,'npc','동료가 어디서 구했냐고 묻더군요.')!=='동료가 어디서 구했냐고 묻더라고요.')throw Error('Approved ending normalization bypassed');
+                const polite=a.formatSpeech(p,'다행입니다.','npc',undefined,day-1);
+                const casual=a.formatSpeech(p,'다행입니다.','npc',undefined,day);
+                if(polite!=='다행입니다.'||casual!=='다행이네.')throw Error('Speech agreement applied before its date');
+                v.day=day-1;
+                if(a.relationshipVoice(p,'steady')!==a.relationshipVoices[p][8])throw Error('Ordinary voice ignores speech agreement date');
+                v.day=day;
+                if(a.relationshipVoice(p,'steady')!==a.relationshipVoices[p][9])throw Error('Ordinary voice ignores speech agreement');
+                const old=v.day;v.day=7;a.coupleIssueRecord(p).active=null;
+                const noMeeting=a.memoryBeatKeys({person:p,place:'home',day:7,previousMeetingDay:0},p,'early').includes('memory:10');
+                if(noMeeting)throw Error('Unrecorded first meeting treated as absence');
+                v.day=old;
+                return {polite,casual};
+              });
+              console.log('Approved stage direction, action and speech agreement checks',JSON.stringify(speechChecks));
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

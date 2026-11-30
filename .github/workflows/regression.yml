@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -217,6 +217,44 @@ jobs:
               if(JSON.stringify(restored)!==JSON.stringify(rendered))throw Error('Recall record reload mismatch');
               if(recallErrors.length)throw Error(recallErrors.join('\n'));
               console.log('Real game recall record persisted across reload');
+              // Exercise the real choice renderer and click handler, not an injected memory.
+              const share=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),p='차유리';
+                delete a.memoryFor(p).facts['recall:shared:06'];
+                v.day=20;v.met[p]=true;v.affection[p]=60;
+                a.professionRecord().counts['디자인']=3;
+                if(a.developmentProjects['디자인'])a.developmentRecord().counts['디자인']=3;
+                v.activeEvent={person:p,place:'home',day:20,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
+                const opt=a.recallSharingChoices(v.activeEvent).find(x=>x[3]==='recall-share:06');
+                if(!opt)throw Error('Real UI sharing prerequisite missing; design count='+a.professionCount('디자인'));
+                a.render();
+                return opt;
+              });
+              const more=recallPage.locator('#suggest button').filter({hasText:'다른 이야기를 꺼낸다'});
+              if(await more.count()&&await more.first().isVisible())await more.first().click();
+              await recallPage.locator('#suggest').getByText(share[0],{exact:true}).click();
+              const clicked=await recallPage.evaluate(()=>({fact:__recall.memoryFor('차유리').facts['recall:shared:06'],narration:__recall.v().activeEvent.recallSharingNarration,log:document.querySelector('#log').innerText}));
+              if(clicked.fact?.day!==20||!clicked.narration||!clicked.log.includes(clicked.narration)||!clicked.log.includes(share[1]))throw Error('Real sharing UI output mismatch '+JSON.stringify(clicked));
+              await recallPage.reload();
+              await recallPage.waitForFunction(()=>!!window.__recall);
+              const recall=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),p='차유리';
+                if(v.day!==20||!a.memoryFor(p).facts['recall:shared:06'])throw Error('Clicked sharing did not persist');
+                v.day=21;
+                const ev={person:p,place:'home',day:21,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
+                v.activeEvent=ev;
+                const candidates=a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p));
+                if(!candidates.includes('memory:06'))throw Error('Real recall candidate missing');
+                a.chooseMeetingBeat(ev,p);
+                if(ev.meetingBeat!=='memory:06')throw Error('Recall not selected: '+ev.meetingBeat);
+                a.render();
+                return a.beats[p]['06'];
+              });
+              if(!(await recallPage.locator('#log').innerText()).includes(recall.opening))throw Error('Recall opening not rendered');
+              await recallPage.locator('#suggest').getByText(recall.choices[0].label,{exact:true}).click();
+              if(!(await recallPage.locator('#log').innerText()).includes(recall.choices[0].reply.find(x=>x[0]==='npc')[1]))throw Error('Recall reply not rendered');
+              if(recallErrors.length)throw Error(recallErrors.join('\n'));
+              console.log('Real Yuri sharing click, reload and recall UI passed');
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

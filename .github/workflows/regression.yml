@@ -134,6 +134,40 @@ jobs:
               }
               const initial=await annual.evaluate(()=>({day:__annual.get().day,active:!!__annual.get().activeEvent}));
               console.log('Annual initial state',JSON.stringify(initial));
+              // Recall logic: execute actual source functions in browser with isolated fixtures.
+              const recallSource=fs.readFileSync('src/03-dialogue-stories.js','utf8');
+              const recallBlock=recallSource.slice(recallSource.indexOf('const recallSharingOptions='),recallSource.indexOf('function approvedDailyBeat('));
+              const memoryLine=recallSource.split('\n').find(x=>x.startsWith('const approvedMemoryTalks='));
+              const recallReport=await annual.evaluate(({block,defs})=>{
+                const v={day:20,romance:{}}, memories={}, socials={}, counts={}, r={target:null,prepared:false,volunteerDays:[],assessments:{}};
+                const initSim=()=>v,professionRecord=()=>r,professionCount=k=>counts[k]||0;
+                const professionRoutes={'게임 개발자':['개발'],'교사':['교육 공부'],'댄서·안무가':['댄스 연습'],'영상 편집자':['영상 편집 연습']};
+                const memoryFor=p=>memories[p]??={facts:{},preferences:{}},socialRecord=p=>socials[p]??={meetingTalkHistory:[],dateHistory:[]};
+                const remember=(p,key,detail)=>memoryFor(p).facts[key]={day:v.day,detail};
+                const relationshipTier=()=>2,unresolvedOutingConflict=()=>false,platonicOnly=()=>false,vIsDating=p=>v.romance[p]==='dating',speechRegisterIndex=p=>vIsDating(p)?1:0;
+                const api=eval(defs+'\n'+block+'\n({recallSharingChoices,recordRecallSharing,memoryBeatKeys})');
+                const cases=[['서이준','07','07'],['한시우','14','15'],['정태오','08','08'],['백지한','05','05'],['백지한','14','14'],['임하나','14','14'],['차유리','06','06'],['오세린','05','05'],['유지안','14','14'],['공재희','14','14']];
+                // Restrict candidate evaluation to the target beat to isolate unrelated recall systems.
+                const result=[];
+                for(const [p,share,id] of cases){
+                  v.day=20;r.target=({'한시우':'게임 개발자','백지한':'교사','임하나':'교사','유지안':'댄서·안무가','공재희':'영상 편집자'})[p]||null;
+                  Object.assign(counts,{'개발':3,'교육 공부':3,'디자인':3,'댄스 연습':3,'영상 편집 연습':3});
+                  r.volunteerDays=[10];r.assessments={test:{attempts:1,passed:false,lastFeedback:['failed']}};
+                  if(p==='정태오')v.romance[p]='dating';
+                  const ev={person:p,day:20,place:'home'};
+                  const opts=api.recallSharingChoices(ev),opt=opts.find(x=>x[3]==='recall-share:'+share);
+                  if(!opt)throw Error('Missing sharing option '+p+share);
+                  if(memoryFor(p).facts['recall:shared:'+share])throw Error('Unexpected prior sharing '+p+share);
+                  if(api.recordRecallSharing(ev,'invalid',opt[3]))throw Error('Invalid selection recorded');
+                  if(!api.recordRecallSharing(ev,opt[0],opt[3]))throw Error('Sharing failed '+p+share);
+                  if(!memoryFor(p).facts['recall:shared:'+share])throw Error('Missing fact '+p+share);
+                  if(api.recallSharingChoices(ev).some(x=>x[3]===opt[3]))throw Error('Repeated sharing '+p+share);
+                  if(['정태오','차유리','유지안','공재희'].includes(p)&&!ev.recallSharingNarration)throw Error('Missing action narration '+p);
+                  result.push(p+share);
+                }
+                return result;
+              },{block:recallBlock,defs:memoryLine});
+              console.log('Recall sharing selection and record fixtures',JSON.stringify(recallReport));
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();
                 const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills},dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience};

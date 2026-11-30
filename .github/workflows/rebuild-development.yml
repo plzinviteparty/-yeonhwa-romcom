@@ -1,0 +1,40 @@
+name: Rebuild development HTML
+on:
+  push:
+    branches: [memory-recall-phase4]
+    paths: ['src/**', 'build.py']
+permissions:
+  contents: write
+concurrency:
+  group: rebuild-memory-recall-phase4
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    if: github.ref == 'refs/heads/memory-recall-phase4'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: memory-recall-phase4
+      - run: python3 build.py
+      - name: Validate generated script
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('index.html').read_text()
+          Path('/tmp/game.js').write_text(s.split('<script>',1)[1].rsplit('</script>',1)[0])
+          PY
+          node --check /tmp/game.js
+      - name: Verify reproducible build
+        run: |
+          cp index.html /tmp/generated.html
+          python3 build.py
+          cmp index.html /tmp/generated.html
+      - name: Commit generated HTML only
+        run: |
+          git diff --quiet -- index.html && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git commit -m "build: regenerate development HTML"
+          git push origin HEAD:memory-recall-phase4

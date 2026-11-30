@@ -256,6 +256,20 @@
 .story-log-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #storyLogDialog #log{max-height:60svh;overflow:auto}
 #log .bubble[hidden],#storyAdvance[hidden]{display:none}
+
+/* Ending CGs are illustrations, not cropped story backgrounds. */
+.ending-cg-figure{margin:0;min-width:0;width:100%;display:flex;justify-content:center;background:#182421;border-radius:12px;overflow:hidden}
+.ending-cg-figure img{display:block;width:100%;max-width:100%;height:auto;object-fit:contain;margin:0;align-self:center}
+#endingCgArt[hidden]{display:none}
+#storyScene.ending-cg-active{display:flex;flex-direction:column;min-height:0;gap:12px;padding:12px;box-sizing:border-box;background:#263a35}
+#storyScene.ending-cg-active #storyArt,#storyScene.ending-cg-active #storyStanding{display:none!important}
+#storyScene.ending-cg-active .story-stage-header{position:static;order:-2}
+#storyScene.ending-cg-active #endingCgArt{order:-1;min-width:0}
+#storyScene.ending-cg-active .ending-cg-figure img{max-width:min(100%,calc(60svh * 1.78));height:auto}
+#storyScene.ending-cg-active #storyPlayback{display:flex;flex-direction:column;gap:12px;align-items:stretch;margin:0!important;min-width:0}
+#storyScene.ending-cg-active #currentLine{min-height:calc(4rem + 34px)}
+#game #storyScene.ending-cg-active #storyAdvance{position:static;transform:none;align-self:center;margin:0;width:min(100%,14rem)}
+#albumReplay .ending-cg-figure{margin:0 0 12px}
 </style></head><body><div class="wrap"><header><small>꿈도 사랑도 아직 미정 · 생활 육성 시연 v0.215.2</small><h1>연화동 생활일지</h1><div class="header-controls"><button id="helpOpen" class="secondary" type="button">? 플레이 도움말</button><button id="transferOpen" class="secondary" type="button">세이브 관리</button></div></header><dialog id="helpDialog" aria-labelledby="helpTitle"><small id="helpStep"></small><h2 id="helpTitle"></h2><div id="helpBody"></div><div class="row"><button id="helpPrev" class="secondary" type="button">이전</button><button id="helpNext" type="button">다음</button></div><button id="helpClose" class="secondary" type="button">닫기</button></dialog>
 <section id="setup"><h2>연화동에 오신 걸 환영합니다</h2><p class="muted">이사 온 주민의 정보를 설정해 주세요. 모두 성인 캐릭터입니다.</p><label for="name">이름</label><input id="name" value="김유진" maxlength="24"><label for="age">나이</label><input id="age" type="number" min="20" max="40" value="27"><label for="birthday">생일 (월-일)</label><input id="birthday" placeholder="예: 06-02" maxlength="5"><label for="job">직업</label><select id="job"><option>회사원</option><option>프리랜서</option><option>취업 준비생</option><option>대학생</option><option>기타</option></select><p id="jobGuide" class="muted"></p><p class="muted">성격과 과거는 플레이 중 선택을 통해 조금씩 만들어집니다.</p><button id="start" type="button">이사 시작하기</button><p id="setupError" class="error" role="alert"></p></section>
 <section id="game" class="hide"><div id="autosaveWarning" class="bubble hide" role="alert"><strong>현재 진행을 자동 저장할 수 없어요.</strong><span>새로고침하기 전에 지금 열린 회차를 파일로 저장해 주세요.</span><button type="button" id="autosaveDownload" class="secondary">현재 진행 .sav 저장</button></div><div class="meta"><div><b id="where">연화빌라</b><div class="status" id="clock"></div></div><div class="status" id="progress"></div></div><nav class="tabs" aria-label="게임 메뉴"><button class="secondary active" data-tab="life">생활</button><button class="secondary" data-tab="planner">일정표</button><button class="secondary" data-tab="map">동네</button><button class="secondary" data-tab="growth">성장</button><button class="secondary" data-tab="relations">관계</button><button class="secondary" data-tab="phone" id="phoneTab">휴대전화</button><button class="secondary" data-tab="story">이야기</button><button class="secondary" data-tab="album">앨범</button></nav>
@@ -264,6 +278,7 @@
 <div id="relations" class="panel"><h2>동네 사람들</h2><p class="muted-note">선물은 선택 사항이에요. 선물 없이 대화하고 친해져도 됩니다.</p><div id="giftFeedback" class="bubble hide" role="status"></div><section id="pairItemsPanel" aria-labelledby="pairItemsHeading" hidden><h3 id="pairItemsHeading">커플 아이템</h3><p id="pairItemsHint" class="muted-note"></p><div id="pairItemsList"></div></section><div id="relationships"></div><div id="giftPanel" class="gift-box hide"><b id="giftHeading">선물하기</b><label for="giftItem">어떤 선물을 줄까요?</label><select id="giftItem"></select><div class="row"><button id="gift" type="button">선물 전달</button><button class="secondary" id="cancelGift" type="button">선물하지 않기</button></div></div></div>
 <div id="phone" class="panel"><h2>휴대전화</h2><p class="muted-note">연락처를 교환한 주민과 메시지를 주고받을 수 있어요. 답장은 일정을 소모하지 않습니다.</p><div id="phoneContacts"></div><div id="phoneThread"></div></div><div id="album" class="panel"><h2>추억 앨범</h2><p class="muted-note">여러 회차에서 발견한 이야기를 모아 다시 볼 수 있어요. 잠긴 기록은 내용을 공개하지 않습니다.</p><div class="row album-tabs"><button id="albumEvents" class="secondary active">이벤트 도감</button><button id="albumEndings" class="secondary">엔딩 도감</button></div><label for="albumFilter">캐릭터</label><select id="albumFilter"></select><p id="albumCount" role="status"></p><div id="albumList" class="album-grid"></div></div><div id="yearFinale" class="panel" aria-labelledby="yearHeading"></div><div id="story" class="panel"><section id="scheduleResult" aria-labelledby="scheduleResultTitle" hidden></section><div id="storyScene">
 <div id="storyArt" hidden></div>
+<div id="endingCgArt" hidden></div>
 <div class="story-stage-header"><span id="storyLocation"></span><button id="storyLogOpen" type="button" aria-haspopup="dialog">대화 로그</button></div>
 <figure id="storyStanding" hidden><button id="standingZoom" type="button" aria-label="스탠딩 크게 보기" aria-haspopup="dialog">
 <img id="standingPortrait" alt="" decoding="async">
@@ -9681,15 +9696,45 @@ function savedYearEnding(ev){
  if(names.length>2)[cached.title,cached.line]=groupEndingText(cached.code,names.length);
  return cached;
 }
+const endingCgAssets={"강도윤":{"path":"assets/ending_cg/ending_doyun.webp","width":1671,"height":941},"서이준":{"path":"assets/ending_cg/ending_ijun.webp","width":1670,"height":941},"한시우":{"path":"assets/ending_cg/ending_siwoo.webp","width":1671,"height":941},"정태오":{"path":"assets/ending_cg/ending_taeo.webp","width":1670,"height":941},"백지한":{"path":"assets/ending_cg/ending_jihan.webp","width":1671,"height":941},"임하나":{"path":"assets/ending_cg/ending_hana.webp","width":1670,"height":941},"차유리":{"path":"assets/ending_cg/ending_yuri.webp","width":1672,"height":941},"오세린":{"path":"assets/ending_cg/ending_serin.webp","width":1672,"height":941},"공재희":{"path":"assets/ending_cg/ending_jaehee.webp","width":1671,"height":941},"유지안":{"path":"assets/ending_cg/ending_jian.webp","width":1672,"height":941}};
+function endingCgFigure(p){
+ const a=endingCgAssets[p];if(!a)return null;
+ const figure=document.createElement('figure');figure.className='ending-cg-figure';figure.dataset.person=p;
+ const img=document.createElement('img');img.alt=p+' · 연인 엔딩 CG';img.width=a.width;img.height=a.height;img.decoding='async';img.src=a.path;
+ figure.append(img);return figure;
+}
+function renderEndingCg(p){
+ const root=$('endingCgArt'),active=!!endingCgAssets[p];
+ $('storyScene').classList.toggle('ending-cg-active',active);
+ if(!active){root.hidden=true;root.replaceChildren();delete root.dataset.person;return}
+ if(root.dataset.person!==p){root.replaceChildren(endingCgFigure(p));root.dataset.person=p;}
+ root.hidden=false;
+}
+// Album keys identify earned character endings, never image bytes or current weather.
+function captureEndingCg(p,lines,day=365,player=state.name){
+ if(!endingCgAssets[p]||!Array.isArray(lines)||!lines.length)return;
+ albumUnlock('ending','cg:'+p,p,p+' · 연인 엔딩 CG',lines,day,player);
+}
+function migrateEndingCgs(){
+ const v=initSim(),books=yearArchiveLoad();
+ if(yearReady(v)&&v.yearBook)books.push(v.yearBook);
+ for(const book of books){
+  if(!Array.isArray(book.partners))continue;
+  for(const p of book.partners){
+   if(!p?.name||!p.lines?.length)continue;
+   captureEndingCg(p.name,p.lines,365,book.name||state.name);
+  }
+ }
+}
 function lifeEndingRender(ev){const v=initSim(),e=savedYearEnding(ev);$('progress').textContent='365일 · '+e.title;add('이야기',e.title);add('이야기',e.line);const chapterEnd=coupleChapterEnding(e),partners=yearPartners(ev.day??365);
  if(partners.length){
   add('이야기','마지막 날에도 곁에 있는 연인 · '+partners.map(row=>row.p).join(', '));
   for(const row of partners){
-   add('이야기',nameWith(row.p)+' 맞는 다음 계절');
-   for(const [who,line] of yearPartnerLines(row,ev.day??365))add(who,line);
+   add('이야기',nameWith(row.p)+' 맞는 다음 계절').dataset.endingCg=row.p;
+   for(const [who,line] of yearPartnerLines(row,ev.day??365))add(who,line).dataset.endingCg=row.p;
   }
  }
- if(chapterEnd){add('이야기','다음 봄 · '+chapterEnd.title);for(const [who,line] of chapterEnd.lines)add(who,line)}
+ if(chapterEnd){add('이야기','다음 봄 · '+chapterEnd.title).dataset.endingCg=chapterEnd.p;for(const [who,line] of chapterEnd.lines)add(who,line).dataset.endingCg=chapterEnd.p}
  add('시스템','연화동 365일의 기록 · 교제한 사람 '+e.summary.names.length+'명 · 교제 시작 '+e.summary.starts+'회 · 이별 '+e.summary.ends+'회 · 재결합한 사람 '+e.summary.reunited.length+'명');const c=ev.careerEnding||(ev.careerEnding=annualCareerEnding());add('이야기','직업과 자기계발 · '+c.title);add('이야기',c.line);for(const result of c.results)add('시스템','완성한 목표 · '+result);add('이야기',c.balance);const friends=friendCandidates().filter(name=>!e.active.includes(name));if(friends.length){add('이야기','오래 이어질 우정');for(const p of friends)add(p,friendFarewell(p,ev.day??365))}const pr=ev.professionEnding||(ev.professionEnding=professionEnding());if(pr){add('이야기',pr.ready?'이후의 이야기 · '+professionDisplayName(pr):'앞으로의 목표 · '+professionDisplayName(pr));add('이야기',pr.line);for(const p of e.active){const scene=professionScene(pr,p);if(scene){add('이야기',scene[2]);if(pr.name==='창업가'&&pr.field!=='반려동물')add(p,professionSceneReply(pr,p,scene,ev.day??365),false,false,undefined,true);else add(p,formatSpeech(p,scene[3],'npc',undefined,ev.day??365))}}}add('시스템','현재 직업: '+state.job+' · 소지금 '+v.money.toLocaleString()+'원 · 자기계발 성취 '+c.summary.projects+'개');if(!v.yearBook){checkLifeAchievements(true);v.yearBook=makeYearRecord(ev);save()}choiceButton('한 해의 결산 보기',()=>finishYear(ev));setStoryStanding(null);$('log').scrollTop=0}
 
 function romanceNetwork(){const v=initSim();return v.romanceNetwork||(v.romanceNetwork={pairs:{},history:[],offers:{},lastOffer:0})}
@@ -15728,7 +15773,7 @@ function albumPersist(){
  try{localStorage.setItem(ALBUMKEY,albumSerialized)}catch(e){console.warn('앨범 별도 저장 실패',e)}
 }
 function albumData(){if(!albumCache){try{albumCache=albumMerge(JSON.parse(localStorage.getItem(ALBUMKEY)||'{}'))}catch(e){albumCache={}}}if(state&&albumOwner!==state){albumCache=albumMerge(albumCache,state.album);albumOwner=state;state.album=albumCache;albumPersist()}return albumCache}
-function albumUnlock(category,id,p,title,lines,day=initSim().day){if(!Array.isArray(lines)||!lines.length)return;const a=albumData(),key=category+':'+id;const rec={category,person:p||'',title,pages:[{day,player:state.name,lines}]};const merged=albumMerge(Object.hasOwn(a,key)?{[key]:a[key]}:{},{[key]:rec})[key];if(!merged)return;if(JSON.stringify(a[key])===JSON.stringify(merged))return;a[key]=merged;state.album=a;albumPersist()}
+function albumUnlock(category,id,p,title,lines,day=initSim().day,player=state.name){if(!Array.isArray(lines)||!lines.length)return;const a=albumData(),key=category+':'+id;const rec={category,person:p||'',title,pages:[{day,player,lines}]};const merged=albumMerge(Object.hasOwn(a,key)?{[key]:a[key]}:{},{[key]:rec})[key];if(!merged)return;if(JSON.stringify(a[key])===JSON.stringify(merged))return;a[key]=merged;state.album=a;albumPersist()}
 function albumLog(){return Array.from($('log').querySelectorAll('.bubble')).map(el=>[el.querySelector('strong')?.textContent||'이야기',el.querySelector('.dialogue-text')?.textContent||'']).filter(x=>x[1]&&x[0]!=='시스템')}
 const doorVisitTitles={miss:'보고 싶어서 찾아온 날',worry:'안부를 물으러 온 날',repair:'먼저 내 문을 두드린 날'};
 function applyDoorVisitOutcome(ev,outcome){
@@ -15796,6 +15841,7 @@ function albumCapture(ev){if(!ev)return;const v=initSim(),p=ev.person,day=ev.day
   capture(p+'|home:evening:'+kind,p,titles[kind],log);
  }
  if(['stay','kiss'].includes(ev.homeEvening?.choice))capture(p+'|home:evening:'+ev.homeEvening.choice,p,ev.homeEvening.choice==='stay'?'둘이 맞는 아침을 기다리며':'돌아가기 전 입맞춤',log);if(ev.coupleHabit?.answer)capture(p+'|coupleHabit:'+ev.coupleHabit.stage,p,coupleHabitScenes[p][ev.coupleHabit.stage][0],log);if(ev.relationshipTouch?.answer)capture(p+'|relationshipTouch:'+ev.relationshipTouch.stage,p,relationshipTouchScenes[p][ev.relationshipTouch.stage][0],log);if(ev.playfulCouple?.answer)capture(p+'|playfulCouple',p,playfulCoupleVoices[p][0],log);if(ev.partnerComfort?.answer)capture(p+'|partnerComfort',p,partnerComfortVoices[p][0],log);if(ev.surpriseVisit?.answer)capture(p+'|surpriseVisit',p,surpriseVisitVoices[p][0],log);if(ev.afterglowMeeting?.answer)capture(p+'|afterglow',p,'지난 만남의 여운',log);if(ev.spontaneousVisit?.done)capture(p+'|spontaneousVisit',p,spontaneousVisitScenes[p][0],log);if(ev.sensoryRomance?.answer)capture(p+'|sensoryRomance',p,sensoryRomanceScenes[p].title,log);if(ev.loverAffection?.answer)capture(p+'|loverAffection:'+ev.loverAffection.i,p,loverAffectionScenes[p][ev.loverAffection.i][0],log);if(ev.heartMoment?.answer)capture(p+'|heartMoment:'+ev.heartMoment.i,p,heartMomentScenes[p][ev.heartMoment.i][0],log);if(ev.dateDepth?.second)capture(p+'|dateDepth',p,'데이트 · 서로를 알아가는 시간',log);if(ev.anniversary?.answer){capture(p+'|anniversary',p,'우리의 100일',log);return}if(ev.tripScene?.answer){for(const q of ev.tripScene.people)capture(q+'|trip:'+(ev.tripScene.season??1)+':'+ev.tripScene.stage,q,seasonalTripData[ev.tripScene.season??1][0]+' '+ev.tripScene.stage+'일차',log);return}if(ev.sharedLife?.answer){capture(p+'|shared:'+ev.sharedLife.kind,p,sharedLifeKinds[ev.sharedLife.kind],log);return}if(ev.nicknameScene?.answer){capture(p+'|nickname',p,'둘만의 호칭',log);return}if(ev.crushMeeting?.answer){capture(p+'|crushMeeting',p,'친구와 연인 사이',log);return}if(ev.friendCrush?.answer){capture(p+'|friend:crush',p,'친구 이상의 마음',log);return}if(ev.friendScene?.answer){if(ev.friendScene.crushAwake)capture(p+'|friend:awaken',p,'마음을 깨닫는 순간',log);capture(p+'|friend:'+ev.friendScene.kind,p,'우정 · '+({outing:'친구와 외출',talk:'고민 나누기',bond:'소중한 친구'}[ev.friendScene.kind]),log);return}if(ev.npcLifeSupport?.answer){capture(p+'|npcLife:'+ev.npcLifeSupport.i,p,npcLifeEvents[p][ev.npcLifeSupport.i][2],log);return}if(ev.contactFollowup){for(const [q,result] of Object.entries(ev.contactFollowup.answers))if(result==='yes')albumUnlock('event',q+'|contact',q,'연락처 교환',[[q,contactLines[q]],[q,personalSocialVoice[q][0]]],day);return}if(ev.professionStory?.answer){const o=ev.professionStory;capture('profession:story:'+o.name+':'+o.stage,'',o.name+' · '+(o.stage?'중간 지점':'새로운 꿈'),log);return}if(ev.volunteerEvent?.answer){const s=ev.volunteerEvent.encounter;if(s?.choice){const key=pairKey(...s.pair);capture('volunteer:encounter:'+key,key.split('|').join('·'),'봉사가 끝난 뒤',log)}capture('volunteer:'+Math.min(3,professionRecord().volunteerDays.length),'','유기견 보호소 봉사',log);return}if(ev.professionEvent?.answer){capture('profession:prepare:'+ev.professionEvent.name,'',ev.professionEvent.name+' 진로 준비',log);return}if(ev.developmentEvent?.answer){const o=ev.developmentEvent,a=developmentProjects[o.k].stages[o.n];capture('development:'+o.k+':'+o.n,'',a[2],log);return}if(ev.exMemory?.answer){capture(ev.exMemory.person+'|ex:memory',ev.exMemory.person,'남겨진 추억',log);return}if(ev.exBelonging?.answer){capture(p+'|ex:belonging',p,'돌려받는 물건',log);return}if(ev.exAddress?.answer){capture(p+'|ex:address',p,'익숙했던 호칭',log);return}if(ev.npcBreakup?.answer){capture(p+'|ex:'+(ev.npcBreakup.stage===3?'npcBreakup':'warning'),p,ev.npcBreakup.stage===3?'마지막 인사':'달라진 거리',log);return}if(ev.exTalk?.answer){capture(p+'|ex:'+(ev.exTalk.answer.reunited?'reunited':'talk'),p,ev.exTalk.answer.reunited?'다시 시작한 우리':'다시 마주한 마음',log);return}if(ev.breakupAnswer){capture(p+'|ex:breakup',p,'헤어지는 날',log);return}if(ev.multiDiscussion?.answer){capture(p+'|multi:discussion',p,'각자의 관계, 각자의 마음',log);return}if(ev.groupPartners&&ev.groupDateAnswer){awardLife('group');capture('groupDate:'+pairKey(...ev.groupPartners),ev.groupPartners.join('·'),'함께하는 데이트',log);return}if(ev.newConfession&&ev.offerState?.kind){capture(p+'|confession',p,'마음을 전하는 날');return}if(ev.christmasEvent==='ending'){captureFriendEnding(ev);captureCareerEnding(ev);const pr=ev.professionEnding||professionEnding();if(pr?.ready){albumUnlock('ending','profession:'+pr.name,'',professionDisplayName(pr),[['이야기',pr.line]],day);if(pr.name==='창업가'&&pr.field)albumUnlock('ending','profession:'+pr.name+':'+pr.field,'',professionDisplayName(pr),[['이야기',pr.line]],day);for(const q of lovers()){const scene=professionScene(pr,q);if(scene)albumUnlock('ending',professionComboKey(pr,q),q,professionDisplayName(pr)+' × '+q,[['이야기',scene[2]],[q,pr.name==='창업가'&&pr.field!=='반려동물'?professionSceneReply(pr,q,scene,day):formatSpeech(q,scene[3],'npc',undefined,day)]],day)}}const e=ev.lifeEnding||lifeEnding(),chapterEnd=coupleChapterEnding(e);
+ for(const row of yearPartners(day))captureEndingCg(row.p,yearPartnerLines(row,day),day);
  if(chapterEnd)albumUnlock('ending','couple:chapter:'+chapterEnd.p,chapterEnd.p,chapterEnd.title,chapterEnd.lines,day);
  albumUnlock('ending','life:'+e.code+':'+(e.active.length?e.active.slice().sort().join('|'):'solo'),e.active.join('·'),e.title,log,day);albumUnlock('ending','life:'+e.code,'',e.title,log,day);return}
 if(ev.aftermath&&ev.aftermathAnswer?.friend){capture(p+'|aftermath:friend',p,'새로운 관계');return}if(ev.triangle?.answer){const o=ev.triangle;capture(o.lover+'|couple:triangle',o.lover+'·'+o.other,'뜻밖의 삼자대면',log);if(o.exSnapshot)capture(o.other+'|ex:encounter',o.other,'한때 사랑했던 사람',log)}if(ev.coupleIssue&&ev.issueAnswer&&p){capture(p+'|couple:'+(ev.issueSnapshot.status==='ready'&&ev.issueAnswer.label.startsWith('다시 이야기')?'repair':'conflict'),p,ev.issueSnapshot.status==='ready'&&ev.issueAnswer.label.startsWith('다시 이야기')?'다시 마주한 마음':coupleConflictVoices[p].theme);return}if(ev.coupleMorning&&ev.morningAnswer){capture(p+'|couple:morning',p,'함께 맞이한 아침');return}if(ev.coupleDate?.answer&&p)capture(p+'|couple:'+ev.coupleDate.stage,p,ev.coupleDate.stage==='early'?'연애의 시작':'각자의 일상');if(ev.christmasEvent==='day'&&ev.answered){const lover=christmasState().lover;if(lover)capture(lover+'|confession',lover,'크리스마스의 고백',log);return}
@@ -15828,8 +15874,8 @@ if(ev.dateEvent&&p){
  if(ev.playerTouch?.answer!==undefined)capture(p+'|playerTouch',p,'서로에게 다가가는 순간',log);
  if(ev.homeScene&&ev.answered)capture(p+'|home:'+ev.homeScene,p,'홈데이트 '+ev.homeScene,log);
 }}
-function albumMigrate(){const v=initSim(),a=albumData();for(const p of people){const m=memoryFor(p);for(const h of m.preferences.seasonHistory||[]){if(!albumSeasonNames[h.id]||!h.reply||a['event:'+p+'|'+h.id])continue;albumUnlock('event',p+'|'+h.id,p,albumSeasonNames[h.id],[[p,h.reply]],h.day||v.day)}for(const h of m.history||[]){const match=/^story:(-?\d+)$/.exec(h.id||'');if(match&&h.detail&&!a['event:'+p+'|story:'+match[1]])albumUnlock('event',p+'|story:'+match[1],p,String(h.detail),[['이야기','이전 진행에서 감상한 이야기 · '+h.detail]],h.day||v.day)}}}
-function albumCatalogue(){const list=Object.keys(lifeEndingText).map(k=>({key:'ending:life:'+k,person:'',category:'ending'}));for(const p of people){for(const phase of ['argument','repair'])list.push({key:'event:'+p+'|couple:everyday:'+phase,person:p,category:'event'});for(const reason of Object.keys(doorVisitTitles))list.push({key:'event:'+p+'|doorVisit:'+reason,person:p,category:'event'});list.push({key:'event:'+p+'|date:alleyKiss',person:p,category:'event'},{key:'event:'+p+'|couple:loveNight',person:p,category:'event'});coupleChapters[p].forEach((_,i)=>list.push({key:'event:'+p+'|couple:chapter:'+i,person:p,category:'event'}));list.push({key:'ending:couple:chapter:'+p,person:p,category:'ending'})}for(const k of Object.keys(careerEndingText))list.push({key:'ending:career:'+k,person:'',category:'ending'});for(const [k,p] of Object.entries(developmentProjects))p.stages.forEach((_,i)=>list.push({key:'event:development:'+k+':'+i,person:'',category:'event'}));for(const name of Object.keys(professionRoutes)){for(let i=0;i<2;i++)list.push({key:'event:profession:story:'+name+':'+i,person:'',category:'event'});list.push({key:'ending:profession:'+name,person:'',category:'ending'},{key:'event:profession:prepare:'+name,person:'',category:'event'})}for(const [name,p] of professionCombos)list.push({key:'ending:profession:'+name+'|'+p,person:p,category:'ending'});for(const field of Object.keys(startupFields))list.push({key:'ending:profession:창업가:'+field,person:'',category:'ending'});for(const [field,p] of approvedStartupCombos)list.push({key:'ending:profession:창업가:'+field+'|'+p,person:p,category:'ending'});for(let i=1;i<=3;i++)list.push({key:'event:volunteer:'+i,person:'',category:'event'});for(const [id] of lifeAchievementList)list.push({key:'event:achievement:'+id,person:'',category:'event'});for(const p of people){list.push({key:'ending:friend:'+p,person:p,category:'ending'});for(const k of ['outing','talk','bond','awaken','crush'])list.push({key:'event:'+p+'|friend:'+k,person:p,category:'event'});(npcLifeEvents[p]||[]).forEach((a,i)=>{if(a[5])list.push({key:'event:'+p+'|npcLife:'+i,person:p,category:'event'})});list.push({key:'ending:'+p,person:p,category:'ending'});for(let i=0;i<(personalStoryData[p]||[]).length;i++)list.push({key:'event:'+p+'|story:'+i,person:p,category:'event'});for(const id of Object.keys(albumSeasonNames))list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(let season=0;season<4;season++)for(let stage=1;stage<=2;stage++)list.push({key:'event:'+p+'|trip:'+season+':'+stage,person:p,category:'event'});for(const id of ['coupleHabit:0','coupleHabit:1','relationshipTouch:0','relationshipTouch:1','relationshipTouch:2','playfulCouple','partnerComfort','surpriseVisit','afterglow','spontaneousVisit','sensoryRomance','loverAffection:0','loverAffection:1','heartMoment:0','heartMoment:1','dateDepth','anniversary','shared:shopping','shared:cooking','shared:home','nickname','crushMeeting','contact','attachment','playerTouch','confession','couple:early','couple:steady','couple:morning','couple:conflict','couple:repair','couple:triangle','aftermath:friend','multi:discussion','ex:talk','ex:reunited','ex:breakup','ex:encounter','ex:warning','ex:npcBreakup','ex:memory','ex:belonging','ex:address'])list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(const id of Object.keys(albumFlirtNames))list.push({key:'event:'+p+'|flirt:'+id,person:p,category:'event'});for(let i=1;i<=5;i++)list.push({key:'event:'+p+'|home:'+i,person:p,category:'event'})}list.push({key:'ending:solo',person:'',category:'ending'});for(const [id,p] of [['crossIntro','서이준·한시우'],['bear','공재희'],['jaeheeIntro','공재희'],['birthday',''],['solo|festival',''],['solo|christmasEve','']])list.push({key:'event:'+id,person:p,category:'event'});return list}
+function albumMigrate(){const v=initSim(),a=albumData();migrateEndingCgs();for(const p of people){const m=memoryFor(p);for(const h of m.preferences.seasonHistory||[]){if(!albumSeasonNames[h.id]||!h.reply||a['event:'+p+'|'+h.id])continue;albumUnlock('event',p+'|'+h.id,p,albumSeasonNames[h.id],[[p,h.reply]],h.day||v.day)}for(const h of m.history||[]){const match=/^story:(-?\d+)$/.exec(h.id||'');if(match&&h.detail&&!a['event:'+p+'|story:'+match[1]])albumUnlock('event',p+'|story:'+match[1],p,String(h.detail),[['이야기','이전 진행에서 감상한 이야기 · '+h.detail]],h.day||v.day)}}}
+function albumCatalogue(){const list=Object.keys(lifeEndingText).map(k=>({key:'ending:life:'+k,person:'',category:'ending'}));for(const p of people)if(endingCgAssets[p])list.push({key:'ending:cg:'+p,person:p,category:'ending'});for(const p of people){for(const phase of ['argument','repair'])list.push({key:'event:'+p+'|couple:everyday:'+phase,person:p,category:'event'});for(const reason of Object.keys(doorVisitTitles))list.push({key:'event:'+p+'|doorVisit:'+reason,person:p,category:'event'});list.push({key:'event:'+p+'|date:alleyKiss',person:p,category:'event'},{key:'event:'+p+'|couple:loveNight',person:p,category:'event'});coupleChapters[p].forEach((_,i)=>list.push({key:'event:'+p+'|couple:chapter:'+i,person:p,category:'event'}));list.push({key:'ending:couple:chapter:'+p,person:p,category:'ending'})}for(const k of Object.keys(careerEndingText))list.push({key:'ending:career:'+k,person:'',category:'ending'});for(const [k,p] of Object.entries(developmentProjects))p.stages.forEach((_,i)=>list.push({key:'event:development:'+k+':'+i,person:'',category:'event'}));for(const name of Object.keys(professionRoutes)){for(let i=0;i<2;i++)list.push({key:'event:profession:story:'+name+':'+i,person:'',category:'event'});list.push({key:'ending:profession:'+name,person:'',category:'ending'},{key:'event:profession:prepare:'+name,person:'',category:'event'})}for(const [name,p] of professionCombos)list.push({key:'ending:profession:'+name+'|'+p,person:p,category:'ending'});for(const field of Object.keys(startupFields))list.push({key:'ending:profession:창업가:'+field,person:'',category:'ending'});for(const [field,p] of approvedStartupCombos)list.push({key:'ending:profession:창업가:'+field+'|'+p,person:p,category:'ending'});for(let i=1;i<=3;i++)list.push({key:'event:volunteer:'+i,person:'',category:'event'});for(const [id] of lifeAchievementList)list.push({key:'event:achievement:'+id,person:'',category:'event'});for(const p of people){list.push({key:'ending:friend:'+p,person:p,category:'ending'});for(const k of ['outing','talk','bond','awaken','crush'])list.push({key:'event:'+p+'|friend:'+k,person:p,category:'event'});(npcLifeEvents[p]||[]).forEach((a,i)=>{if(a[5])list.push({key:'event:'+p+'|npcLife:'+i,person:p,category:'event'})});list.push({key:'ending:'+p,person:p,category:'ending'});for(let i=0;i<(personalStoryData[p]||[]).length;i++)list.push({key:'event:'+p+'|story:'+i,person:p,category:'event'});for(const id of Object.keys(albumSeasonNames))list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(let season=0;season<4;season++)for(let stage=1;stage<=2;stage++)list.push({key:'event:'+p+'|trip:'+season+':'+stage,person:p,category:'event'});for(const id of ['coupleHabit:0','coupleHabit:1','relationshipTouch:0','relationshipTouch:1','relationshipTouch:2','playfulCouple','partnerComfort','surpriseVisit','afterglow','spontaneousVisit','sensoryRomance','loverAffection:0','loverAffection:1','heartMoment:0','heartMoment:1','dateDepth','anniversary','shared:shopping','shared:cooking','shared:home','nickname','crushMeeting','contact','attachment','playerTouch','confession','couple:early','couple:steady','couple:morning','couple:conflict','couple:repair','couple:triangle','aftermath:friend','multi:discussion','ex:talk','ex:reunited','ex:breakup','ex:encounter','ex:warning','ex:npcBreakup','ex:memory','ex:belonging','ex:address'])list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(const id of Object.keys(albumFlirtNames))list.push({key:'event:'+p+'|flirt:'+id,person:p,category:'event'});for(let i=1;i<=5;i++)list.push({key:'event:'+p+'|home:'+i,person:p,category:'event'})}list.push({key:'ending:solo',person:'',category:'ending'});for(const [id,p] of [['crossIntro','서이준·한시우'],['bear','공재희'],['jaeheeIntro','공재희'],['birthday',''],['solo|festival',''],['solo|christmasEve','']])list.push({key:'event:'+id,person:p,category:'event'});return list}
 function renderAlbum(){const a=albumData(),catalog=albumCatalogue(),known=new Set(catalog.map(x=>x.key));for(const [key,r] of Object.entries(a))if(!known.has(key))catalog.push({key,person:r.person,category:r.category});const root=$('albumList');root.replaceChildren();$('albumEvents').classList.toggle('active',albumMode==='event');$('albumEndings').classList.toggle('active',albumMode==='ending');$('albumFilter').value=albumPerson;const rows=catalog.filter(x=>x.category===albumMode&&(albumPerson==='all'||(albumPerson==='solo'?!x.person:x.person.split('·').includes(albumPerson))));const unlocked=rows.filter(x=>a[x.key]);$('albumCount').textContent=(albumMode==='ending'?'엔딩 ':'이벤트 ')+unlocked.length+' / '+rows.length+' 수집 · 이 기기의 모든 회차';for(const x of [...unlocked,...rows.filter(x=>!a[x.key])]){const rec=a[x.key],b=document.createElement('button');b.type='button';b.className='album-card'+(rec?'':' locked');const icon=document.createElement('span');icon.className='album-icon';icon.textContent=rec?(albumMode==='ending'?'✦':'❀'):'🔒';const name=document.createElement('strong');name.textContent=rec?rec.title:'???';const meta=document.createElement('small');meta.textContent=rec?((rec.person||'나의 이야기')+' · '+rec.pages.length+'개 기록'):'아직 발견하지 못한 이야기';b.append(icon,name,meta);if(rec)b.onclick=()=>openAlbumEntry(rec,x.key);else b.disabled=true;root.append(b)}}
 function friendAlbumLines(key,p,page){
  const match=/^event:([^|]+)\|friend:(outing|talk|bond|awaken)$/.exec(key||'');
@@ -15889,7 +15935,7 @@ function eveAlbumLines(p,page){
  }
  return out;
 }
-function openAlbumEntry(rec,key){const d=$('albumDialog'),body=$('albumReplay');$('albumTitle').textContent=rec.title;body.replaceChildren();if(key?.endsWith('|trip:2:1'))body.append(illustrationFigure('autumnLodge'));for(const page of rec.pages){const heading=document.createElement('h3');heading.textContent=calendarDate(page.day).label+' · '+(page.player||'이전 회차');body.append(heading);for(const [who,line] of (key==='event:'+rec.person+'|christmasEve'?eveAlbumLines(rec.person,page):friendAlbumLines(key,rec.person,page))){const bubble=document.createElement('div');bubble.className='bubble'+(who===page.player?' me':'');const title=document.createElement('strong');title.textContent=who;const t=document.createElement('span');t.textContent=line;bubble.append(title,t);body.append(bubble)}}if(!d.open)d.showModal()}
+function openAlbumEntry(rec,key){const d=$('albumDialog'),body=$('albumReplay');$('albumTitle').textContent=rec.title;body.replaceChildren();if(key==='ending:cg:'+rec.person&&endingCgAssets[rec.person])body.append(endingCgFigure(rec.person));if(key?.endsWith('|trip:2:1'))body.append(illustrationFigure('autumnLodge'));for(const page of rec.pages){const heading=document.createElement('h3');heading.textContent=calendarDate(page.day).label+' · '+(page.player||'이전 회차');body.append(heading);for(const [who,line] of (key==='event:'+rec.person+'|christmasEve'?eveAlbumLines(rec.person,page):friendAlbumLines(key,rec.person,page))){const bubble=document.createElement('div');bubble.className='bubble'+(who===page.player?' me':'');const title=document.createElement('strong');title.textContent=who;const t=document.createElement('span');t.textContent=line;bubble.append(title,t);body.append(bubble)}}if(!d.open)d.showModal()}
 
 
 // Fixed-date and booked gates remain outside the rotation. Never probe a mutating gate twice.
@@ -16539,7 +16585,8 @@ function renderStoryPlayback(){
  const key=ev??state?.scene;
  const lines=Array.from(storyLog.children).filter(line=>!isInlineStoryAffection(line));
  if(key!==storyPlaybackKey){
-  visibleStoryLine=lines[0]||null;
+  const savedIndex=ev?.christmasEvent==='ending'&&Number.isInteger(ev.endingReadIndex)?Math.max(0,Math.min(lines.length-1,ev.endingReadIndex)):0;
+  visibleStoryLine=lines[savedIndex]||null;
  }else if(!storyLog.contains(visibleStoryLine)){
   const previous=storyPlaybackLines.indexOf(visibleStoryLine);
   let common=0;
@@ -16552,7 +16599,9 @@ function renderStoryPlayback(){
  }
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
- renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
+ const endingCg=ev?.christmasEvent==='ending'?visibleStoryLine?.dataset.endingCg:null;
+ renderEndingCg(endingCg);
+ if(endingCg)renderStoryIllustration(null);else renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
  $('storyLocation').textContent=visibleStoryLine?.dataset.location||$('where').textContent;
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();
@@ -16561,7 +16610,7 @@ function renderStoryPlayback(){
    line.hidden=false;
    line.sourceLine=visibleStoryLine;
    current.append(line);
-   setStoryStanding(line.dataset.voice==='npc'?line.querySelector('strong').textContent:null);
+   setStoryStanding(!endingCg&&line.dataset.voice==='npc'?line.querySelector('strong').textContent:null);
   }else{
    setStoryStanding(null);
   }
@@ -16576,7 +16625,7 @@ function renderStoryPlayback(){
  }
  const nextLine=nextStoryLine(visibleStoryLine);
  const currentSpeaker=visibleStoryLine?.dataset.voice==='npc'?visibleStoryLine.querySelector('strong').textContent:null;
- for(let line=nextLine;line;line=nextStoryLine(line)){
+ for(let line=endingCg?null:nextLine;line;line=nextStoryLine(line)){
   if(line.dataset.voice!=='npc')continue;
   const speaker=line.querySelector('strong').textContent;
   if(speaker!==currentSpeaker){
@@ -16584,6 +16633,7 @@ function renderStoryPlayback(){
    break;
   }
  }
+ $('storyAdvance').textContent=ev?.christmasEvent==='ending'?'계속하기':'계속 ▾';
  $('storyAdvance').hidden=!nextLine;
  $('storyLogOpen').disabled=!visibleStoryLine;
  $('story').classList.toggle('reading-script',Boolean(nextLine));
@@ -16594,6 +16644,8 @@ $('storyAdvance').addEventListener('click',()=>{
  const next=nextStoryLine(visibleStoryLine);
  if(!next)return;
  visibleStoryLine=next;
+ const ev=state?.sim?.activeEvent;
+ if(ev?.christmasEvent==='ending'){ev.endingReadIndex=storyPlaybackLines.indexOf(next);save();}
  renderStoryPlayback();
  if($('storyAdvance').hidden){
   const action=$('suggest').querySelector('button:not(:disabled)');

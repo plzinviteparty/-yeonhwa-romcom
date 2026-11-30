@@ -21,3 +21,5 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - .github/workflows/regression.yml: 브라우저 회귀 테스트
 
 - .github/workflows/rebuild-development.yml: memory-recall-phase4 원본 push → HTML 생성 및 검증 → 생성 커밋의 기존 regression 실행. main/Pages 배포 없음.
+
+- 창업가: 04-phone-messages.js startupFields, startupFieldAvailable, startupRequirements, startupReady, selectStartupField, startupFieldPanel, professionRecord migration, professionScene field guard. 01 archive and 09 album preserve field/legacy outcomes.

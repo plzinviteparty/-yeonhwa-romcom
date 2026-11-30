@@ -119,7 +119,7 @@ jobs:
               const annual=await browser.newPage();
               const annualErrors=[];
               annual.on('pageerror',e=>annualErrors.push(e.message));
-              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,setCount:(k,n)=>{if(developmentProjects[k]){developmentRecord().counts[k]=n;const v=initSim();v.experience[k==='카페 실습'?'카페':k]=0;}else professionRecord().counts[k]=n;},count:professionCount,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos,startBooked:startBookedAssessment,capture:albumCapture,album:albumData,catalog:albumCatalogue}};})();</script>`)}));
+              await annual.route('**/index.html?annual-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__annual={get:()=>initSim(),start:()=>playDay(),finish:()=>finishEvent(),advance:()=>advanceDay(),plan:()=>planFor(initSim().day),people:()=>people,begin:beginDating,career:{routes:professionRoutes,setCount:(k,n)=>{if(developmentProjects[k]){developmentRecord().counts[k]=n;const v=initSim();v.experience[k==='카페 실습'?'카페':k]=0;}else professionRecord().counts[k]=n;},count:professionCount,fieldAvailable:startupFieldAvailable,selectField:selectStartupField,fields:startupFields,requirements:professionRequirements,assessments:careerAssessments,record:professionRecord,assessmentRecord,ready:professionReady,ending:professionEnding,gate:professionGate,available:assessmentAvailable,scene:professionScene,combos:professionCombos,startBooked:startBookedAssessment,capture:albumCapture,album:albumData,catalog:albumCatalogue}};})();</script>`)}));
               await annual.goto('http://localhost:8765/index.html?annual-test=1');
               await annual.locator('#birthday').fill('06-02');
               await annual.locator('#start').click();
@@ -441,11 +441,11 @@ jobs:
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();
-                const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills},dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience};
+                const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills},dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience},money=v.money;
                 const report=[];
                 try{
                   for(const [name,a] of Object.entries(c.routes)){
-                    r.target=name;r.prepared=false;c.setCount(a[0],a[1]);v.skills[a[2]]=a[3];
+                    r.target=name;r.prepared=false;c.setCount(a[0],a[1]);v.skills[a[2]]=a[3];if(name==='창업가'){r.startupField='일반 자영업';for(const k of ['창업 공부','사업계획서 작성','시장 조사'])c.setCount(k,10);v.skills.사교성=40;v.money=3000000;}
                     if(a[0]==='반려견 돌봄 실습')r.volunteerDays=[1,2,3,4];
                     if(a[0]==='공직 시험 준비')v.skills.운동능력=50;
                     if(!c.ready(name)||c.ending().ready)throw Error('Career preparation state: '+name);
@@ -454,24 +454,55 @@ jobs:
                     if(c.assessments[name]){const record=c.assessmentRecord(name);if(!record||typeof record.retryAt!=='number')throw Error('Assessment record: '+name);}
                     report.push({name,assessment:!!c.assessments[name]});
                   }
-                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);v.development=dev;v.experience=experience;}
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);v.development=dev;v.experience=experience;v.money=money;}
                 return report;
               });
               console.log('Career ending and assessment record checks',JSON.stringify(careerReport));
               const comboReport=await annual.evaluate(()=>{
                 const c=__annual.career,v=__annual.get(),r=c.record();
-                const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills},dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience};
+                const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills},dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience},money=v.money;
                 try{
                   const results=[];
                   for(const [name,a] of Object.entries(c.routes)){
-                    r.target=name;r.prepared=true;c.setCount(a[0],a[1]);v.skills[a[2]]=a[3];r.volunteerDays=[1,2,3,4];v.skills.운동능력=Math.max(v.skills.운동능력||0,50);
+                    r.target=name;r.prepared=true;c.setCount(a[0],a[1]);v.skills[a[2]]=a[3];if(name==='창업가'){r.startupField='일반 자영업';for(const k of ['창업 공부','사업계획서 작성','시장 조사'])c.setCount(k,10);v.skills.사교성=40;v.money=3000000;}r.volunteerDays=[1,2,3,4];v.skills.운동능력=Math.max(v.skills.운동능력||0,50);
                     const ending=c.ending();if(!ending?.ready||!ending.line)throw Error('Missing career epilogue: '+name);
                     results.push(name);
                   }
                   return results;
-                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);v.development=dev;v.experience=experience;}
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);Object.assign(v.skills,skills);v.development=dev;v.experience=experience;v.money=money;}
               });
               console.log('Career epilogue text checks',JSON.stringify(comboReport));
+              const startupReport=await annual.evaluate(()=>{
+                const c=__annual.career,v=__annual.get(),r=c.record(),backup=JSON.stringify(r),skills={...v.skills},dev=JSON.stringify(v.development??null),experience={...v.experience},money=v.money,day=v.day;
+                try{
+                  if(Object.keys(c.routes).length!==16||!c.routes['창업가']||c.routes['반려동물 관련 사업가'])throw Error('Career route replacement');
+                  v.day=30;r.target='창업가';r.prepared=false;r.startupField=null;r.volunteerDays=[];delete r.startupLegacyPet;
+                  for(const def of Object.values(c.fields))for(const k of def.activities)c.setCount(k,0);
+                  if(!c.fieldAvailable('일반 자영업'))throw Error('General business locked');
+                  for(const [field,def] of Object.entries(c.fields)){
+                    if(!def.activities.length)continue;
+                    if(c.fieldAvailable(field))throw Error('Unexperienced field unlocked '+field);
+                    c.setCount(def.activities[0],2);if(c.fieldAvailable(field))throw Error('Premature field '+field);
+                    c.setCount(def.activities[0],3);if(!c.fieldAvailable(field))throw Error('Experienced field locked '+field);
+                    c.setCount(def.activities[0],0);
+                  }
+                  r.volunteerDays=[1,2];if(!c.fieldAvailable('반려동물'))throw Error('Shelter experience field missing');
+                  r.volunteerDays=[];
+                  for(const k of ['창업 공부','사업계획서 작성','시장 조사'])c.setCount(k,10);
+                  v.skills.지성=70;v.skills.사교성=40;v.money=3000000;
+                  if(c.ready('창업가'))throw Error('No chosen field');
+                  r.startupField='일반 자영업';if(!c.ready('창업가'))throw Error('Startup exact requirements failed');
+                  for(const k of ['창업 공부','사업계획서 작성','시장 조사']){c.setCount(k,9);if(c.ready('창업가'))throw Error('Missing startup activity '+k);c.setCount(k,10);}
+                  for(const [k,n] of [['지성',70],['사교성',40]]){v.skills[k]=n-1;if(c.ready('창업가'))throw Error('Missing startup skill '+k);v.skills[k]=n;}
+                  v.money=2999999;if(c.ready('창업가'))throw Error('Startup funds threshold');v.money=3000000;
+                  r.prepared=true;const e=c.ending();if(!e.ready||e.field!=='일반 자영업'||c.scene(e,'오세린'))throw Error('Startup field ending mismatch');
+                  r.target='반려동물 관련 사업가';r.prepared=true;v.money=0;
+                  const migrated=c.record();if(migrated.target!=='창업가'||migrated.startupField!=='반려동물'||!c.ending().ready||!c.scene(c.ending(),'오세린'))throw Error('Old prepared pet route lost');
+                  if(!c.scene({name:'반려동물 관련 사업가',ready:true},'오세린'))throw Error('Old archive combo lost');
+                  return {fields:Object.keys(c.fields),requirements:c.requirements('창업가'),legacy:true};
+                }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,JSON.parse(backup));Object.assign(v.skills,skills);v.development=JSON.parse(dev);v.experience=experience;v.money=money;v.day=day;}
+              });
+              console.log('Startup field unlocks, exact thresholds and legacy migration',JSON.stringify(startupReport));
               const extra=await annual.evaluate(()=>{
                 const c=__annual.career,r=c.record(),v=__annual.get(),backup=JSON.parse(JSON.stringify(r)),dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience};
                 try{
@@ -486,7 +517,7 @@ jobs:
                     checked.push(name);
                   }
                   for(const [name,person,...lines] of c.combos){
-                    if(!c.routes[name]||lines.some(x=>!x)||!c.scene({name,ready:true},person)||c.scene({name,ready:false},person)||c.scene({name,ready:true},'__unknown__'))throw Error('Combination '+name+' '+person);
+                    if(!c.routes[name]||lines.some(x=>!x)||!c.scene({name,ready:true,field:name==='창업가'?'반려동물':undefined},person)||c.scene({name,ready:false},person)||c.scene({name,ready:true},'__unknown__'))throw Error('Combination '+name+' '+person);
                   }
                   return {retry:checked,combinations:c.combos.length};
                 }finally{for(const key of Object.keys(r))delete r[key];Object.assign(r,backup);v.development=dev;v.experience=experience;}
@@ -496,7 +527,7 @@ jobs:
                 const c=__annual.career,keys=c.catalog().map(x=>x.key);
                 for(const name of Object.keys(c.routes))if(!keys.includes('ending:profession:'+name))throw Error('Missing career album '+name);
                 for(const [name,p] of c.combos)if(!keys.includes('ending:profession:'+name+'|'+p))throw Error('Missing combination album '+name+' '+p);
-                return {career:Object.keys(c.routes).length,combinations:c.combos.length};
+                for(const field of Object.keys(c.fields))if(!keys.includes('ending:profession:창업가:'+field))throw Error('Startup field album '+field);return {career:Object.keys(c.routes).length,combinations:c.combos.length,startupFields:Object.keys(c.fields).length};
               });
               console.log('Career and romance ending album catalogue',JSON.stringify(catalogue));
               const assessmentPage=await browser.newPage();

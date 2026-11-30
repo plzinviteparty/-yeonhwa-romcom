@@ -12,15 +12,15 @@
 | 세린05 | 보호소 봉사 직접 전달 | 실제 UI 통과 |
 | 지안14 | 안무 직접 공유 후 추가 연습 | 실제 UI 통과 |
 | 재희14 | 영상 작업물 직접 보여줌 | 실제 UI 통과; ㅋㅋ 승인 원문 유지 수정 |
-| 도윤14 | 바리스타/제과제빵 목표 공유 및 해당 실습 | 진로 발견 UI 2사례 추가 검증 중 |
-| 시우14 | 프로게이머 목표 공유 | 진로 발견 UI 검증 중 |
-| 태오14 | 경찰 목표 공유 | 진로 발견 UI 검증 중 |
-| 유리14 | 일러스트레이터 목표 공유 | 진로 발견 UI 검증 중 |
-| 세린14 | 애견유치원 목표 공유 및 돌봄 실습 | 진로 발견 UI 검증 중 |
+| 도윤14 | 바리스타/제과제빵 목표 공유 및 해당 실습 | 진로 발견 공유·부재·거절 UI 2사례 통과 |
+| 시우14 | 프로게이머 목표 공유 | 진로 발견 공유·부재·거절 UI 통과 |
+| 태오14 | 경찰 목표 공유 | 진로 발견 공유·부재·거절 UI 통과 |
+| 유리14 | 일러스트레이터 목표 공유 | 진로 발견 공유·부재·거절 UI 통과 |
+| 세린14 | 애견유치원 목표 공유 및 돌봄 실습 | 진로 발견 공유·부재·거절 UI 통과 |
 공유 10종 실제 UI 결과: rebuild 46448124769, generated 482071c0. 초기 경험·만남은 테스트용으로 설정했으며 처음부터 일정을 직접 소화하는 플레이 검증과 구분. 별도 365일 전체 진행 테스트 성공.
 진로 발견: renderProfessionStory에서 멘토가 등장하고 목표 선택을 수락한 경우에만 career:shared:진로명 기록. 부재·거절·수락 6개 사례 검증 추가.
-날씨: 이준10/도윤13은 여름 우산 동행 수락(close===true)과 현재 비 조건. 이준10은 수락된 봄비 기억도 연결. 도윤13은 실제 젖은 어깨를 확정할 수 없는 봄비 장면에는 연결하지 않음. 새 조건 검사 중.
-홈데이트: 이준03은 실제 영화 선택 또는 저장된 정확한 과거 선택, 다음 날 복도·연인 반말에 한정하도록 수정. 일반 홈데이트나 영화 거절에는 회상 금지. 테스트 추가, 최종 결과 확인 필요.
+날씨: 이준10/도윤13은 여름 우산 동행 수락(close===true)과 현재 비 조건. 이준10은 수락된 봄비 기억도 연결. 도윤13은 실제 젖은 어깨를 확정할 수 없는 봄비 장면에는 연결하지 않음. 새 조건 긍정/부정 검사 통과.
+홈데이트: 이준03은 실제 영화 선택 또는 저장된 정확한 과거 선택, 다음 날 복도·연인 반말에 한정하도록 수정. 일반 홈데이트나 영화 거절에는 회상 금지. 긍정/부정 검사 통과.
 개인서사: 도윤04/태오04/지한04/하나04/유리04/세린04/지안05/재희05 실제 이야기 제목 기반 조건, 이준·시우 완독. 본문·선택 정합성 검증 남음.
 화해: 실제 해결 여부 및 다음 날 조건 재검증. 기타 홈데이트 warm 기록 점검. 선물은 종류·날짜·선호도·착용/사용 증거 확인, 추정 금지.
 공통: 미경험/거절/다른 NPC/구 세이브/호칭·말투/후속 실제 출력 별도 확인.
@@ -55,3 +55,5 @@
 2026-12-01: Rebuild 46448124769 succeeded at generated HEAD 482071c0: all ten explicit sharing UI cases passed through actual click, record, reload, and recall dialogue/response. Three startup preparation activities passed count/stat/exhaustion/save checks, 365-day ending reached. New work: extend six existing mentor-discovery sharing routes with actual choice/absent mentor/decline tests; link Ijun10 to confirmed close spring-rain records. Doyun13 spring not linked because the approved opening specifically recalls a soaked shoulder, which the accepted spring event does not establish. Summer acceptance, refusal, missing legacy close flag, same-day, and dry-day checks added. New rebuild/CI pending. No new dialogue or deployment.
 
 2026-12-01: rebuild 46448861035 generated HTML successfully; additional career-discovery UI test failed because its choices remain hidden until preceding story lines are advanced. Test now advances the actual story controls before clicking, with original assertions retained. Also fixed Ijun03: yesterday's home-date film recall requires accepted film activity (new homeMovieDay) or an existing dateHistory with the exact accepted film choice; merely visiting a home, declining the movie, and same-day records cannot trigger it. No old experience is fabricated. Added positive/negative tests. New rebuild and regression pending; no deployment.
+
+2026-12-01: 46449389291 passed career discovery six cases, rain recall and actual Ijun movie acceptance. No new recall dialogue. Startup replacement uses existing Jihan advice and Serin pet combo; other new scenes remain unapproved.

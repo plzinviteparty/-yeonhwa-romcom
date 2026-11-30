@@ -42,7 +42,7 @@ function yearArchiveSummary(b){
   goals:(b.goals||[]).slice(0,20),
   achievements:(b.achievements||[]).map(x=>({name:x.name,day:x.day,description:x.description})).slice(0,30),
   memories:(b.memories||yearMemoExcerpt(v)).slice(0,16),
-  combos:(b.career?.profession?.ready?(b.partners||[]).map(x=>[b.career.profession.name,x.name]).filter(([job,p])=>!!professionCombos.find(x=>x[0]===job&&x[1]===p)):[]),
+  combos:(b.career?.profession?.ready?(b.partners||[]).map(x=>[b.career.profession.name,x.name]).filter(([job,p])=>!!professionScene(b.career.profession,p)):[]),
   money:Number(b.money)||0
  };
 }
@@ -138,7 +138,7 @@ function archiveDetailShow(record,mode,where){
   yearElement(where,'h4','함께한 사람들');
   for(const x of record.partners||[]){yearElement(where,'b',x.name);for(const [who,line] of x.lines||[])yearElement(where,'p',who===x.name?'“'+line+'”':line)}
   if(!record.partners?.length)yearElement(where,'p','이 해를 마칠 때는 연인이 없었다.');
-  for(const [job,p] of record.combos||[]){const scene=professionCombos.find(x=>x[0]===job&&x[1]===p);if(scene){yearElement(where,'h4','특별 후일담 · '+job+' × '+p+' · '+scene[2]);yearElement(where,'p',scene[3])}}
+  for(const [job,p] of record.combos||[]){const scene=professionScene(record.career?.profession?.name===job?record.career.profession:{name:job,ready:true},p);if(scene){yearElement(where,'h4','특별 후일담 · '+job+' × '+p+' · '+scene[2]);yearElement(where,'p',scene[3])}}
   yearElement(where,'h4','획득 업적 · '+(record.achievements?.length||0)+'개');
   yearElement(where,'p',(record.achievements||[]).map(x=>x.name).join(' · ')||'아직 없음');
  }

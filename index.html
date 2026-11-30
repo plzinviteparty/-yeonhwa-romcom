@@ -4358,6 +4358,7 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('빌라 복도')&&ev.place!=='home')return false;
   if(c.includes('PC방 또는 빌라')&&!['pc','home'].includes(ev.place))return false;
   const sharedCareer=(names)=>names.some(name=>facts.some(([key,x])=>key==='career:shared:'+name&&recent(x.day,1,365)));
+  if(id==='07'&&p==='서이준')return fact('career:failure:shared',1,365);
   if(id==='14'&&p==='강도윤')return sharedCareer(['바리스타','제과제빵사']);
   if(id==='14'&&p==='한시우')return sharedCareer(['프로게이머']);
   if(id==='14'&&p==='정태오')return sharedCareer(['경찰']);
@@ -6580,6 +6581,7 @@ function renderCareerAssessment(ev){
   if(o.answer)return;
   o.answer=label;
   o.askedMentor=askedMentor;
+  if(askedMentor&&!o.passed&&a.mentor==='서이준')remember(a.mentor,'career:failure:shared',name);
   career.prepared=keep&&o.passed;
   if(!keep){
    career.target=null;

@@ -1,6 +1,7 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치 memory-recall-phase4. 사용자 조건부 병합 승인 충족. main = c99090b718074b8357efac4b833572ac0bba9940 (확인 완료).
+작업 브랜치 memory-recall-phase4. 사용자 조건부 병합 승인 충족. main = c946b65d96568d937d0de7386d1ab2ba085f434c (연인 엔딩 CG 검증 및 병합 완료).
 ## 검증 완료
+- 연인 최종 엔딩 CG 10장 원본 등록·순차 감상·앨범·모바일·구 엔딩 저장 복구 통과(46469922732).
 - 전체 재생성 및 기존/신규 브라우저 테스트: 46465035607 모두 성공.
 - 승인 회상 10종 공유/저장/출력, 말투 조합 40종, 선물·개인서사·홈데이트·화해·날씨·지문 검증.
 - 창업가 7개 분야 및 승인 엔딩, 기존 진로 16종 유지, 옛 반려동물 사업가 세이브 호환.
@@ -79,3 +80,5 @@ CI: branch-only rebuild workflow invokes existing regression on generated commit
 2026-12-01: added browser verification of all ten exact SHA256 WebPs, ten single endings and solo, ten-partner existing order, second-CG save/reload, original image aspect and mobile portrait/landscape viewport, deferred loads, individual album replay, and actual pre-CG build unfinished/completed save migration. Pending CI.
 
 2026-12-01: original CG integration rebuild 46469018135 passed all pre-existing regression/release tests. Dedicated CG test 46469547061 failed at test request tracker because existing const URL shadows URL constructor. Changed test to globalThis.URL; no game changes or relaxed assertions. Rerun pending.
+
+2026-12-01: approved lover CG release verification passed at c946b65 (Browser regression 46469922732: smoke/release success; rebuild 46469922700 build success). All ten original WebP SHA256 hashes, ten single partner and solo fixtures, ten-partner ordered CG playback, mid-CG save/reload, mobile portrait/landscape dimensions/containment, on-demand requests, individual album replay and actual pre-CG build unfinished/completed ending migration passed. Existing 365-day full progression, career, credits, legacy SAV and N-dating regression passed. User's ZIP handoff authorized deployment after verification; main fast-forwarded to exact verified SHA. Pages run 46470541329 initiated, publication status separate. CG tests seed endgame state to verify actual ending UI, not ten naturally played year-long routes. No change to approved dialogue, relationship conditions or characters. CGs unlock individually on completion of the ending; old achieved endings recover from yearbook/archive. No image payload added to saves.

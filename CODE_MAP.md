@@ -4,18 +4,20 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - 01-archive-core-life.js: 기록/생활
 - 02-town-characters.js: 마을/인물
 - 03-approved-daily.js: 승인 일상 대사
-- 03-dialogue-stories.js: 대화/서사; memoryBeatKeys (실제 확인)
+- 03-dialogue-stories.js: 대화/서사; approvedMemoryTalks, recallSharingChoices, recordRecallSharing, memoryBeatKeys, chooseMeetingBeat, approvedDailyBeat
 - 03-personal-stories-revised.js: 개인서사
 - 04-approved-sms.js: 승인 문자
 - 04-career-assessments.js: 진로 평가
 - 04-development-classes.js: 자기계발 수업
-- 04-phone-messages.js: 문자/회상; renderProfessionStory (실제 확인)
+- 04-phone-messages.js: 문자/회상/진로; professionRoutes/Stories/Combos/Activities, professionRecord/Count/Ready/Requirements, professionDiscoveryGate, renderProfessionStory, professionPanel, professionEnding
 - 04-practice-scenes.js: 실습
-- 05-social-scenes-ui.js: 사회 이벤트/UI
+- 05-social-scenes-ui.js: 사회 이벤트/UI; renderChoiceEvent, homeDateScenes, 화해 기록
 - 06-romance-endings.js: 연애/엔딩
-- 07-romance-evenings.js: 저녁 연애 이벤트
-- 08-relationship-speech.js: 관계/말투
+- 07-romance-evenings.js: 저녁 연애 이벤트; renderHomeDate, renderIjunCoop, recordDate, warm 수락 기반 홈데이트 활동 기록
+- 08-relationship-speech.js: 관계/말투; renderSpringRain, renderSummerDate, saveSeasonChoice
 - 09-seasonal-schedule.js: 계절/일정
 - 10-save-speech-startup.js: 저장/말투/시작
 - 11-bgm.js: BGM
 - .github/workflows/regression.yml: 브라우저 회귀 테스트
+
+- .github/workflows/rebuild-development.yml: memory-recall-phase4 원본 push → HTML 생성 및 검증 → 생성 커밋의 기존 regression 실행. main/Pages 배포 없음.

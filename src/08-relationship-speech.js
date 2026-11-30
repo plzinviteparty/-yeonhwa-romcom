@@ -341,7 +341,7 @@ function speechControls(p,root){const a=memoryFor(p).address,wrap=document.creat
  }
  root.append(wrap)}
 
-function renderFlirtOuting(ev,p,phase='legacy'){if(!romanceBonusAllowed(ev,'flirtOuting'))return false;const v=initSim(),f=flirtRecord(p),venue=ev.venue||dateLines[p][0];let id=ev.flirtOuting?.id; if(!id){if(!f.seen.outing1&&flirtOutingOne[p]?.[0]===venue&&f.interest>=3)id='outing1';else if(!f.seen.outing2&&flirtOutingTwo[p]?.[0]===venue&&f.interest>=6)id='outing2';else if(!f.seen.outing3&&flirtOutingThree[p]?.[0]===venue&&f.interest>=6)id='outing3';}if(phase==='legacy'&&!ev.flirtOuting)return false;
+function renderFlirtOuting(ev,p,phase='legacy',canStart=false){if(!romanceBonusAllowed(ev,'flirtOuting'))return false;const v=initSim(),f=flirtRecord(p),venue=ev.venue||dateLines[p][0];let id=ev.flirtOuting?.id; if(!id){if(!f.seen.outing1&&flirtOutingOne[p]?.[0]===venue&&f.interest>=3)id='outing1';else if(!f.seen.outing2&&flirtOutingTwo[p]?.[0]===venue&&f.interest>=6)id='outing2';else if(!f.seen.outing3&&flirtOutingThree[p]?.[0]===venue&&f.interest>=6)id='outing3';}if(!ev.flirtOuting&&(phase==='legacy'||!canStart||ev.answered))return false;
  if(phase!=='legacy'&&(!id||phase!==(id==='outing3'&&['백지한','오세린','정태오','유지안','강도윤','서이준'].includes(p)?'arrival':id==='outing2'?'departure':'middle')))return false;
  let a=id==='outing3'?flirtOutingThree[p]:id==='outing2'?flirtOutingTwo[p]:id==='outing1'?flirtOutingOne[p]:null;
  if(id==='outing2'&&p==='한시우'&&Object.hasOwn(ev,'dateSpark')){
@@ -404,9 +404,9 @@ const firstDessert=Number.isInteger(ev.firstDessertFrom);
  const dateLabel=(i,label)=>i===4&&label===opts[4][0][0]?meetingCall(p,ev,'player',label,'after'):label;
 const sparkStep=firstDessert?3:2;
 for(let i=0;i<=Math.min(stage,4);i++){
-  if(!firstDessert&&i===1&&renderFlirtOuting(ev,p,'arrival'))return;
-  if(!firstDessert&&i===3&&renderFlirtOuting(ev,p,'middle'))return;
-  if(!firstDessert&&i===4&&renderFlirtOuting(ev,p,'departure'))return;
+  if(!firstDessert&&i===1&&renderFlirtOuting(ev,p,'arrival',stage===1))return;
+  if(!firstDessert&&i===3&&renderFlirtOuting(ev,p,'middle',stage===3))return;
+  if(!firstDessert&&i===4&&renderFlirtOuting(ev,p,'departure',stage===4))return;
   if(i===sparkStep&&renderDateSpark(ev,a[0],[p],stage===i&&!ev.answered))return;
   if(firstDessert&&i>=ev.firstDessertFrom){
     const [scene,line,choices]=firstDessertStops[i];

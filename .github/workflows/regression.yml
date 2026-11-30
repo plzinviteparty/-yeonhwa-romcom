@@ -203,6 +203,19 @@ jobs:
                 }
                 if(!acted)break;
               }
+              // The visual novel hides choices until all preceding lines are read.
+              async function clickAssessmentChoice(label){
+                const button=assessmentPage.getByRole('button',{name:label,exact:true});
+                for(let i=0;i<100;i++){
+                  if(await button.isVisible()&&await button.isEnabled()){
+                    await button.click();return;
+                  }
+                  const advance=assessmentPage.locator('#storyAdvance');
+                  if(await advance.isVisible()&&await advance.isEnabled())await advance.click();
+                  else await assessmentPage.waitForTimeout(50);
+                }
+                throw Error('Assessment choice unavailable: '+label+' / '+await assessmentPage.locator('#currentLine').innerText());
+              }
               const names=await assessmentPage.evaluate(()=>Object.keys(__career.defs));
               for(const name of names){
                 const labels=await assessmentPage.evaluate(name=>{
@@ -213,8 +226,8 @@ jobs:
                   if(!c.start())throw Error('Cannot start assessment '+name);
                   return c.defs[name].choices;
                 },name);
-                await assessmentPage.getByRole('button',{name:labels[1],exact:true}).click();
-                await assessmentPage.getByRole('button',{name:'보완해서 다시 도전한다',exact:true}).click();
+                await clickAssessmentChoice(labels[1]);
+                await clickAssessmentChoice('보완해서 다시 도전한다');
                 await assessmentPage.evaluate(name=>{
                   const c=__career,v=c.v(),r=c.r(),a=c.routes[name],rec=c.record(name);
                   if(rec.passed||rec.attempts!==1||rec.retryAt!==a[1]+2||r.prepared)throw Error('Failure state '+name);
@@ -223,8 +236,8 @@ jobs:
                   v.activeEvent=null;v.running=null;v.day=27;rec.bookedDay=v.day;
                   if(!c.start())throw Error('Cannot restart '+name);
                 },name);
-                await assessmentPage.getByRole('button',{name:labels[0],exact:true}).click();
-                await assessmentPage.getByRole('button',{name:'이 길을 계속 준비한다',exact:true}).click();
+                await clickAssessmentChoice(labels[0]);
+                await clickAssessmentChoice('이 길을 계속 준비한다');
                 await assessmentPage.evaluate(name=>{
                   const c=__career,rec=c.record(name);
                   if(!rec.passed||rec.attempts!==2||!c.r().prepared)throw Error('Pass state '+name);

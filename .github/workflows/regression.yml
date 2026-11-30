@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,KEY};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -438,6 +438,38 @@ jobs:
                 if(!eligible())throw Error('Confirmed film activity missing recall');
               });
               console.log('Ijun home film recall requires accepted activity');
+              // Exercise actual growth-tab selection and migration from the persisted legacy schema.
+              await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),r=a.professionRecord();
+                v.day=210;v.running=null;v.activeEvent=null;v.finished=false;r.target=null;r.prepared=false;
+                delete r.startupField;delete r.startupLegacyPet;
+                a.developmentRecord().counts['개발']=0;v.experience['개발']=0;
+                a.renderSim();a.switchTab('growth');
+              });
+              const dream=recallPage.locator('#career .stat-card').filter({hasText:'꿈과 진로 ·'});
+              await dream.locator('select').first().selectOption('창업가');
+              await dream.getByText('이 진로를 목표로 삼기',{exact:true}).click();
+              const fieldSelect=dream.getByRole('combobox',{name:'창업 분야'});
+              if(!await fieldSelect.locator('option[value="게임 스튜디오"]').isDisabled()||await fieldSelect.locator('option[value="일반 자영업"]').isDisabled())throw Error('Actual startup field locks');
+              await recallPage.evaluate(()=>{const a=__recall;a.developmentRecord().counts['개발']=3;a.renderSim()});
+              if(await fieldSelect.locator('option[value="게임 스튜디오"]').isDisabled())throw Error('Actual startup field did not unlock');
+              await fieldSelect.selectOption('게임 스튜디오');
+              await dream.getByText('이 분야로 창업 준비하기',{exact:true}).click();
+              await recallPage.reload();
+              await recallPage.waitForFunction(()=>!!window.__recall);
+              const selectedStartup=await recallPage.evaluate(()=>{const a=__recall;a.renderSim();a.switchTab('growth');return {target:a.professionRecord().target,field:a.professionRecord().startupField}});
+              if(selectedStartup.target!=='창업가'||selectedStartup.field!=='게임 스튜디오'||await fieldSelect.inputValue()!=='게임 스튜디오')throw Error('Startup field UI persistence');
+              await recallPage.evaluate(()=>{
+                const a=__recall,raw=JSON.parse(localStorage.getItem(a.KEY)),r=raw.sim.profession;
+                r.target='반려동물 관련 사업가';r.prepared=true;r.counts['반려견 돌봄 실습']=35;r.volunteerDays=[1,2,3,4];raw.sim.skills.생활력=80;
+                delete r.startupField;delete r.startupLegacyPet;raw.sim.money=1000;
+                localStorage.setItem(a.KEY,JSON.stringify(raw));
+              });
+              await recallPage.reload();
+              await recallPage.waitForFunction(()=>!!window.__recall);
+              const legacyStartup=await recallPage.evaluate(()=>{const a=__recall,r=a.professionRecord(),ending=a.professionEnding();a.renderSim();a.switchTab('growth');return {target:r.target,field:r.startupField,prepared:r.prepared,ready:ending.ready,combo:!!a.professionScene(ending,'오세린')}});
+              if(legacyStartup.target!=='창업가'||legacyStartup.field!=='반려동물'||!legacyStartup.prepared||!legacyStartup.ready||!legacyStartup.combo||await fieldSelect.inputValue()!=='반려동물')throw Error('Legacy startup actual reload '+JSON.stringify(legacyStartup));
+              console.log('Actual startup field selection, persistence and old save migration passed');
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

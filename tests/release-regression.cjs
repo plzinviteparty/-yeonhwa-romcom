@@ -1,0 +1,317 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {execFileSync}=require('node:child_process');
+const {chromium}=require('playwright');
+const OLD='f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0';
+const URL='http://localhost:8765/index.html';
+const bindings="v:()=>initSim(),root:()=>state,save,KEY,ALBUMKEY,professionRecord,beginDating,memoryFor,remember,albumUnlock,albumData,socialRecord,renderSim,switchTab,personalStoryData,flirtRecord,coupleIssueRecord,confessionGate,lovers,romanceNetwork,pairState,pairKey,bothConsented,dateBook,advanceDay,healthRecord,multiState,render:renderChoiceEvent,yearArchiveLoad";
+const legacyBindings="v:()=>initSim(),root:()=>state,save,KEY,ALBUMKEY,professionRecord,beginDating,memoryFor,remember,albumUnlock,albumData,socialRecord,renderSim,switchTab";
+function hook(html,name,api){
+ const body=html.replace(/\}\)\(\);\s*<\/script>/,()=> 'window.'+name+'={'+api+'};})();</script>');
+ assert.notEqual(body,html,'Test hook not installed');
+ return body;
+}
+async function openHook(page,html,name='__release',api=bindings,query='release-test=1'){
+ const url=URL+'?'+query;
+ await page.route(url,route=>route.fulfill({contentType:'text/html',body:hook(html,name,api)}));
+ await page.goto(url);
+ await page.waitForFunction(n=>!!window[n],name);
+}
+async function dismissNotices(page){
+ for(let i=0;i<10;i++){
+  const festival=page.locator('#festivalNoticeDialog[open]');
+  const help=page.locator('#helpDialog[open]');
+  if(await festival.count())await festival.getByRole('button',{name:'확인',exact:true}).click();
+  else if(await help.count())await help.getByRole('button',{name:'닫기',exact:true}).click();
+  else return;
+ }
+}
+async function clickChoice(page,label){
+ const target=typeof label==='number'?page.locator('#suggest button').nth(label):page.locator('#suggest').getByText(label,{exact:true});
+ for(let i=0;i<450;i++){
+  await dismissNotices(page);
+  if(await target.count()&&await target.first().isVisible()&&await target.first().isEnabled()){
+   await target.first().click({timeout:4000});return;
+  }
+  const advance=page.locator('#storyAdvance');
+  if(await advance.isVisible()&&await advance.isEnabled())await advance.click({timeout:4000});
+  else await page.waitForTimeout(20);
+ }
+ throw Error('Choice not reachable '+label+' / '+await page.locator('#currentLine').innerText());
+}
+async function startNew(page,name,api='__release'){
+ await page.locator('#name').fill(name);
+ await page.locator('#birthday').fill('06-02');
+ await page.locator('#job').selectOption('기타');
+ await page.locator('#start').click();
+ for(let i=0;i<200;i++){
+  if(await page.evaluate(api=>window[api].v().day>1,api))break;
+  let acted=false;
+  for(const selector of ['#introNext','#storyAdvance','#suggest button:visible','#next']){
+   const b=page.locator(selector).first();
+   if(await b.count()&&await b.isVisible()&&await b.isEnabled()){
+    await b.click({timeout:4000});acted=true;break;
+   }
+  }
+  if(!acted)await page.waitForTimeout(20);
+ }
+ assert(await page.evaluate(api=>window[api].v().day>1,api),'Tutorial did not finish');
+ await dismissNotices(page);
+}
+async function importFile(page,buffer,name='legacy.sav'){
+ await dismissNotices(page);
+ await page.locator('#transferOpen').click();
+ await Promise.all([page.waitForNavigation({waitUntil:'load'}),page.locator('#transferFile').setInputFiles({name,mimeType:'application/octet-stream',buffer})]);
+ await page.waitForFunction(()=>!!window.__release);
+}
+async function savedState(page){
+ return page.evaluate(()=>{
+  const a=__release,v=a.v(),r=a.professionRecord();
+  return {name:a.root().name,day:v.day,money:v.money,energy:v.energy,affection:v.affection['강도윤'],
+   dating:v.romance['강도윤'],target:r.target,field:r.startupField,prepared:r.prepared,
+   note:a.memoryFor('차유리').facts['story:0'],album:a.albumData()['event:강도윤|story:0'],
+   started:v.couple?.['강도윤']?.since,setupHidden:document.querySelector('#setup').classList.contains('hide')};
+ });
+}
+async function legacySave(browser,html){
+ const old=execFileSync('git',['show',OLD+':index.html'],{encoding:'utf8',maxBuffer:16*1024*1024});
+ const context=await browser.newContext({acceptDownloads:true});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ try{
+  await openHook(page,old,'__legacy',legacyBindings,'legacy-test=1');
+  await startNew(page,'기존 진행 검증','__legacy');
+  const baseline=await page.evaluate(()=>{
+   const a=__legacy,v=a.v(),r=a.professionRecord();
+   v.day=60;v.running=null;v.activeEvent=null;v.finished=false;a.beginDating('강도윤');
+   v.day=71;v.slot=0;v.money=2363000;v.energy=73;v.affection['강도윤']=101;v.met['강도윤']=true;
+   delete v.pendingDayStart;v.weekEnd=null;
+   r.target='반려동물 관련 사업가';r.prepared=true;r.counts['반려견 돌봄 실습']=35;r.volunteerDays=[30,31,32,33];v.skills.생활력=80;
+   a.remember('차유리','story:0','마감과 그림');
+   a.albumUnlock('event','강도윤|story:0','강도윤','닫힌 문 뒤',[['강도윤','네. 매장은 잘 운영하고 있어요. 걱정하실 필요 없습니다.']],60);
+   a.renderSim();a.switchTab('life');a.save();
+   return {name:a.root().name,day:v.day,money:v.money,energy:v.energy,affection:v.affection['강도윤'],dating:v.romance['강도윤'],started:v.couple['강도윤'].since,note:a.memoryFor('차유리').facts['story:0'],album:a.albumData()['event:강도윤|story:0']};
+  });
+  await dismissNotices(page);
+  await page.locator('#transferOpen').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#transferDownload').click()]);
+  assert(download.suggestedFilename().endsWith('.sav'),'Old game did not export a SAV');
+  const buffer=fs.readFileSync(await download.path()),raw=JSON.parse(buffer.toString('utf8'));
+  assert.equal(raw.format,'yeonhwa-save-1');assert.equal(raw.state.sim.day,71);
+  assert.equal(raw.state.sim.profession.target,'반려동물 관련 사업가');
+  const verify=async p=>{
+   const got=await savedState(p);
+   for(const [key,value] of Object.entries(baseline))assert.deepEqual(got[key],value,'Legacy field lost: '+key);
+   assert.equal(got.target,'창업가');assert.equal(got.field,'반려동물');assert.equal(got.prepared,true);assert(got.setupHidden);
+  };
+  // Upgrade the same browser's real old-version autosave.
+  await openHook(page,html);
+  await verify(page);
+  // Restore the real old-version SAV into a fresh browser context using the file input.
+  const imported=await browser.newContext();
+  try{
+   const p=await imported.newPage(),newErrors=[];p.on('pageerror',e=>newErrors.push(e.message));p.on('dialog',d=>d.accept());
+   await openHook(p,html);
+   await importFile(p,buffer);
+   await verify(p);
+   await p.reload();await p.waitForFunction(()=>!!window.__release);await verify(p);
+   // Broken imported dates must not silently roll back money or relationships.
+   const bad=JSON.parse(buffer.toString('utf8'));
+   bad.state.sim.day=15;bad.state.sim.running=null;bad.state.sim.activeEvent=null;
+   bad.state.sim.journal.push({day:71,text:'DAY 70 일정 결과\n휴식'});
+   await importFile(p,Buffer.from(JSON.stringify(bad)),'date-recovery.sav');
+   const recover=p.getByRole('button',{name:'기록 기준 DAY 71 날짜 복구',exact:true});
+   await recover.waitFor({state:'visible'});
+   assert.equal(await p.evaluate(()=>__release.v().day),15,'Damaged date was silently rewritten');
+   await Promise.all([p.waitForNavigation({waitUntil:'load'}),recover.click()]);
+   await p.waitForFunction(()=>!!window.__release);
+   await verify(p);
+   const backup=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith(__release.KEY+'-date-recovery-backup-')).map(k=>JSON.parse(localStorage.getItem(k)).sim.day));
+   assert(backup.includes(15),'Original damaged save backup missing');
+   // Restore old file as a manual slot and reject a malformed import without erasing the autosave.
+   await dismissNotices(p);await p.locator('#transferOpen').click();
+   await p.locator('#slotFile').setInputFiles({name:'legacy-slot.sav',mimeType:'application/octet-stream',buffer});
+   await p.locator('#slotStatus').getByText('1/30 슬롯',{exact:true}).waitFor({state:'visible'}).catch(async()=>assert.equal(await p.locator('#slotStatus').innerText(),'1/30 슬롯'));
+   await p.locator('#transferText').fill('not valid JSON');
+   await p.locator('#transferImport').click();
+   assert((await p.locator('#transferStatus').innerText()).includes('기존 진행은 그대로 유지됩니다'));
+   await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#slotList').getByRole('button',{name:'불러오기',exact:true}).click()]);
+   await p.waitForFunction(()=>!!window.__release);await verify(p);
+   assert.deepEqual(newErrors,[],'Errors restoring SAV');
+  }finally{await imported.close()}
+  assert.deepEqual(errors,[],'Errors upgrading autosave');
+  console.log('RELEASE legacy actual old build SAV, autosave, slot, damaged date backup and recovery passed');
+ }finally{await context.close()}
+}
+async function verifyEnding(page,api='__release',expectedPartners=null){
+ const before=await page.evaluate(api=>{
+  const a=window[api],v=a.v?a.v():a.get();
+  return {day:v.day,active:v.activeEvent?.christmasEvent,code:v.activeEvent?.lifeEnding?.code,player:document.querySelector('#name').value};
+ },api);
+ assert.equal(before.day,365);
+ assert.equal(before.active,'ending','Ending should still be awaiting its final choice');
+ await clickChoice(page,'한 해의 결산 보기');
+ await page.locator('#yearFinale.active').waitFor({state:'visible'});
+ const recorded=await page.evaluate(api=>{
+  const a=window[api],v=a.v?a.v():a.get(),album=a.albumData?a.albumData():a.career.album();
+  return {finished:v.finished,active:v.activeEvent,book:v.yearBook,life:album['ending:life:'+v.yearBook.code],career:Object.keys(album).filter(k=>k.startsWith('ending:career:'))};
+ },api);
+ assert(recorded.finished&&!recorded.active&&recorded.book,'Final ending was not committed');
+ assert(recorded.life?.pages?.length&&recorded.career.length,'Actual ending album unlock missing');
+ if(expectedPartners)assert.deepEqual(recorded.book.partners.map(p=>p.name).sort(),[...expectedPartners].sort(),'Ending lost current partners');
+ await page.locator('#yearFinale').getByRole('button',{name:'엔딩 크레딧',exact:true}).click();
+ await page.locator('#yearFinale').getByRole('heading',{name:'엔딩 크레딧',exact:true}).waitFor({state:'visible'});
+ const credits=await page.locator('#yearFinale').innerText();
+ assert(credits.includes(recorded.book.name)&&credits.includes('끝'),'Credit text missing');
+ for(const p of recorded.book.partners)assert(credits.includes(p.name),'Credit partner missing '+p.name);
+ await page.reload();await page.waitForFunction(api=>!!window[api],api);
+ await page.locator('#yearFinale[data-page="credits"].active').waitFor({state:'visible'});
+ await page.locator('#yearAlbumOpen').click();
+ await page.locator('#albumEndings').click();
+ assert(await page.locator('#albumList .album-card:not(.locked)').count()>0,'Ending album visible unlock missing');
+ console.log('RELEASE ending choice, credits, actual ending album and reload passed',recorded.book.partners.map(p=>p.name));
+}
+async function multiPlay(browser,html){
+ const context=await browser.newContext();
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ try{
+  await openHook(page,html);await startNew(page,'관계 검증');
+  const consentPartners=['한시우','차유리','유지안'];
+  async function offer(p,mode){
+   const info=await page.evaluate(p=>{
+    const a=__release,v=a.v(),r=a.romanceNetwork(),prev=a.lovers();
+    // Seed only the ordinary eligibility and calendar prerequisites; all relationship
+    // decisions below use the actual confession buttons.
+    v.day=Math.max(140,v.day+8);v.running=null;v.activeEvent=null;v.finished=false;v.conflicts={};delete v.pendingDayStart;v.weekEnd=null;
+    v.money=5000000;v.energy=100;a.healthRecord().fatigue=0;a.healthRecord().sickDays=0;
+    v.met[p]=true;v.affection[p]=110;v.talkCount[p]=15;v.personalEvents[p]=true;v.finalEvents[p]=true;
+    const z=a.socialRecord(p);z.contact=true;z.interest=15;z.dateHistory=[{day:v.day-7,venue:'연화천 산책'},{day:v.day-5,venue:'연화천 산책'},{day:v.day-3,venue:'연화천 산책'}];
+    v.storyProgress[p]={step:10,day:v.day-4};a.flirtRecord(p).interest=15;
+    for(const q of [...prev,p]){const m=a.memoryFor(q);m.feelings.security=30;m.feelings.hurt=0;a.coupleIssueRecord(q).active=null;}
+    if(!a.confessionGate()||v.activeEvent?.person!==p)throw Error('Real confession gate did not select '+p+' / '+v.activeEvent?.person);
+    return {prev,day:v.day};
+   },p);
+   await clickChoice(page,info.prev.length?'저도 마음이 있어요. 관계에 대해 이야기하고 싶어요.':'저도 좋아해요. 우리 사귀어요.');
+   if(info.prev.length){
+    if(mode==='secret')await clickChoice(page,'기존 교제 사실을 숨기고 고백을 받아들인다');
+    else{
+     await clickChoice(page,'각 연인에게 개별적으로 관계를 설명하고 합의를 구한다');
+     for(const q of info.prev)await clickChoice(page,'두 사람에게 서로의 관계를 설명하고 합의를 구한다');
+     const answers=await page.evaluate(()=>__release.v().activeEvent.offerState.pairAnswers);
+     if(mode==='hold'){
+      assert(Object.values(answers).some(x=>!x.old||!x.new),'Exclusive partner accepted all proposals');
+      await clickChoice(page,'고백을 보류한다');
+     }else{
+      assert(Object.values(answers).every(x=>x.old&&x.new&&x.disclosed),'Agreed pair missing consent');
+      await clickChoice(page,'확인한 관계 조건으로 교제를 시작한다');
+     }
+    }
+   }
+   const outcome=await page.evaluate(({p,prev,mode})=>{
+    const a=__release,v=a.v();
+    return {kind:v.activeEvent?.offerState?.kind,partners:a.lovers(),
+     pairs:prev.map(q=>({q,agreed:a.bothConsented(p,q),pair:a.pairState(p,q)})),
+     npcLines:Array.from(document.querySelectorAll('#log .bubble')).filter(el=>el.querySelector('strong')?.textContent===p).map(el=>el.querySelector('.dialogue-text')?.textContent).filter(Boolean)};
+   },{p,prev:info.prev,mode});
+   assert.equal(outcome.partners.length,info.prev.length+(mode==='hold'?0:1),'Confession changed wrong number of partners');
+   for(const q of info.prev)assert(outcome.partners.includes(q),'Previous partner lost '+q);
+   if(mode==='secret')for(const x of outcome.pairs){assert.equal(x.pair.mode,'secret');assert(!x.pair.known[p]&&!x.pair.known[x.q]&&!x.agreed);}
+   if(mode==='agreed')assert(outcome.pairs.every(x=>x.agreed));
+   if(mode==='hold')assert.equal(outcome.kind,'held');
+   else assert(outcome.partners.includes(p));
+   await clickChoice(page,'일정 계속하기');
+   const captured=await page.evaluate(p=>__release.albumData()['event:'+p+'|confession'],p);
+   assert(captured?.pages?.some(page=>page.lines.some(([who,line])=>who===p&&outcome.npcLines.includes(line))),'Actual confession album lost NPC dialogue '+p);
+   return outcome;
+  }
+  await offer('한시우','first');await offer('차유리','agreed');await offer('유지안','agreed');
+  // Make a real group booking from the phone, then enter the booked schedule slot.
+  await page.evaluate(()=>{
+   const a=__release,v=a.v();v.running=null;v.activeEvent=null;delete v.pendingDayStart;v.finished=false;v.energy=100;
+   for(const p of a.lovers()){a.coupleIssueRecord(p).active=null;a.memoryFor(p).feelings.hurt=0;}
+   a.renderSim();a.switchTab('phone');
+  });
+  await dismissNotices(page);
+  await page.locator('#phoneContacts button').filter({hasText:'한시우'}).click();
+  const group=page.locator('#multiOutingInvite');
+  await group.locator('select').nth(0).selectOption('차유리');
+  await group.locator('select').nth(1).selectOption('연화천 산책');
+  await group.getByRole('button',{name:'셋이 만나자고 제안하기',exact:true}).click({timeout:5000});
+  const booking=await page.evaluate(()=>{
+   const a=__release,found=Object.entries(a.dateBook()).find(([,b])=>b.group?.includes('한시우')&&b.group.includes('차유리'));
+   if(!found)throw Error('Real group booking was not stored');
+   const [day,b]=found,v=a.v();v.day=Number(day);v.slot=b.slot;v.money=5000000;v.energy=100;
+   v.activeEvent=null;v.running={plan:['휴식','휴식','휴식','휴식'],slot:b.slot,notes:[],outing:false};a.advanceDay();
+   return {day:Number(day),group:b.group,slot:b.slot,venue:v.activeEvent?.venue,actual:v.activeEvent?.groupPartners,spent:5000000-v.money,spark:!!v.activeEvent?.dateSpark};
+  });
+  assert.equal(booking.venue,'연화천 산책');assert.deepEqual(booking.actual,booking.group);assert.equal(booking.spent,20000);
+  if(booking.spark)await clickChoice(page,1);
+  await clickChoice(page,2);
+  const groupResult=await page.evaluate(()=>{
+   const a=__release,ev=a.v().activeEvent,d=a.multiState(...ev.groupPartners);
+   return {answer:ev.groupDateAnswer,history:d.history.at(-1),dateCount:d.dates,lines:ev.multiReplies,key:'event:groupDate:'+a.pairKey(...ev.groupPartners)};
+  });
+  assert(groupResult.answer&&groupResult.dateCount>0&&groupResult.history.choice==='shared','Group activity was not applied');
+  await clickChoice(page,'일정 계속하기');
+  const savedGroup=await page.evaluate(k=>__release.albumData()[k],groupResult.key);
+  assert(savedGroup?.pages?.length,'Actual group album not unlocked');
+  for(const p of booking.group)assert(savedGroup.pages.some(page=>page.lines.some(([who,line])=>who===p&&line)),'Group album missing participant '+p);
+  await page.evaluate(()=>__release.switchTab('album'));
+  await page.locator('#albumEvents').click();await page.locator('#albumFilter').selectOption('all');
+  const card=page.locator('#albumList .album-card:not(.locked)').filter({hasText:'함께하는 데이트'}).first();
+  await card.click();
+  for(const p of booking.group)assert((await page.locator('#albumReplay').innerText()).includes(p),'Album replay missing '+p);
+  await page.locator('#albumClose').click();
+  await page.reload();await page.waitForFunction(()=>!!window.__release);
+  assert(await page.evaluate(k=>!!__release.albumData()[k],groupResult.key),'Group unlock lost after reload');
+  await offer('서이준','hold');await offer('서이준','secret');
+  for(const p of ['강도윤','정태오','백지한','임하나','오세린','공재희'])await offer(p,'secret');
+  const all=await page.evaluate(()=>{
+   const a=__release,v=a.v();v.running=null;v.activeEvent=null;delete v.pendingDayStart;
+   a.coupleIssueRecord('서이준').active=null;a.coupleIssueRecord('서이준').queue=[];
+   a.renderSim();a.switchTab('phone');return a.lovers();
+  });
+  assert.equal(all.length,10);
+  await dismissNotices(page);await page.locator('#phoneContacts button').filter({hasText:'서이준'}).click();
+  for(const p of all.filter(p=>p!=='서이준')){
+   await page.locator('#phoneThread').getByRole('button',{name:p+'와 교제 중이라는 사실을 서이준에게 알리기',exact:true}).click({timeout:5000});
+   assert(await page.evaluate(p=>{const pair=__release.pairState('서이준',p);return pair.known['서이준']===true&&!pair.known[p]&&pair.mode==='secret'},p),'Asymmetric disclosure lost '+p);
+  }
+  const disclosed=await page.evaluate(()=>{
+   const a=__release,r=a.coupleIssueRecord('서이준');
+   return {active:r.active?.kind,queued:r.queue.length,partners:a.lovers().length,confirmations:a.romanceNetwork().history.filter(x=>x.kind==='revealed'&&x.knower==='서이준').length};
+  });
+  assert.deepEqual(disclosed,{active:'betrayal',queued:8,partners:10,confirmations:9});
+  await page.reload();await page.waitForFunction(()=>!!window.__release);
+  assert.equal(await page.evaluate(()=>__release.lovers().length),10);
+  assert.equal(await page.evaluate(()=>__release.coupleIssueRecord('서이준').queue.length),8);
+  await page.evaluate(()=>__release.switchTab('phone'));
+  await page.locator('#phoneContacts button').filter({hasText:'서이준'}).click();
+  await page.locator('#phoneThread').getByRole('button',{name:'연인과 마음에 관해 이야기하기',exact:true}).click();
+  await clickChoice(page,'이 관계를 끝내요.');
+  const remaining=await page.evaluate(()=>__release.lovers());
+  assert.equal(remaining.length,9);assert(!remaining.includes('서이준'));
+  await clickChoice(page,'일정 계속하기');
+  // Test actual multi-partner ending completion (calendar jumped, not a second annual simulation).
+  await page.evaluate(()=>{
+   const a=__release,v=a.v();v.day=365;v.slot=3;v.running=null;v.finished=true;
+   v.activeEvent={place:'home',description:'한 해의 마지막 이야기',christmasEvent:'ending',day:365};a.render();
+  });
+  await verifyEnding(page,'__release',remaining);
+  assert.deepEqual(errors,[],'N-dating page errors');
+  console.log('RELEASE actual confession, consent/refusal, 10 partners, group booking/play/album, 9 one-way disclosures, queue/reload and selective breakup passed');
+ }finally{await context.close()}
+}
+async function main(){
+ const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
+ try{
+  for(const [name,run] of [['legacy-save',legacySave],['multi-play',multiPlay]]){
+   try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
+  }
+ }finally{await browser.close()}
+ if(failures.length)throw Error(failures.join('\n'));
+}
+module.exports={verifyEnding};
+if(require.main===module)main().catch(e=>{console.error(e);process.exit(1)});

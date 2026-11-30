@@ -27,3 +27,5 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - 창업가 엔딩: 04-phone-messages.js approvedStartupEndings/Combos, professionScene/ComboKey/SceneReply/DisplayName; 06 actual ending, 01 year future/archive, 09 album catalogue/capture. 승인 원문 data/approved-startup-endings.json.
 
 - 회상 말투: 03-dialogue-stories.js approvedRecallRegisters, approvedDailyBeat의 recallRegister 스냅샷. 원문 data/approved-recall-register-variants.json. 09 albumLog는 .dialogue-text 읽기(표정 span 제외).
+
+- tests/release-regression.cjs: old published build SAV export and restore, corrupt-date backup/recovery, multi-relationship actual UI choices, group date and album, ending credits. Existing annual smoke calls verifyEnding; release workflow runs independently.

@@ -332,45 +332,6 @@ jobs:
               }
               console.log('Remaining real sharing and recall UI',JSON.stringify({passed:uiRecallPassed,failed:uiRecallFailures}));
               if(uiRecallFailures.length||recallErrors.length)throw Error([...uiRecallFailures,...recallErrors].join('\n'));
-              // Approved variants are compared against the separately archived manuscript, not generated strings.
-              const registerDraft=JSON.parse(fs.readFileSync('data/approved-recall-register-variants.json','utf8'));
-              const registerPassed=[];
-              for(const [index,variant] of registerDraft.variants.entries()){
-                const {npc:p,id,register}=variant,day=60+index;
-                for(const [npcMode,playerMode] of [['존댓말','존댓말'],['반말','반말'],['반말','존댓말'],['존댓말','반말']]){
-                  const expected=await recallPage.evaluate(({variant,day,npcMode,playerMode})=>{
-                    const a=__recall,v=a.v(),{npc:p,id,register}=variant,r=a.professionRecord(),base=a.beats[p][id];
-                    v.day=day-15;v.romance={};v.conflicts={};v.finished=false;v.running=null;v.activeEvent=null;
-                    a.beginDating(p);v.day=day;v.slot=0;v.affection[p]=65;v.talkCount[p]=4;v.met[p]=true;
-                    const address=a.memoryFor(p).address;Object.assign(address,{offerDay:day-15,npcSpeech:npcMode,playerSpeech:playerMode});
-                    delete address.npcToPlayer;delete address.playerToNpc;
-                    r.target=({'한시우':'게임 개발자','백지한':id==='14'?'교사':null,'임하나':'교사','유지안':'댄서·안무가','공재희':'영상 편집자'})[p]||null;r.prepared=false;
-                    a.socialRecord(p).meetingTalkHistory=[];
-                    const ev={person:p,place:p==='한시우'?'pc':'home',day,slot:0,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
-                    v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};v.activeEvent=ev;
-                    if(!a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:'+id))throw Error('Register recall prerequisite '+p+id);
-                    ev.meetingBeat='memory:'+id;
-                    const n=npcMode===register?variant:base,pc=playerMode===register?variant:base;
-                    const opening=n.opening,label=pc.choices[0].label,reply=n.choices[0].reply.find(x=>x[0]==='npc')[1];
-                    a.render();a.save();
-                    return {opening,label,reply,npcMode,playerMode};
-                  },{variant,day,npcMode,playerMode});
-                  const opening=recallPage.locator('#log .bubble').filter({has:recallPage.locator('strong').filter({hasText:new RegExp('^'+p+'$')})}).locator('.dialogue-text');
-                  if(!(await opening.allTextContents()).includes(expected.opening))throw Error('Register opening mismatch '+p+id+' '+JSON.stringify(expected));
-                  const choice=recallPage.locator('#suggest').getByText(expected.label,{exact:true});
-                  if(!await choice.isVisible())throw Error('Register choice mismatch '+p+id+' '+expected.label);
-                  if(index===0&&npcMode==='반말'&&playerMode==='존댓말'){
-                    await recallPage.reload();
-                    await recallPage.waitForFunction(()=>!!window.__recall);
-                    if(!await choice.isVisible()||!(await opening.allTextContents()).includes(expected.opening))throw Error('Offered register snapshot failed reload');
-                  }
-                  await choice.click({timeout:4000});
-                  if(!(await opening.allTextContents()).includes(expected.reply))throw Error('Register reply mismatch '+p+id+' '+expected.reply);
-                  registerPassed.push(p+id+'/'+npcMode+'/'+playerMode);
-                }
-              }
-              console.log('Approved recall register UI variants',JSON.stringify(registerPassed));
-              await recallPage.evaluate(()=>{const a=__recall,v=a.v();v.romance={};v.conflicts={};v.activeEvent=null;v.running=null;});
               const startupActivities=await recallPage.evaluate(()=>{
                 const a=__recall,v=a.v(),result=[];
                 for(const [activity,skill] of [['창업 공부','지성'],['사업계획서 작성','지성'],['시장 조사','사교성']]){
@@ -728,6 +689,50 @@ jobs:
                 return {polite,casual};
               });
               console.log('Approved stage direction, action and speech agreement checks',JSON.stringify(speechChecks));
+              // Approved variants are compared against the separately archived manuscript, not generated strings.
+              const registerDraft=JSON.parse(fs.readFileSync('data/approved-recall-register-variants.json','utf8'));
+              const registerPassed=[];
+              for(const [index,variant] of registerDraft.variants.entries()){
+                const {npc:p,id,register}=variant,day=354+index;
+                for(const [npcMode,playerMode] of [['존댓말','존댓말'],['반말','반말'],['반말','존댓말'],['존댓말','반말']]){
+                  const expected=await recallPage.evaluate(({variant,day,npcMode,playerMode})=>{
+                    const a=__recall,v=a.v(),{npc:p,id,register}=variant,r=a.professionRecord(),base=a.beats[p][id];
+                    v.day=day-15;v.romance={};v.conflicts={};v.finished=false;v.running=null;v.activeEvent=null;
+                    a.beginDating(p);v.day=day;v.slot=0;v.affection[p]=65;v.talkCount[p]=4;v.met[p]=true;
+                    const address=a.memoryFor(p).address;Object.assign(address,{offerDay:day-15,npcSpeech:npcMode,playerSpeech:playerMode});
+                    delete address.npcToPlayer;delete address.playerToNpc;
+                    if(p==='유지안'){const n=Number(a.memoryFor(p).facts['recall:dance:count']?.detail)||0;r.counts['댄스 연습']=Math.max(r.counts['댄스 연습']||0,n+1);if(a.developmentProjects['댄스 연습'])a.developmentRecord().counts['댄스 연습']=n+1;}
+                    r.target=({'한시우':'게임 개발자','백지한':id==='14'?'교사':null,'임하나':'교사','유지안':'댄서·안무가','공재희':'영상 편집자'})[p]||null;r.prepared=false;
+                    a.socialRecord(p).meetingTalkHistory=[];
+                    const ev={person:p,place:p==='한시우'?'pc':'home',day,slot:0,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
+                    v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};v.activeEvent=ev;
+                    if(!a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:'+id))throw Error('Register recall prerequisite '+p+id);
+                    ev.meetingBeat='memory:'+id;
+                    const n=npcMode===register?variant:base,pc=playerMode===register?variant:base;
+                    const opening=n.opening,label=pc.choices[0].label,reply=n.choices[0].reply.find(x=>x[0]==='npc')[1];
+                    a.render();a.save();
+                    return {opening,label,reply,npcMode,playerMode};
+                  },{variant,day,npcMode,playerMode});
+                  const opening=recallPage.locator('#log .bubble').filter({has:recallPage.locator('strong').filter({hasText:new RegExp('^'+p+'$')})}).locator('.dialogue-text');
+                  if(!(await opening.allTextContents()).includes(expected.opening))throw Error('Register opening mismatch '+p+id+' '+JSON.stringify(expected));
+                  const choice=recallPage.locator('#suggest').getByText(expected.label,{exact:true});
+                  if(await choice.count()!==1)throw Error('Register choice mismatch '+p+id+' '+expected.label);
+                  if(index===0&&npcMode==='반말'&&playerMode==='존댓말'){
+                    await recallPage.reload();
+                    await recallPage.waitForFunction(()=>!!window.__recall);
+                    const restored=await recallPage.evaluate(()=>({day:__recall.v().day,register:__recall.v().activeEvent?.recallRegister,options:__recall.v().activeEvent?.options,log:document.querySelector('#log').innerText}));
+                    if(restored.day!==day||restored.register?.npc!==npcMode||restored.register?.player!==playerMode||await choice.count()!==1||!(await opening.allTextContents()).includes(expected.opening))throw Error('Offered register snapshot failed reload '+JSON.stringify(restored));
+                  }
+                  await dismissHelp(recallPage);
+                  for(let n=0;n<120&&!await choice.isVisible();n++){const advance=recallPage.locator('#storyAdvance');if(await advance.isVisible()&&await advance.isEnabled())await advance.click();else await recallPage.waitForTimeout(50);}
+                  await choice.click({timeout:4000});
+                  if(!(await opening.allTextContents()).includes(expected.reply))throw Error('Register reply mismatch '+p+id+' '+expected.reply);
+                  registerPassed.push(p+id+'/'+npcMode+'/'+playerMode);
+                }
+              }
+              console.log('Approved recall register UI variants',JSON.stringify(registerPassed));
+              await recallPage.evaluate(()=>{const a=__recall,v=a.v();v.romance={};v.conflicts={};v.activeEvent=null;v.running=null;});
+              if(recallErrors.length)throw Error(recallErrors.join('\n'));
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();
@@ -960,6 +965,25 @@ jobs:
               console.log('Annual progression probe',JSON.stringify(result));
               if(!result?.finished)throw Error('Annual progression did not reach ending: '+JSON.stringify(result));
               if(annualErrors.length)throw Error(annualErrors.join('\\n'));
+              await require('./tests/release-regression.cjs').verifyEnding(annual,'__annual');
+              if(annualErrors.length)throw Error(annualErrors.join('\\n'));
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+      - run: python3 build.py
+      - run: git diff --exit-code -- index.html
+      - run: git cat-file -e f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0^{commit} || git fetch --no-tags --depth=1 origin f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0
+      - run: node --check tests/release-regression.cjs
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/server.log 2>&1 &
+          node tests/release-regression.cjs

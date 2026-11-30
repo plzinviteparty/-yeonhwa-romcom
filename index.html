@@ -4349,12 +4349,24 @@ function memoryBeatKeys(ev,p,stage){
  return Object.entries(approvedMemoryTalks[p]||{}).filter(([id,b])=>{
   if(seen.includes('memory:'+id))return false;
   const c=b.condition;
+  const facts=Object.entries(memoryFor(p).facts||{});
+  const fact=(prefix,min=1,max=7)=>facts.some(([key,x])=>key.startsWith(prefix)&&recent(x.day,min,max));
   if(c.includes('연인 반말')&&(!dating||!casual))return false;
   if(!c.includes('연인 반말')&&dating&&!c.includes('이상'))return false;
   if(ev.jobEvent&&!(p==='서이준'&&id==='04'&&ev.activity==='개발'))return false;
   if(c.includes('개발 일정')&&ev.activity!=='개발')return false;
   if(c.includes('빌라 복도')&&ev.place!=='home')return false;
   if(c.includes('PC방 또는 빌라')&&!['pc','home'].includes(ev.place))return false;
+  if(c.includes('화해'))return fact('couple:repair:',1,c.includes('다음 날')?1:7)||(p==='차유리'&&fact('repair:yuri-art-space',1,c.includes('다음 날')?1:7));
+  if(p==='강도윤'&&id==='08')return fact('sharedLife:shopping:',1,7)&&fact('sharedLife:cooking:',1,7);
+  if(p==='임하나'&&id==='08')return fact('sharedLife:cooking:')||recent(z.homeCookingDay);
+  if(p==='한시우'&&id==='08')return recent(z.homeGameDay);
+  if(p==='백지한'&&id==='08')return recent(z.homeMusicDay);
+  if(p==='차유리'&&id==='08')return recent(z.homeWorkDay);
+  if(p==='오세린'&&id==='08')return recent(z.homeTeaDay);
+  if(p==='유지안'&&id==='06')return recent(z.homeMusicDay)&&homeDateReady(p);
+  if(p==='공재희'&&id==='06')return recent(z.homeAnimeDay)&&homeDateReady(p);
+  if(p==='강도윤'&&id==='05')return recent(z.homeCoffeeDay);
   if(c.includes('머리끈'))return recent(z.hairTieLeftDay,0,0)&&recent(z.lastSharedMorning,0,0);
   if(c.includes('함께 밤을 보내고 헤어진 다음 날'))return recent(z.lastSharedMorning,0,0);
   if(c.includes('교제 100일')&&!c.includes('사진'))return day-coupleRecord(p).since>=99&&day-coupleRecord(p).since<=101;
@@ -13658,7 +13670,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  ev.answered=true;ev.selected=label;ev.response=chooseKiss?'':reply;
  ev.homeTouchText=warm&&a[5]&&!chooseKiss?homeTouchText(p,ev.homeScene,a[5]):'';
  ev.dateSteps=[{label,reply:ev.response,narration:ev.homeTouchText}];f.seen['home'+ev.homeScene]=v.day;
- if(ev.homeScene===4&&!a[5]){if(warm)feel(p,{security:2});remember(p,'home:quiet:'+v.day,label+' / '+reply)}else if(warm){if((ev.homeScene===2||ev.homeScene===4||ev.homeScene===5)&&a[5]&&!chooseKiss)f.touches.push({day:v.day,type:a[5],scene:'home'+ev.homeScene});flirtRecord(p).interest+=2;v.affection[p]=Math.min(999,v.affection[p]+2)}recordDate(ev,'홈데이트');save();renderChoiceEvent();renderSim()})}
+ if(ev.homeScene===4&&!a[5]){if(warm)feel(p,{security:2});remember(p,'home:quiet:'+v.day,label+' / '+reply)}else if(warm){if((ev.homeScene===2||ev.homeScene===4||ev.homeScene===5)&&a[5]&&!chooseKiss)f.touches.push({day:v.day,type:a[5],scene:'home'+ev.homeScene});flirtRecord(p).interest+=2;v.affection[p]=Math.min(999,v.affection[p]+2)}if(warm&&ev.homeScene===1){const z=socialRecord(p),key=({'강도윤':'homeCoffeeDay','한시우':'homeGameDay','백지한':'homeMusicDay','임하나':'homeCookingDay','차유리':'homeWorkDay','오세린':'homeTeaDay','유지안':'homeMusicDay','공재희':'homeAnimeDay'})[p];if(key)z[key]=v.day;}recordDate(ev,'홈데이트');save();renderChoiceEvent();renderSim()})}
 
 const dateSparkScenes={
  '영화관':{

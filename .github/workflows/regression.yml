@@ -136,7 +136,7 @@ jobs:
               console.log('Annual initial state',JSON.stringify(initial));
               // Recall logic: execute actual source functions in browser with isolated fixtures.
               const recallSource=fs.readFileSync('src/03-dialogue-stories.js','utf8');
-              const recallBlock=recallSource.slice(recallSource.indexOf('const recallSharingOptions='),recallSource.indexOf('function approvedDailyBeat('));
+              const recallBlock=recallSource.slice(recallSource.indexOf("approvedMemoryTalks['한시우']['15']="),recallSource.indexOf('function approvedDailyBeat('));
               const memoryLine=recallSource.split('\n').find(x=>x.startsWith('const approvedMemoryTalks='));
               const recallReport=await annual.evaluate(({block,defs})=>{
                 const v={day:20,romance:{}}, memories={}, socials={}, counts={}, r={target:null,prepared:false,volunteerDays:[],assessments:{}};

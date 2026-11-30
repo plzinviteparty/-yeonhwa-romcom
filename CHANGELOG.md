@@ -71,3 +71,5 @@
 2026-12-01: integrate ten approved original lover CG WebPs, one at a time during existing final partner scenes, continue progression and saved index, independent album and completed-year migration, no season gating and no crop. New CI pending.
 
 2026-12-01: added browser verification of all ten exact SHA256 WebPs, ten single endings and solo, ten-partner existing order, second-CG save/reload, original image aspect and mobile portrait/landscape viewport, deferred loads, individual album replay, and actual pre-CG build unfinished/completed save migration. Pending CI.
+
+2026-12-01: original CG integration rebuild 46469018135 passed all pre-existing regression/release tests. Dedicated CG test 46469547061 failed at test request tracker because existing const URL shadows URL constructor. Changed test to globalThis.URL; no game changes or relaxed assertions. Rerun pending.

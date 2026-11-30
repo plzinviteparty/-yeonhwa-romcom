@@ -333,7 +333,7 @@ async function endingCgPlay(browser,html){
  }
  function requestsFor(page){
   const hits=[];
-  page.on('request',req=>{const u=new URL(req.url());if(u.pathname.includes('/assets/ending_cg/'))hits.push(u.pathname.split('/').at(-1));});
+  page.on('request',req=>{const u=new globalThis.URL(req.url());if(u.pathname.includes('/assets/ending_cg/'))hits.push(u.pathname.split('/').at(-1));});
   return hits;
  }
  const expectedFiles=people=>new Set(people.map(p=>manifest[p].path.split('/').at(-1)));

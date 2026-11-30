@@ -7,3 +7,5 @@ Browser regression 46419319582 성공 (진로 공유 1차), 46418772185 성공 (
 창업가 승인 범위: 기존 반려동물 관련 사업가 대체, 16종 유지, 지성/사교성, 창업 공부/사업계획서/시장 조사, 활동/능력치/자금 평가, 백지한 발견 NPC. 실제 경험에 따라 카페·베이커리(도윤), 반려동물(세린), 게임 스튜디오(이준/시우), 디자인(유리), 댄스 학원(지안), 콘텐츠 제작사(재희), 일반 자영업(지한). 분야와 연인에 따른 복합 엔딩. 기존 지한 조언과 세린 복합 엔딩 보존, 구 세이브 마이그레이션. 수치/분야 결정 방식/신규 엔딩 문구 미확정.
 
 2026-11-30: 신규 공유 대사 10종 사용자 승인, data/approved-recall-sharing.json 원문 백업. 게임 연결 미완료. 기존 평가 실패 후 멘토 조언 선택은 실제 공유 연결 후보. 디자인 워크숍은 색 조합 확인 없음, 재희 실습은 재희 영상, 지안 리허설은 박수만 확인하므로 해당 회상에 직접 연결 금지.
+
+CI: branch-only rebuild workflow invokes existing regression on generated commit SHA; source-only push may also show original regression failure before rebuild. Verify generated SHA run; no main deployment. Actual execution pending.

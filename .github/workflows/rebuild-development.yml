@@ -10,6 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   rebuild:
+    outputs:
+      sha: ${{ steps.result.outputs.sha }}
     if: github.ref == 'refs/heads/memory-recall-phase4'
     runs-on: ubuntu-latest
     steps:
@@ -38,3 +40,13 @@ jobs:
           git add -- index.html
           git commit -m "build: regenerate development HTML"
           git push origin HEAD:memory-recall-phase4
+      - name: Record built commit
+        id: result
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  regression:
+    needs: rebuild
+    uses: ./.github/workflows/regression.yml
+    permissions:
+      contents: read
+    with:
+      checkout_ref: ${{ needs.rebuild.outputs.sha }}

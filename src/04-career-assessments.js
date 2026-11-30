@@ -90,6 +90,7 @@ function renderCareerAssessment(ev){
   if(o.answer)return;
   o.answer=label;
   o.askedMentor=askedMentor;
+  if(askedMentor&&!o.passed&&a.mentor==='서이준')remember(a.mentor,'career:failure:shared',name);
   career.prepared=keep&&o.passed;
   if(!keep){
    career.target=null;

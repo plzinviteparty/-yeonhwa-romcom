@@ -446,6 +446,7 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('빌라 복도')&&ev.place!=='home')return false;
   if(c.includes('PC방 또는 빌라')&&!['pc','home'].includes(ev.place))return false;
   const sharedCareer=(names)=>names.some(name=>facts.some(([key,x])=>key==='career:shared:'+name&&recent(x.day,1,365)));
+  if(id==='07'&&p==='서이준')return fact('career:failure:shared',1,365);
   if(id==='14'&&p==='강도윤')return sharedCareer(['바리스타','제과제빵사']);
   if(id==='14'&&p==='한시우')return sharedCareer(['프로게이머']);
   if(id==='14'&&p==='정태오')return sharedCareer(['경찰']);

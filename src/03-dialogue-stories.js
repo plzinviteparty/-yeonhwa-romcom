@@ -517,7 +517,7 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('선호 선물'))return gift(true);
   if(c.startsWith('선물 받은')||c.startsWith('선물을 받은'))return gift(false);
   if(p==='서이준'&&id==='06')return recent(z.sharedGameDay);
-  if(p==='서이준'&&id==='03')return visit('홈데이트',1,1);
+  if(p==='서이준'&&id==='03')return recent(z.homeMovieDay,1,1)||h.some(x=>x.venue==='홈데이트'&&recent(x.day,1,1)&&x.choices?.includes(homeDateScenes[p][3]));
   if(p==='서이준'&&id==='01')return visit('영화관',1,1);
   if(c.includes('오래된 첫 만남'))return recent(z.firstMeetingDay,14,365);
   if(c.includes('개인서사 완독')||c.includes('개인서사 모두 공유'))return (v.storyProgress?.[p]?.step||0)>=(personalStoryData[p]?.length||Infinity);

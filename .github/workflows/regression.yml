@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -375,7 +375,14 @@ jobs:
                       if(!a.professionDiscoveryGate()||v.activeEvent?.professionStory?.npc!==(mentor?p:null))throw Error('Discovery mentor mismatch');
                     },{c,day,mentor});
                     const label=accept?'이 길을 목표로 삼아 보고 싶다':'흥미롭지만 아직 결정하지 않는다';
-                    await recallPage.locator('#suggest').getByText(label,{exact:true}).click({timeout:4000});
+                    const discoveryButton=recallPage.locator('#suggest').getByText(label,{exact:true});
+                    for(let step=0;step<30&&!await discoveryButton.isVisible();step++){
+                      await dismissHelp(recallPage);
+                      const advance=recallPage.locator('#storyAdvance');
+                      if(await advance.isVisible()&&await advance.isEnabled())await advance.click();
+                      else await recallPage.waitForTimeout(50);
+                    }
+                    await discoveryButton.click({timeout:4000});
                     const state=await recallPage.evaluate(({c,day})=>{
                       const [name,activity,p]=c,a=__recall,v=a.v();
                       const fact=a.memoryFor(p).facts['career:shared:'+name];
@@ -411,6 +418,26 @@ jobs:
                 return out;
               });
               console.log('Rain recall positive and negative records',JSON.stringify(rainResults));
+              await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),p='서이준',z=a.socialRecord(p),day=200;
+                v.day=day;v.met[p]=true;v.affection[p]=60;v.talkCount[p]=4;
+                a.beginDating(p);
+                Object.assign(a.memoryFor(p).address,{offerDay:day,npcSpeech:'반말',playerSpeech:'반말'});
+                z.meetingTalkHistory=[];delete z.homeMovieDay;
+                const ev={person:p,place:'home',day};
+                const eligible=()=>a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:03');
+                z.dateHistory=[{day:day-1,venue:'홈데이트',choices:[]}];
+                if(eligible())throw Error('Generic home date produced film recall');
+                z.dateHistory[0].choices=['오늘은 편하게 쉬다 가요.'];
+                if(eligible())throw Error('Declined film produced recall');
+                z.dateHistory[0].choices=[a.homeDateScenes[p][3]];
+                if(!eligible())throw Error('Accepted historical film choice missing recall');
+                z.dateHistory[0].day=day;
+                if(eligible())throw Error('Same-day film produced yesterday recall');
+                z.dateHistory=[];z.homeMovieDay=day-1;
+                if(!eligible())throw Error('Confirmed film activity missing recall');
+              });
+              console.log('Ijun home film recall requires accepted activity');
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

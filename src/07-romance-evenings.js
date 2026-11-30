@@ -2709,7 +2709,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  ev.answered=true;ev.selected=label;ev.response=chooseKiss?'':reply;
  ev.homeTouchText=warm&&a[5]&&!chooseKiss?homeTouchText(p,ev.homeScene,a[5]):'';
  ev.dateSteps=[{label,reply:ev.response,narration:ev.homeTouchText}];f.seen['home'+ev.homeScene]=v.day;
- if(ev.homeScene===4&&!a[5]){if(warm)feel(p,{security:2});remember(p,'home:quiet:'+v.day,label+' / '+reply)}else if(warm){if((ev.homeScene===2||ev.homeScene===4||ev.homeScene===5)&&a[5]&&!chooseKiss)f.touches.push({day:v.day,type:a[5],scene:'home'+ev.homeScene});flirtRecord(p).interest+=2;v.affection[p]=Math.min(999,v.affection[p]+2)}if(warm&&ev.homeScene===1){const z=socialRecord(p),key=({'강도윤':'homeCoffeeDay','한시우':'homeGameDay','백지한':'homeMusicDay','임하나':'homeCookingDay','차유리':'homeWorkDay','오세린':'homeTeaDay','유지안':'homeMusicDay','공재희':'homeAnimeDay'})[p];if(key)z[key]=v.day;}recordDate(ev,'홈데이트');save();renderChoiceEvent();renderSim()})}
+ if(ev.homeScene===4&&!a[5]){if(warm)feel(p,{security:2});remember(p,'home:quiet:'+v.day,label+' / '+reply)}else if(warm){if((ev.homeScene===2||ev.homeScene===4||ev.homeScene===5)&&a[5]&&!chooseKiss)f.touches.push({day:v.day,type:a[5],scene:'home'+ev.homeScene});flirtRecord(p).interest+=2;v.affection[p]=Math.min(999,v.affection[p]+2)}if(warm&&ev.homeScene===1){const z=socialRecord(p),key=({'서이준':'homeMovieDay','강도윤':'homeCoffeeDay','한시우':'homeGameDay','백지한':'homeMusicDay','임하나':'homeCookingDay','차유리':'homeWorkDay','오세린':'homeTeaDay','유지안':'homeMusicDay','공재희':'homeAnimeDay'})[p];if(key)z[key]=v.day;}recordDate(ev,'홈데이트');save();renderChoiceEvent();renderSim()})}
 
 const dateSparkScenes={
  '영화관':{

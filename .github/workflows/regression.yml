@@ -617,6 +617,32 @@ jobs:
                 if(check.outcome!==(accept?'repaired':'space')||check.active!==(accept?null:'space')||check.record!==accept||check.both!==accept||check.legacy!==accept)throw Error('Everyday repair recall '+JSON.stringify(check));
               }
               console.log('Actual everyday repair and legacy recall compatibility passed');
+              const preservedRecall=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),p='한시우',day=334;
+                v.day=day-20;v.romance={};v.conflicts={};v.activeEvent=null;v.running=null;v.finished=false;
+                a.beginDating(p);v.day=day;v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;
+                Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:day-20});
+                const z=a.socialRecord(p);z.meetingTalkHistory=[];delete z.firstMeetingDay;
+                const candidate=(who,id,d,activity)=>a.memoryBeatKeys({person:who,place:'home',day:d,activity},who,a.relationshipVoiceStage(who)).includes('memory:'+id);
+                if(a.beats[p]['15'].opening!=='저번에 게임 만든다고 했잖아요. 요즘은 어디까지 만들었어요?'||a.beats[p]['16'].opening!=='우리 처음 만났을 때 내가 어땠어?')throw Error('Siwoo approved recall overwritten');
+                if(candidate(p,'16',day))throw Error('Siwoo first meeting without recorded day');
+                z.firstMeetingDay=day-13;if(candidate(p,'16',day))throw Error('Siwoo first meeting recall too early');
+                z.firstMeetingDay=day-14;if(!candidate(p,'16',day))throw Error('Siwoo first meeting recall missing');
+                z.meetingTalkHistory=['memory:15'];if(!candidate(p,'16',day))throw Error('Developer scene incorrectly consumes first meeting recall');
+                v.romance={};z.meetingTalkHistory=[];
+                for(const [who,id,activity] of [['한시우','05',null],['서이준','08',null],['서이준','04','개발']]){
+                  v.affection[who]=65;v.talkCount[who]=4;a.socialRecord(who).meetingTalkHistory=[];
+                  const n=a.personalStoryData[who].length;
+                  v.storyProgress[who]={step:n-1,day:day-1};
+                  if(candidate(who,id,day,activity))throw Error('Incomplete story recall '+who+id);
+                  v.storyProgress[who]={step:n,day};
+                  if(candidate(who,id,day,activity))throw Error('Same-day completed story recall '+who+id);
+                  v.storyProgress[who]={step:n,day:day-1};
+                  if(!candidate(who,id,day,activity))throw Error('Completed story recall missing '+who+id);
+                }
+                return ['한시우15 개발','한시우16 첫 만남','이준·시우 완독 다음 날'];
+              });
+              console.log('Preserved first meeting and completed story recalls',JSON.stringify(preservedRecall));
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

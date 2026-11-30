@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -256,6 +256,82 @@ jobs:
               if(!(await recallPage.locator('#log').innerText()).includes(recall.choices[0].reply.find(x=>x[0]==='npc')[1]))throw Error('Recall reply not rendered');
               if(recallErrors.length)throw Error(recallErrors.join('\n'));
               console.log('Real Yuri sharing click, reload and recall UI passed');
+              const remainingRecallCases=[
+                ['서이준','07','07',null,null,'home'],
+                ['한시우','14','15','게임 개발자','개발','pc'],
+                ['백지한','05','05',null,null,'home'],
+                ['백지한','14','14','교사','교육 공부','home'],
+                ['임하나','14','14','교사','교육 공부','store'],
+                ['오세린','05','05',null,null,'home'],
+                ['유지안','14','14','댄서·안무가','댄스 연습','dance'],
+                ['공재희','14','14','영상 편집자','영상 편집 연습','arcade'],
+                ['정태오','08','08',null,null,'home']
+              ];
+              const uiRecallFailures=[],uiRecallPassed=[];
+              for(const [index,c] of remainingRecallCases.entries()){
+                const [p,shareId,id]=c,day=30+index*3;
+                try{
+                  const opt=await recallPage.evaluate(({c,day})=>{
+                    const [p,shareId,id,target,activity,place]=c,a=__recall,v=a.v(),r=a.professionRecord();
+                    v.day=day;v.slot=0;v.met[p]=true;v.affection[p]=60;v.talkCount[p]=4;
+                    v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};
+                    r.target=target;r.prepared=false;
+                    if(activity){
+                      r.counts[activity]=3;
+                      if(a.developmentProjects[activity])a.developmentRecord().counts[activity]=3;
+                    }
+                    if(p==='서이준')r.assessments={...(r.assessments||{}),'경찰':{attempts:1,passed:false,lastFeedback:['failed'],retryAt:0}};
+                    if(p==='오세린')r.volunteerDays=[day-2];
+                    if(p==='정태오'){
+                      a.beginDating(p);
+                      Object.assign(a.memoryFor(p).address,{offerDay:day,npcSpeech:'반말',playerSpeech:'반말'});
+                    }
+                    const ev={person:p,place,day,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
+                    v.activeEvent=ev;
+                    if(a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:'+id))throw Error('Recall already eligible before sharing');
+                    const option=a.recallSharingChoices(ev).find(x=>x[3]==='recall-share:'+shareId);
+                    if(!option)throw Error('Sharing prerequisite missing');
+                    a.render();
+                    return option;
+                  },{c,day});
+                  const more=recallPage.locator('#suggest button').filter({hasText:'다른 이야기를 꺼낸다'});
+                  if(await more.count()&&await more.first().isVisible())await more.first().click();
+                  await recallPage.locator('#suggest').getByText(opt[0],{exact:true}).click({timeout:4000});
+                  const clicked=await recallPage.evaluate(({p,shareId,id})=>{
+                    const a=__recall,v=a.v(),ev=v.activeEvent;
+                    return {fact:a.memoryFor(p).facts['recall:shared:'+shareId],narration:ev.recallSharingNarration,log:document.querySelector('#log').innerText,wrongNpc:a.memoryFor('강도윤').facts['recall:shared:'+shareId],sameDay:a.memoryBeatKeys({person:p,place:ev.place,day:v.day},p,a.relationshipVoiceStage(p)).includes('memory:'+id)};
+                  },{p,shareId,id});
+                  if(clicked.fact?.day!==day||clicked.wrongNpc||clicked.sameDay||!clicked.log.includes(opt[1]))throw Error('Sharing UI or fact mismatch '+JSON.stringify(clicked));
+                  if(['유지안','공재희','정태오'].includes(p)&&(!clicked.narration||!clicked.log.includes(clicked.narration)))throw Error('Action narration missing');
+                  await recallPage.reload();
+                  await recallPage.waitForFunction(()=>!!window.__recall);
+                  const expected=await recallPage.evaluate(({c,day})=>{
+                    const [p,shareId,id,target,activity,place]=c,a=__recall,v=a.v();
+                    if(v.day!==day||a.memoryFor(p).facts['recall:shared:'+shareId]?.day!==day)throw Error('Sharing did not persist');
+                    v.day=day+1;
+                    if(p==='유지안'){
+                      const n=a.professionCount(activity)+1;
+                      a.professionRecord().counts[activity]=n;
+                      if(a.developmentProjects[activity])a.developmentRecord().counts[activity]=n;
+                    }
+                    v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};
+                    const ev={person:p,place,day:v.day,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
+                    v.activeEvent=ev;
+                    if(!a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:'+id))throw Error('Recall candidate missing');
+                    a.chooseMeetingBeat(ev,p);
+                    if(ev.meetingBeat!=='memory:'+id)throw Error('Different meeting beat: '+ev.meetingBeat);
+                    a.render();
+                    const beat=a.beats[p][id],choice=beat.choices[0];
+                    return {opening:a.dailySpeech(ev,'npc',beat.opening,'before'),label:a.openingAnswerLabel(ev,choice.label),reply:a.dailySpeech(ev,'npc',choice.reply.find(x=>x[0]==='npc')[1])};
+                  },{c,day});
+                  if(!(await recallPage.locator('#log').innerText()).includes(expected.opening))throw Error('Recall opening not rendered');
+                  await recallPage.locator('#suggest').getByText(expected.label,{exact:true}).click({timeout:4000});
+                  if(!(await recallPage.locator('#log').innerText()).includes(expected.reply))throw Error('Recall answer not rendered');
+                  uiRecallPassed.push(p+id);
+                }catch(e){uiRecallFailures.push(p+id+': '+e.message)}
+              }
+              console.log('Remaining real sharing and recall UI',JSON.stringify({passed:uiRecallPassed,failed:uiRecallFailures}));
+              if(uiRecallFailures.length||recallErrors.length)throw Error([...uiRecallFailures,...recallErrors].join('\n'));
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

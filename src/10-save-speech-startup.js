@@ -458,8 +458,9 @@ function formatSpeech(p,line,side,mode,day=state?.sim?.activeEvent?.day??state?.
 function agreedAddress(p,side,day){
  const a=state?.sim?.relationshipMemory?.[p]?.address;
  if(!a)return '';
- const since=side==='npc'?Math.max(a.offerDay||0,a.nicknameOffered||0):a.offerDay||0;
- if(day<since)return '';
+ const since=a.offerDay||0;
+ if(day<since&&!(side==='npc'&&a.nicknameOffered&&day>=a.nicknameOffered))return '';
+ if(side==='npc'&&a.nicknameOffered&&day<a.nicknameOffered&&!a.npcCallChanges?.length)return '';
  const changes=side==='npc'?a.npcCallChanges:a.playerCallChanges;
  const change=changes?.find(x=>x.day>day);
  if(change)return change.before;
@@ -526,10 +527,10 @@ function addressAvailableInEvent(ev){
 function phoneLineDay(m,side){
  return side==='player'?(m.replyDay??(m.reply?m.day:initSim().day)):m.day;
 }
-function phoneAddress(p,m,line,side){
+function phoneAddress(p,m,line,side,responding=false){
  if(!m)return line;
- const saved=side==='player'?m.callAtReply:m.callAtSend;
- const term=saved??agreedAddress(p,side,phoneLineDay(m,side));
+ const saved=side==='player'?m.callAtReply:responding?m.npcCallAtReply:m.callAtSend;
+ const term=saved??agreedAddress(p,side,phoneLineDay(m,responding?'player':side));
  return withAddress(line,term,p,side);
 }
 function phoneChoiceText(p,m,label){
@@ -550,6 +551,9 @@ function stampPhoneSpeech(){
  for(const [p,ms] of Object.entries(v.phone.threads)){
   const a=v.relationshipMemory?.[p]?.address||{};
   for(const m of ms){
+   m.callAtSend??=agreedAddress(p,'npc',m.day);
+   m.playerCallAtSend??=agreedAddress(p,'player',m.day);
+   if(m.reply){m.callAtReply??=agreedAddress(p,'player',phoneLineDay(m,'player'));m.npcCallAtReply??=agreedAddress(p,'npc',phoneLineDay(m,'player'));}
    if(!m.speechAtSend)m.speechAtSend={npc:a.offerDay&&m.day<a.offerDay?'존댓말':a.npcSpeech||'존댓말'};
    if(m.reply&&!m.replySpeech)m.replySpeech={npc:a.offerDay&&m.day<a.offerDay?'존댓말':a.npcSpeech||'존댓말',player:a.offerDay&&m.day<a.offerDay?'존댓말':a.playerSpeech||'존댓말'};
   }

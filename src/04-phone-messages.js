@@ -527,9 +527,9 @@ function canStartApprovedSms(p,messages){
  return !v.finished&&!v.running&&!v.activeEvent&&approvedSmsStage(p)!==null&&
   !messages.some(m=>!m.reply||m.smsId==='03'&&v.day-m.day<4);
 }
-function approvedSmsLine(p,text,side,day,mode){
+function approvedSmsLine(p,text,side,day,mode,call){
  const register=mode??(speechRegisterIndex(p,side,day)?'반말':'존댓말');
- return withAddress(formatSpeech(p,text,side,register,day),agreedAddress(p,side,day),p,side);
+ return withAddress(formatSpeech(p,text,side,register,day),call??agreedAddress(p,side,day),p,side);
 }
 function approvedSmsControl(p,thread,d){
  if(!canStartApprovedSms(p,d.threads[p]||[]))return;
@@ -547,13 +547,13 @@ function approvedSmsControl(p,thread,d){
 }
 function renderApprovedSms(p,m,group,bubble){
  const topic=approvedSms[p][m.smsId];
- if(topic.playerOpening)bubble(state.name,approvedSmsLine(p,topic.playerOpening,'player',m.day),true,true);
- for(const text of topic.opening)bubble(p,approvedSmsLine(p,text,'npc',m.day,m.speechAtSend?.npc),false,true);
+ if(topic.playerOpening)bubble(state.name,approvedSmsLine(p,topic.playerOpening,'player',m.day,undefined,m.playerCallAtSend),true,true);
+ for(const text of topic.opening)bubble(p,approvedSmsLine(p,text,'npc',m.day,m.speechAtSend?.npc,m.callAtSend),false,true);
  const day=m.replyDay??(m.reply?m.day:initSim().day);
  if(m.reply){
   const choice=topic.choices[m.reply-1];
-  bubble(state.name,approvedSmsLine(p,choice.label,'player',day,m.replySpeech?.player),true,true);
-  for(const text of choice.lines)bubble(p,approvedSmsLine(p,text,'npc',day,m.replySpeech?.npc),false,true);
+  bubble(state.name,approvedSmsLine(p,choice.label,'player',day,m.replySpeech?.player,m.callAtReply),true,true);
+  for(const text of choice.lines)bubble(p,approvedSmsLine(p,text,'npc',day,m.replySpeech?.npc,m.npcCallAtReply),false,true);
   return;
  }
  for(const [index,choice] of topic.choices.entries()){
@@ -600,7 +600,7 @@ function phoneAvatar(p){
 }
 function renderPhone(){const v=initSim();movePendingHomeVisits(v);confirmPendingOutings(v.day);const d=phoneData(),contacts=$('phoneContacts'),thread=$('phoneThread');contacts.replaceChildren();thread.replaceChildren();const names=people.filter(p=>socialRecord(p).contact);if(!names.length){contacts.textContent='아직 교환한 연락처가 없어요.';return}if(!names.includes(phoneSelected))phoneSelected=names[0];for(const p of names){const b=document.createElement('button');b.className=p===phoneSelected?'':'secondary';b.setAttribute('aria-pressed',String(p===phoneSelected));const unread=unreadPhoneCount(d.threads[p]||[]);const label=document.createElement('span');label.className='phone-contact-label';
 label.textContent=p;if(unread){const badge=document.createElement('small');badge.textContent='새 메시지 '+unread;label.append(badge)}b.append(phoneAvatar(p),label);b.onclick=()=>{phoneSelected=p;phoneHistoryLimits[p]=3;renderPhone()};contacts.append(b)}const p=phoneSelected,h=document.createElement('h2');let currentMessage=null,messageGroup=null,lastDate=null,phonePlayerSpoke=false;const datingDay=datingDayLabel(v,p);h.className='phone-thread-heading';h.append(phoneAvatar(p),document.createTextNode(datingDay?p+' · '+datingDay:p));thread.append(h);function bubble(who,line,me=false,verbatim=false){const b=document.createElement('div');b.className='bubble'+(me?' me':'');const datePrefix=!me&&who.endsWith(' · '+p)?who.slice(0,-(' · '+p).length):null;if(datePrefix&&datePrefix!==lastDate){appendPhoneDate(messageGroup,datePrefix);lastDate=datePrefix;}const mode=currentMessage?(me?phoneSpeechMode(p,currentMessage,'player'):phoneSpeechMode(p,currentMessage,'npc',phonePlayerSpoke)):undefined;const side=me?'player':'npc',spoken=verbatim?line:formatSpeech(p,line,side,mode,currentMessage?phoneLineDay(currentMessage,me||phonePlayerSpoke?'player':'npc'):undefined);
- const addressed=verbatim?spoken:phoneAddress(p,currentMessage,spoken,side);
+ const addressed=verbatim?spoken:phoneAddress(p,currentMessage,spoken,side,!me&&phonePlayerSpoke);
  if(!me&&(!messageGroup.lastElementChild?.classList.contains('bubble')||messageGroup.lastElementChild.classList.contains('me'))){
   const name=document.createElement('strong');name.textContent=p;b.append(phoneAvatar(p),name);
  }

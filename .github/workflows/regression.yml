@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -332,6 +332,24 @@ jobs:
               }
               console.log('Remaining real sharing and recall UI',JSON.stringify({passed:uiRecallPassed,failed:uiRecallFailures}));
               if(uiRecallFailures.length||recallErrors.length)throw Error([...uiRecallFailures,...recallErrors].join('\n'));
+              const startupActivities=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),result=[];
+                for(const [activity,skill] of [['창업 공부','지성'],['사업계획서 작성','지성'],['시장 조사','사교성']]){
+                  if(!a.scheduleGroups['학습·자기계발'].includes(activity))throw Error('Startup activity not in schedule: '+activity);
+                  v.energy=100;const before=a.professionCount(activity),level=v.skills[skill]||0;
+                  const done=a.professionActivity(activity);
+                  if(!done||a.professionCount(activity)!==before+1||v.skills[skill]!==level+3)throw Error('Startup activity not recorded: '+activity);
+                  v.energy=0;a.professionActivity(activity);
+                  if(a.professionCount(activity)!==before+1)throw Error('Exhausted activity gave credit: '+activity);
+                  result.push(activity);
+                }
+                a.save();
+                return result;
+              });
+              await recallPage.reload();
+              await recallPage.waitForFunction(()=>!!window.__recall);
+              if(!(await recallPage.evaluate(activities=>activities.every(k=>__recall.professionCount(k)>0),startupActivities)))throw Error('Startup activity records did not persist');
+              console.log('Startup preparation activities verified',JSON.stringify(startupActivities));
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

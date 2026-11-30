@@ -63,3 +63,5 @@
 2026-12-01: approved recall register counterparts wired; fixed test and album dialogue selectors to .dialogue-text; preserved old offered encounter registers and existing manuscript. Added 40 actual UI variants/reload tests. Full verification required before authorized main merge.
 
 2026-12-01: added separate release browser regression for old-build SAV/slot/date recovery, actual album and N-dating decisions/group outing/disclosure, plus final credits after annual simulation. Register reload test advances reader without bypassing original assertions. CI pending.
+
+2026-12-01: release 46464603032 multi-play passed all ten-partner confession/consent/refusal, group booking/play/album, nine asymmetric disclosures and queue/reload, selective breakup, nine remaining partner credits and actual ending album. Legacy test passed old-build SAV/auto import/date recovery and slot import to the point of malformed input; hidden deprecated code textarea made the test time out. Replaced with malformed SAV through real visible file-transfer mechanism, asserting unchanged raw autosave; slot restoration still needs final success. No gameplay workaround, no deployment.

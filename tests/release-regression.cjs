@@ -133,9 +133,10 @@ async function legacySave(browser,html){
    await dismissNotices(p);await p.locator('#transferOpen').click();
    await p.locator('#slotFile').setInputFiles({name:'legacy-slot.sav',mimeType:'application/octet-stream',buffer});
    await p.locator('#slotStatus').getByText('1/30 슬롯',{exact:true}).waitFor({state:'visible'}).catch(async()=>assert.equal(await p.locator('#slotStatus').innerText(),'1/30 슬롯'));
-   await p.locator('#transferText').fill('not valid JSON');
-   await p.locator('#transferImport').click();
-   assert((await p.locator('#transferStatus').innerText()).includes('기존 진행은 그대로 유지됩니다'));
+   const beforeInvalid=await p.evaluate(()=>localStorage.getItem(__release.KEY));
+   await p.locator('#transferFile').setInputFiles({name:'invalid.sav',mimeType:'application/octet-stream',buffer:Buffer.from('not valid JSON')});
+   await p.waitForFunction(()=>document.querySelector('#transferStatus').textContent.includes('기존 진행은 그대로 유지됩니다'));
+   assert.equal(await p.evaluate(()=>localStorage.getItem(__release.KEY)),beforeInvalid,'Invalid SAV replaced autosave');
    await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#slotList').getByRole('button',{name:'불러오기',exact:true}).click()]);
    await p.waitForFunction(()=>!!window.__release);await verify(p);
    assert.deepEqual(newErrors,[],'Errors restoring SAV');

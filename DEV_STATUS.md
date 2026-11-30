@@ -1,15 +1,19 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치 memory-recall-phase4. main 기준 f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0; 최종 승인 전 main 병합·Pages 배포 금지.
-## 최신 확정 결과
-- 회상 공유 10종: 실제 선택 버튼 → 승인 대사/행동 지문 → 경험 저장 → 재접속 → 이후 회상 및 답변 출력 모두 통과. Rebuild 46448124769 / generated 482071c0.
-- 창업 준비 활동 3종 (창업 공부, 사업계획서 작성, 시장 조사) 추가. 실제 횟수·능력치 증가, 체력 부족 시 미기록, 저장 복원 검증 성공. 기존 진로 16종과 반려동물 사업가 엔딩 유지. 365일 종료까지 기존 회귀 통과.
-- 이준 봄비·홈데이트 영화 회상, 진로 발견 6사례 UI 통과(46449389291). 창업가 엔딩·저장 호환·365일 통과(46453786120). 선물 9, 개인서사 8, 홈데이트 9, 화해 10 및 일상 화해, 시우 첫 만남 복구·완독 조건, 365일 통과(46457981151).
-## 다음 작업
-1. 완료된 회상 공유/진로/창업/선물/서사/홈데이트/화해 테스트 반복 구현 금지. 최신 말투 및 실제 출력 검사 확인.
-2. 창업가 개편: 기존 반려동물 관련 사업가 대체, 총 16종 유지, 지성/사교성, 활동/능력치/자금 평가, 백지한 발견 NPC. 실제 경험에 따라 카페·베이커리(도윤), 반려동물(세린), 게임 스튜디오(이준/시우), 디자인(유리), 댄스 학원(지안), 콘텐츠 제작사(재희), 일반 자영업(지한). 분야와 연인에 따른 복합 엔딩. 기존 지한 조언·세린 복합 엔딩 및 구 세이브 보존. 사용자 승인 완료: 경험 해금 후 직접 선택, 일반 자영업 기본, 활동 3종 각 10회·지성70·사교성40·보유 자금 300만원. 신규 단독 엔딩 6종·복합 엔딩 7종 사용자 승인 완료, 원문 반영·검증 완료. 기존 반려동물 단독/세린 복합 유지.
-3. 날씨/선물/개인서사 → 홈데이트/화해 → 회상 종합 검증 → 이준/태오 말투 → 전체 테스트 → 승인 후 배포.
-4. 신규 회상 말투 10종 사용자 승인 완료. 각 발화자 합의 말투 독립 적용, 기존 대사/선택 기록 유지. 최신 검증과 배포 전 점검 진행.
-CI: 분할 원본 변경 시 branch-only rebuild로 index.html 자동 생성, 생성 커밋 기준 기존 regression 실행. 원본 push 직후 별도 regression은 HTML 미동기화로 실패할 수 있음. 생성 커밋 테스트 결과를 기준으로 판단.
+작업 브랜치 memory-recall-phase4. 사용자 조건부 병합 승인 충족. main = c99090b718074b8357efac4b833572ac0bba9940 (확인 완료).
+## 검증 완료
+- 전체 재생성 및 기존/신규 브라우저 테스트: 46465035607 모두 성공.
+- 승인 회상 10종 공유/저장/출력, 말투 조합 40종, 선물·개인서사·홈데이트·화해·날씨·지문 검증.
+- 창업가 7개 분야 및 승인 엔딩, 기존 진로 16종 유지, 옛 반려동물 사업가 세이브 호환.
+- 실제 이전 main에서 내보낸 SAV, 자동 저장 업그레이드, 수동 슬롯, 잘못된 날짜 원본 백업 및 복구, 잘못된 파일 거절 통과.
+- 365일 마지막 선택부터 결산·크레딧·실제 앨범 해금 및 재접속 통과.
+- 고백 조건을 준비한 실제 UI 테스트: 10명 교제, 합의/거절/비밀, 단체 데이트/앨범, 9건 한 방향 발각/갈등 큐/복원, 선택적 이별 및 9명 엔딩 통과.
+## 남은 사항 / 유의점
+- 실제 사용자 개인 세이브는 미제공. 개인 기기 기존 저장과 자연 진행 전체 루트의 플레이 감상은 별도.
+- 사용·착용 증거가 없는 이준02/14, 도윤03은 승인 원문 보존 및 후보 제외 상태. 신규 지문 승인 후 연계 가능.
+- Pages 반영 여부는 별도로 확인. 추가 게임 개발은 작업 브랜치에서만 진행.
+
+2026-12-01: final pre-merge verification succeeded at c99090b718074b8357efac4b833572ac0bba9940, Rebuild development HTML 46465035607 (rebuild, regression/smoke, regression/release all success). Approved register variants 40 UI combinations, stage direction, 365-day run through final credits and actual album; old main build f63e9f3 generated SAV, autosave migration, manual slot, damaged date original backup/recovery, malformed file preservation; actual 10-partner decisions with seeded eligibility, group booking/play/album, nine one-way disclosures and queue, reload and selective breakup, nine-partner ending. User explicitly authorized conditional merge; main fast-forwarded to exactly verified SHA and confirmed by reading ref. No private user SAV tested; N-dating eligibility/calendar seeded, not ten full natural routes. This follow-up is documentation-only; keep main at exact verified game commit. Pages publication status separate.
+
 ## 이전 진행 기록 (역사 자료; 상단 상태 우선)
 
 2026-11-30: 신규 공유 대사 10종 사용자 승인, data/approved-recall-sharing.json 원문 백업. 게임 연결 미완료. 기존 평가 실패 후 멘토 조언 선택은 실제 공유 연결 후보. 디자인 워크숍은 색 조합 확인 없음, 재희 실습은 재희 영상, 지안 리허설은 박수만 확인하므로 해당 회상에 직접 연결 금지.

@@ -4384,6 +4384,9 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('오래된 첫 만남'))return recent(z.firstMeetingDay,14,365);
   if(c.includes('개인서사 완독')||c.includes('개인서사 모두 공유'))return (v.storyProgress?.[p]?.step||0)>=(personalStoryData[p]?.length||Infinity);
   if(p==='서이준'&&id==='04')return (v.storyProgress?.[p]?.step||0)>=(personalStoryData[p]?.length||Infinity);
+  const storyRecallTitle=({'강도윤':{'04':'내 것이 아닌 이름'},'정태오':{'04':'예전의 수사'},'백지한':{'04':'욕심의 모양'},'임하나':{'04':'처음 하는 거절'},'차유리':{'04':'내 방식대로'},'오세린':{'04':'모든 것을 고칠 수는 없어서'},'유지안':{'05':'없어진 데뷔 날짜'},'공재희':{'05':'방송을 끄고 나서'}})[p]?.[id];
+  if(storyRecallTitle)return facts.some(([key,x])=>/^story:-?\d+$/.test(key)&&x.detail===storyRecallTitle&&recent(x.day,1,365));
+
   if(c.includes('오래된 첫 데이트'))return !!h[0]&&recent(h[0].day,14,365);
   const venues=['보드게임 카페','영화관','오락실','근교 나들이','건축 산책','전시회','서점','아쿠아리움','소품 공방','식물원','디저트 카페','놀이공원','노래방','연화천 산책'];
   for(const venue of venues)if(c.startsWith(venue+' 데이트 이후')||c.startsWith(venue+' 이후'))return visit(venue);

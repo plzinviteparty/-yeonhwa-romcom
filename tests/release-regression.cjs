@@ -474,10 +474,70 @@ async function endingCgPlay(browser,html){
  console.log('RELEASE CG: exact ten originals, ten single endings, solo, ten-partner sequence, saved position, actual album and old ending migration passed');
 }
 
+
+async function screenshotFixes(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  await openHook(page,html,'__fix',bindings+',arrivalText,encounterOptions,storyIllustration,approvedDailyBeat,dailySpeech,revisedStoryById,relationshipVoices');
+  await startNew(page,'김연화','__fix');
+  const setup=await page.evaluate(()=>{
+   const a=__fix,v=a.v(),p='오세린';
+   v.day=14;v.slot=3;v.running={plan:['휴식','휴식','휴식','자유외출'],slot:3,notes:[],outing:false};
+   v.met[p]=false;v.affection[p]=0;v.talkCount[p]=0;
+   const ev={person:p,place:'pool',day:v.day,slot:3,description:a.arrivalText('pool',p),quietArrival:true,answered:false};
+   v.activeEvent=ev;
+   const options=a.encounterOptions(ev).map(x=>x[0]);
+   if(!ev.description.includes('수영장')||/진료|병원/.test(ev.description)||options.some(x=>/동물병원|반려동물|진료|하던 일은 그만/.test(x)))throw Error('Pool context mismatch '+JSON.stringify({description:ev.description,options}));
+   if(!a.arrivalText('clinic',p).includes('진료 기록'))throw Error('Clinic introduction removed');
+   a.render();
+   return ev.description;
+  });
+  await dismissNotices(page);
+  await page.waitForFunction(()=>document.querySelector('#storyStanding')?.dataset.person==='오세린'&&!document.querySelector('#storyStanding').hidden);
+  assert((await page.locator('#log').innerText()).includes(setup),'Pool introduction not rendered');
+  const check=await page.evaluate(()=>{
+   const a=__fix,v=a.v(),p='강도윤',day=58;
+   const story=a.revisedStoryById['05-01'];
+   const start=story.lead.findIndex(x=>x[1]==='저녁은 드셨어요?');
+   assertInGame(start>=0&&story.lead[start+1][1]==='아직요.'&&story.lead[start+2][1]==='마침 잘됐네요. 저도 아직인데.'&&story.lead[start+3][1]==='같이 드시게요?'&&story.lead[start+4][1]==='네. 괜찮으시면 제가 사 드리고 싶은데요.','Jihan dinner continuity');
+   v.day=day;v.slot=0;v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};
+   v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;v.romance[p]='none';a.socialRecord(p).contact=true;
+   Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'존댓말',offerDay:day-5,npcToPlayer:'연화야',playerToNpc:''});
+   const ev={person:p,place:'cafe',day,slot:0,description:'',voiceMoment:a.relationshipVoices[p][2],meetingBeat:'daily:05',answered:false};
+   v.activeEvent=ev;
+   const b=a.approvedDailyBeat(ev),q=b.choices[0],reply=q.reply.find(x=>x[0]==='npc')[1];
+   const opening=a.dailySpeech(ev,'npc',b.opening),label=a.dailySpeech(ev,'player',q.label),answer=a.dailySpeech(ev,'npc',reply);
+   assertInGame(opening==='가끔 손님으로 다른 카페에 가면 나도 모르게 테이블부터 닦고 싶어져. 직업병인가 봐.','Doyun NPC casual '+opening);
+   assertInGame(label==='쉬는 날에는 사장님 모드 좀 꺼 두세요.','Player polite '+label);
+   assertInGame(!answer.includes('요')&&answer.includes('좋겠어'),'Doyun reply casual '+answer);
+   a.render();
+   return {opening,label,answer};
+   function assertInGame(ok,message){if(!ok)throw Error(message);}
+  });
+  assert((await page.locator('#log').innerText()).includes(check.opening),'Doyun opening not rendered');
+  await clickChoice(page,check.label);
+  assert((await page.locator('#log').innerText()).includes(check.answer),'Doyun response not rendered');
+  const illustration=await page.evaluate(()=>{
+   const a=__fix,v=a.v(),p='강도윤';
+   v.day=28;v.slot=3;v.running={plan:['휴식','휴식','휴식','외출 약속'],slot:3,notes:[],outing:false};
+   const ev={person:p,place:'home',venue:'디저트 투어',day:v.day,slot:3,dateEvent:true,description:'약속 시간에 맞춰 도착했다.',answered:false};
+   v.activeEvent=ev;
+   const id=a.storyIllustration(ev,v.day,v.slot);
+   if(id!=='cafeFour-evening')throw Error('Wrong dessert backdrop '+id);
+   a.render();
+   return id;
+  });
+  assert.equal(illustration,'cafeFour-evening');
+  assert.equal(await page.locator('#where').textContent(),'디저트 투어');
+  await page.waitForFunction(()=>document.querySelector('#storyArt')?.dataset.illustration==='cafeFour-evening');
+  console.log('RELEASE SCREENSHOTS: pool context/standing, Jihan dinner continuity, mixed registers, dessert venue/background passed');
+ }finally{await context.close();}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

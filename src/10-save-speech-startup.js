@@ -654,7 +654,9 @@ function renderStoryPlayback(){
    line.hidden=false;
    line.sourceLine=visibleStoryLine;
    current.append(line);
-   setStoryStanding(!endingCg&&line.dataset.voice==='npc'?line.querySelector('strong').textContent:null);
+   // A silent first encounter has no NPC speech before its initial choices.
+   const quietNpc=ev?.quietArrival&&!ev.answered&&!ev.selected&&line.dataset.voice==='narration'&&!nextStoryLine(visibleStoryLine)?singleSpeechTarget(ev):null;
+   setStoryStanding(endingCg?null:line.dataset.voice==='npc'?line.querySelector('strong').textContent:quietNpc);
   }else{
    setStoryStanding(null);
   }

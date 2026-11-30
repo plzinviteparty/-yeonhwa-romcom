@@ -67,3 +67,5 @@
 2026-12-01: 46457981151 선물 9·개인서사 8·홈데이트 9·화해 10 및 시우 첫 만남/완독 회귀 성공. 이준09·태오07 승인 지문을 대사와 분리, 이준 손잡기 행동 선택을 지문으로 표시. 이미 승인된 ~하더라 규칙 적용, 말 놓기 합의 전 날짜와 첫 만남 부재 기록 0 구분. 새 UI 검사 대기.
 
 2026-12-01: drafted ten register counterparts for already approved direct-sharing recalls in data/draft-recall-register-variants.json. Draft only, not loaded. Nine polite scenes need casual counterpart; Taeo08 needs polite counterpart while preserving dating condition. User approval required before integration; no automatic rewriting of approved dialogue. Strengthened absence fixture with actual speech agreement and positive control.
+
+2026-12-01: 46459462192 identified real missing Ijun09 handholding recall: approved condition '처음 손잡은 이후' was not recognized by matcher for '첫 손잡기'. Now both phrases require prior actual handholding; no dialogue changes. Stage-direction UI test retained. Rebuild pending.

@@ -257,9 +257,16 @@ jobs:
               await assessmentPage.close();
               console.log('Assessment choice and retry checks passed',JSON.stringify(names));
               let result;
-              for(let i=0;i<6000;i++){
+              let lastDay=0, stagnant=0;
+              for(let i=0;i<20000;i++){
                 result=await annual.evaluate(()=>{const v=__annual.get();return {day:v.day,finished:!!v.finished,active:!!v.activeEvent,keys:Object.keys(v.activeEvent||{}),running:!!v.running,outing:!!v.running?.outing}});
                 if(result.finished)break;
+                if(result.day!==lastDay){
+                  lastDay=result.day;stagnant=0;
+                  if(lastDay%30===0)console.log('Annual progress',lastDay,'iteration',i);
+                }else if(++stagnant>500){
+                  throw Error('Annual day stalled: '+JSON.stringify(result)+' / '+await annual.locator('#currentLine').innerText());
+                }
                 await dismissHelp(annual);
                 if(result.active){
                   if(result.keys.includes('scheduleResult')){await annual.evaluate(()=>__annual.finish());continue;}

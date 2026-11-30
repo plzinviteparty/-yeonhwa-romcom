@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,personalStoryData,giftPrefs,KEY};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,personalStoryData,giftPrefs,coupleIssueRecord,KEY};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -480,6 +480,7 @@ jobs:
                   v.giftHistory=v.giftHistory||{};v.giftHistory[p]={};delete v.gifts[day+'-'+p];
                   a.renderSim();a.switchTab('relations');return a.giftPrefs[p];
                 },{p,day});
+                await dismissHelp(recallPage);
                 const card=recallPage.locator('#relationships .relationship-card').filter({has:recallPage.locator('b').filter({hasText:new RegExp('^'+p+'$')})}).first();
                 // The card's first bold label is the NPC name.
                 const giftButton=card.getByRole('button',{name:'선물하기',exact:true});
@@ -535,6 +536,87 @@ jobs:
                 verifiedStories.push(p+id);
               }
               console.log('Actual personal story choice and subsequent recall eligibility',JSON.stringify(verifiedStories));
+              // Home date activities must record the accepted action, not merely a visit.
+              const homeCases=[['서이준','homeMovieDay','03'],['강도윤','homeCoffeeDay','05'],['한시우','homeGameDay','08'],['백지한','homeMusicDay','08'],['임하나','homeCookingDay','08'],['차유리','homeWorkDay','08'],['오세린','homeTeaDay','08'],['유지안','homeMusicDay','06'],['공재희','homeAnimeDay','06']];
+              async function clickRecallChoice(page,index){
+                await dismissHelp(page);
+                const button=page.locator('#suggest button').nth(index);
+                for(let n=0;n<100&&!await button.isVisible();n++){
+                  await dismissHelp(page);
+                  const advance=page.locator('#storyAdvance');
+                  if(await advance.isVisible()&&await advance.isEnabled())await advance.click();
+                  else await page.waitForTimeout(50);
+                }
+                await button.click({timeout:4000});
+              }
+              for(const [index,[p,key,id]] of homeCases.entries()){
+                for(const accept of [false,true]){
+                  const day=286+index*2+Number(accept);
+                  await recallPage.evaluate(({p,key,day})=>{
+                    const a=__recall,v=a.v();v.day=day-4;v.activeEvent=null;v.running=null;v.finished=false;v.romance={};v.conflicts={};
+                    a.beginDating(p);v.day=day;v.slot=1;v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;
+                    Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:day-4});
+                    const z=a.socialRecord(p);delete z[key];z.meetingTalkHistory=[];z.dateHistory=[];
+                    const ev={person:p,place:'home',venue:'홈데이트',dateEvent:true,day,slot:1,homeScene:1,chapterOffered:false,dateSpark:null,pairItemOffer:{closed:true},description:''};
+                    v.activeEvent=ev;a.render();
+                  },{p,key,day});
+                  await clickRecallChoice(recallPage,accept?0:1);
+                  const check=await recallPage.evaluate(({p,key,id,day})=>{
+                    const a=__recall,v=a.v(),z=a.socialRecord(p);
+                    const eligible=d=>a.memoryBeatKeys({person:p,place:'home',day:d},p,a.relationshipVoiceStage(p)).includes('memory:'+id);
+                    return {answered:!!v.activeEvent?.answered,selected:v.activeEvent?.selected,record:z[key],same:eligible(day),next:eligible(day+1)};
+                  },{p,key,id,day});
+                  if(!check.answered||check.same||check.record!==(accept?day:undefined)||check.next!==accept)throw Error('Home activity recall '+p+' '+accept+' '+JSON.stringify(check));
+                }
+              }
+              console.log('Home date actual acceptance and refusal',JSON.stringify(homeCases.map(x=>x[0]+x[2])));
+              const repairCases=[['서이준','05'],['강도윤','06'],['한시우','09'],['정태오','09'],['백지한','09'],['임하나','09'],['차유리','09'],['오세린','09'],['유지안','09'],['공재희','09']];
+              for(const [index,[p,id]] of repairCases.entries()){
+                for(const accept of [false,true]){
+                  const day=305+index*2+Number(accept);
+                  await recallPage.evaluate(({p,day})=>{
+                    const a=__recall,v=a.v();v.day=day-10;v.romance={};v.conflicts={};v.finished=false;v.running=null;v.activeEvent=null;
+                    a.beginDating(p);v.day=day;v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;
+                    Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:day-10});
+                    const mem=a.memoryFor(p);for(const k of Object.keys(mem.facts))if(k.startsWith('couple:repair:')||k.startsWith('couple:everyday:')||k.startsWith('repair:yuri-art-space'))delete mem.facts[k];
+                    a.socialRecord(p).meetingTalkHistory=[];
+                    a.coupleIssueRecord(p).active={kind:'distance',day:day-3,status:'ready',reviewDay:day,hurt:2};
+                    v.activeEvent={person:p,place:'home',day,coupleIssue:true,description:''};a.render();
+                  },{p,day});
+                  await clickRecallChoice(recallPage,accept?0:1);
+                  const check=await recallPage.evaluate(({p,id,day})=>{
+                    const a=__recall,r=a.coupleIssueRecord(p);
+                    const eligible=(d,stage=a.relationshipVoiceStage(p))=>a.memoryBeatKeys({person:p,place:'home',day:d},p,stage).includes('memory:'+id);
+                    return {record:a.memoryFor(p).facts['couple:repair:'+day],active:r.active?.status||null,same:eligible(day),next:eligible(day+1),late:eligible(day+(p==='서이준'?8:2)),conflict:eligible(day+1,'conflict')};
+                  },{p,id,day});
+                  if(!!check.record!==accept||check.active!==(accept?null:'waiting')||check.same||check.next!==accept||check.late||check.conflict)throw Error('Couple repair recall '+p+' '+accept+' '+JSON.stringify(check));
+                }
+              }
+              console.log('Actual couple repair acceptance, postponement and recall timing',JSON.stringify(repairCases.map(x=>x[0]+x[1])));
+              // An everyday argument used to record a different memory key only.
+              for(const accept of [false,true]){
+                const day=328+Number(accept),p='강도윤';
+                await recallPage.evaluate(({p,day})=>{
+                  const a=__recall,v=a.v();v.day=day-10;v.romance={};v.conflicts={};v.finished=false;v.running=null;v.activeEvent=null;
+                  a.beginDating(p);v.day=day;v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;
+                  Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:day-10});
+                  const m=a.memoryFor(p);for(const k of Object.keys(m.facts))if(k.startsWith('couple:repair:')||k.startsWith('couple:everyday:'))delete m.facts[k];
+                  a.socialRecord(p).meetingTalkHistory=[];
+                  a.coupleIssueRecord(p).active={kind:'everyday',day,status:'opening'};
+                  v.activeEvent={person:p,place:'home',day,everydayArgument:{issueDay:day,mode:'opening'},description:''};a.render();
+                },{p,day});
+                await clickRecallChoice(recallPage,1);
+                await clickRecallChoice(recallPage,accept?0:1);
+                const check=await recallPage.evaluate(({p,day})=>{
+                  const a=__recall,v=a.v(),m=a.memoryFor(p),r=a.coupleIssueRecord(p);
+                  const eligible=()=>a.memoryBeatKeys({person:p,place:'home',day:day+1},p,a.relationshipVoiceStage(p)).includes('memory:06');
+                  const both=eligible(),current=m.facts['couple:repair:'+day];delete m.facts['couple:repair:'+day];
+                  const legacy=eligible();if(current)m.facts['couple:repair:'+day]=current;
+                  return {outcome:v.activeEvent?.everydayArgument?.outcome,active:r.active?.status||null,record:!!current,both,legacy};
+                },{p,day});
+                if(check.outcome!==(accept?'repaired':'space')||check.active!==(accept?null:'space')||check.record!==accept||check.both!==accept||check.legacy!==accept)throw Error('Everyday repair recall '+JSON.stringify(check));
+              }
+              console.log('Actual everyday repair and legacy recall compatibility passed');
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();
@@ -678,6 +760,10 @@ jobs:
               }
               // The visual novel hides choices until all preceding lines are read.
               async function dismissHelp(page){
+                const festival=page.locator('#festivalNoticeDialog[open]');
+                for(let n=0;n<8&&await festival.count();n++){
+                  await festival.getByRole('button',{name:'확인',exact:true}).click();
+                }
                 const dialog=page.locator('#helpDialog[open]');
                 if(await dialog.count()){
                   const close=dialog.getByRole('button',{name:'닫기',exact:true});

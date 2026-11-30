@@ -464,7 +464,7 @@ function recordRecallSharing(ev,label,direction){
 }
 function memoryBeatKeys(ev,p,stage){
  const v=initSim(),day=ev.day??v.day,z=socialRecord(p),dating=vIsDating(p),casual=speechRegisterIndex(p,'npc',day)&&speechRegisterIndex(p,'player',day);
- if(ev.options||unresolvedOutingConflict(p)||platonicOnly(p)||v.romance[p]==='ended'||relationshipTier(p)<2)return [];
+ if(ev.options||stage==='conflict'||unresolvedOutingConflict(p)||platonicOnly(p)||v.romance[p]==='ended'||relationshipTier(p)<2)return [];
  const seen=z.meetingTalkHistory||[],h=z.dateHistory||[],recent=(d,min=1,max=7)=>Number.isInteger(d)&&day-d>=min&&day-d<=max;
  const visit=(name,min=1,max=3)=>h.some(x=>x.venue===name&&recent(x.day,min,max));
  const gift=(preferred)=>Object.values(v.giftHistory?.[p]||{}).some(x=>recent(x.day)&& (preferred?x.reaction==='매우 좋아함':['매우 좋아함','좋아함'].includes(x.reaction)));
@@ -495,7 +495,7 @@ function memoryBeatKeys(ev,p,stage){
   if(id==='14'&&p==='정태오')return sharedCareer(['경찰']);
   if(id==='14'&&p==='차유리')return sharedCareer(['일러스트레이터']);
   if(id==='14'&&p==='오세린')return sharedCareer(['애견유치원 선생님'])&&professionCount('반려견 돌봄 실습')>0;
-  if(c.includes('화해'))return fact('couple:repair:',1,c.includes('다음 날')?1:7)||(p==='차유리'&&fact('repair:yuri-art-space',1,c.includes('다음 날')?1:7));
+  if(c.includes('화해')){const max=c.includes('다음 날')?1:7;return fact('couple:repair:',1,max)||fact('couple:everyday:',1,max)||(p==='차유리'&&fact('repair:yuri-art-space',1,max));}
   if(p==='강도윤'&&id==='08')return fact('sharedLife:shopping:',1,7)&&fact('sharedLife:cooking:',1,7);
   if(p==='임하나'&&id==='08')return fact('sharedLife:cooking:')||recent(z.homeCookingDay);
   if(p==='한시우'&&id==='08')return recent(z.homeGameDay);

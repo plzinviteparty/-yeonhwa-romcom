@@ -59,3 +59,5 @@
 2026-12-01: 46449389291 passed career discovery six cases, rain recall and actual Ijun movie acceptance. No new recall dialogue. Startup replacement uses existing Jihan advice and Serin pet combo; other new scenes remain unapproved.
 
 2026-12-01: 선물 확인: giftHistory는 실제 선물명·날짜·반응을 저장하지만 NPC의 착용/사용 여부는 저장하지 않음. 이준02(잘 쓰고 있음)/이준14(커플 아이템 착용 및 placeholder)/도윤03(컵 사용 중) 원문은 삭제하지 않고 실제 사용 장면 연결 전까지 후보 제외. 다른 선물 회상은 기존 반응/기간 조건 유지. 실제 선물 UI 및 개인서사 8종 선택 후 기록/다음날 회상 후보 테스트 추가, CI 대기. 신규 사용 장면과 지문은 사용자 승인 필요.
+
+2026-12-01: 일상 연인 갈등은 실제 화해할 때만 공통 화해 기억 저장, 이전 저장의 실제 couple:everyday: 기록도 회상 조건에 포함. 아직 갈등 중이면 과거 화해 대사 차단. 홈데이트 수락/거절 9종, 일반 화해/보류 10종, 일상 갈등 화해/보류 UI 검사 추가. 연화제 안내창 때문에 실패했던 선물 테스트의 진행 절차 보완. 재검사 대기.

@@ -1079,6 +1079,7 @@ function renderEverydayArgument(ev){
   o.outcome='repaired';socialRecord(p).lastTogether=day;
   feel(p,{hurt:x.exit?-2:0,security:2});
   remember(p,'couple:everyday:'+x.day,'두 사람이 서운했던 일을 끝까지 이야기했다.');
+  remember(p,'couple:repair:'+day,'일상 갈등 화해');
   writeJournal(p+' · 그날 서운했던 일에 관해 화해했다.');
  }
  $('where').textContent='연화동';

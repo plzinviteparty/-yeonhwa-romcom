@@ -51,3 +51,5 @@
 2026-12-01: approved startup ending regression 46453786120 passed. Added gift receipt vs actual use guard and direct gift/approved personal story choice regression. New verification pending; no dialogue edits or deployment.
 
 2026-12-01: repaired workflow quoting error from 003da11; JS syntax checked before commit 2d79930. Rebuild also watches workflow edits so an interrupted source rebuild is recovered when tests are fixed. New full run pending. No main deployment.
+
+2026-12-01: corrected everyday repair recall and active conflict guard; added home/date and repair actual choice regressions; acknowledge festival notices in gift/story test flow. New CI pending.

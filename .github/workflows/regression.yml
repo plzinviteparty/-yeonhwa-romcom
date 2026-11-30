@@ -980,6 +980,7 @@ jobs:
       - run: python3 build.py
       - run: git diff --exit-code -- index.html
       - run: git cat-file -e f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0^{commit} || git fetch --no-tags --depth=1 origin f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0
+      - run: git cat-file -e c99090b718074b8357efac4b833572ac0bba9940^{commit} || git fetch --no-tags --depth=1 origin c99090b718074b8357efac4b833572ac0bba9940
       - run: node --check tests/release-regression.cjs
       - run: |
           npm install --no-save playwright

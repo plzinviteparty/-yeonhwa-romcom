@@ -1,9 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
 const OLD='f63e9f3f1f3244ce8ee4913b5371717b1fd5d9a0';
+const PRE_CG='c99090b718074b8357efac4b833572ac0bba9940';
 const URL='http://localhost:8765/index.html';
 const bindings="v:()=>initSim(),root:()=>state,save,KEY,ALBUMKEY,professionRecord,beginDating,memoryFor,remember,albumUnlock,albumData,socialRecord,renderSim,switchTab,personalStoryData,flirtRecord,coupleIssueRecord,confessionGate,lovers,romanceNetwork,pairState,pairKey,bothConsented,dateBook,advanceDay,healthRecord,multiState,render:renderChoiceEvent,yearArchiveLoad";
 const legacyBindings="v:()=>initSim(),root:()=>state,save,KEY,ALBUMKEY,professionRecord,beginDating,memoryFor,remember,albumUnlock,albumData,socialRecord,renderSim,switchTab";
@@ -305,10 +307,177 @@ async function multiPlay(browser,html){
   console.log('RELEASE actual confession, consent/refusal, 10 partners, group booking/play/album, 9 one-way disclosures, queue/reload and selective breakup passed');
  }finally{await context.close()}
 }
+async function endingCgPlay(browser,html){
+ const manifest=JSON.parse(fs.readFileSync('data/approved-ending-cg.json','utf8')).assets;
+ const names=Object.keys(manifest);
+ assert.equal(names.length,10,'All ten approved CGs required');
+ for(const [p,a] of Object.entries(manifest)){
+  const bytes=fs.readFileSync(a.path);
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),a.sha256,'Approved image bytes changed: '+p);
+  assert.equal(bytes.subarray(0,4).toString(),'RIFF');
+  assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+ }
+ async function seed(page,partners,api='__release'){
+  await page.evaluate(({partners,api})=>{
+   const a=window[api],v=a.v();
+   v.day=100;v.slot=3;v.running=null;v.activeEvent=null;v.finished=false;v.romance={};
+   delete v.yearBook;delete v.pendingDayStart;v.weekEnd=null;
+   for(let i=0;i<partners.length;i++){
+    const p=partners[i];a.beginDating(p);v.met[p]=true;v.affection[p]=100+i*5;v.talkCount[p]=12;
+   }
+   v.day=365;v.finished=true;
+   v.activeEvent={place:'home',description:'한 해의 마지막 이야기',christmasEvent:'ending',day:365};
+   a.render();a.save();
+  },{partners,api});
+  return page.evaluate(api=>window[api].v().yearBook.partners.map(p=>p.name),api);
+ }
+ function requestsFor(page){
+  const hits=[];
+  page.on('request',req=>{const u=new URL(req.url());if(u.pathname.includes('/assets/ending_cg/'))hits.push(u.pathname.split('/').at(-1));});
+  return hits;
+ }
+ const expectedFiles=people=>new Set(people.map(p=>manifest[p].path.split('/').at(-1)));
+ function noPrematureRequests(hits,people){
+  const allowed=expectedFiles(people);
+  assert(hits.every(x=>allowed.has(x)),'Unexpected CG request '+JSON.stringify(hits));
+ }
+ async function checkImage(page,selector,p){
+  const asset=manifest[p],img=page.locator(selector);
+  await img.waitFor({state:'visible'});
+  assert.equal(await img.count(),1,'Only one CG may be rendered');
+  await img.evaluate(el=>el.decode());
+  const info=await img.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return {src:el.getAttribute('src'),w:el.naturalWidth,h:el.naturalHeight,renderW:r.width,renderH:r.height,x:r.x,right:r.right,viewport:innerWidth,fit:getComputedStyle(el).objectFit};
+  });
+  assert.equal(info.src,asset.path,'Wrong CG path '+p);
+  assert.equal(info.w,asset.width,'Wrong original image width '+p);
+  assert.equal(info.h,asset.height,'Wrong original image height '+p);
+  assert(info.renderW>0&&info.renderH>0&&Math.abs(info.renderW/info.renderH-info.w/info.h)<0.015,'Distorted CG '+p+' '+JSON.stringify(info));
+  assert(info.x>=-1&&info.right<=info.viewport+1,'CG exceeds viewport '+p+' '+JSON.stringify(info));
+  assert.equal(info.fit,'contain','CG may not crop');
+ }
+ async function sequence(page,order,hits,reloadAt=0){
+  const shown=[];let reloaded=false,steps=0;
+  const finish=page.locator('#suggest').getByText('한 해의 결산 보기',{exact:true});
+  while(!(await finish.isVisible())){
+   if(++steps>180)throw Error('Ending CG sequence did not reach career/record');
+   await dismissNotices(page);
+   const current=await page.locator('#currentLine .bubble').getAttribute('data-ending-cg');
+   if(current){
+    if(shown.at(-1)!==current)shown.push(current);
+    assert.deepEqual(shown,order.slice(0,shown.length),'CG order or duplicate');
+    await checkImage(page,'#endingCgArt img',current);
+    assert.equal(await page.locator('#storyAdvance').innerText(),'계속하기');
+    assert.equal(await page.locator('#storyStanding').isVisible(),false,'Standing obscures CG');
+    if(reloadAt===shown.length&&!reloaded){
+     const line=await page.locator('#currentLine').innerText();
+     const savedIndex=await page.evaluate(()=>JSON.parse(localStorage.getItem(__release.KEY)).sim.activeEvent.endingReadIndex);
+     assert(Number.isInteger(savedIndex),'CG reading position not saved');
+     await page.reload();await page.waitForFunction(()=>!!window.__release);
+     await page.waitForFunction(()=>!!document.querySelector('#currentLine .bubble[data-ending-cg]'));
+     assert.equal(await page.locator('#currentLine .bubble').getAttribute('data-ending-cg'),current);
+     assert.equal(await page.locator('#currentLine').innerText(),line,'Reading position changed on reload');
+     await checkImage(page,'#endingCgArt img',current);
+     reloaded=true;
+    }
+   }else{
+    assert.equal(await page.locator('#endingCgArt').isVisible(),false,'CG displayed outside partner ending');
+    assert.equal(await page.locator('#endingCgArt img').count(),0);
+   }
+   noPrematureRequests(hits,shown);
+   const advance=page.locator('#storyAdvance');
+   if(await advance.isVisible())await advance.click({timeout:4000});
+   else if(!(await finish.isVisible()))throw Error('No continuation during CG sequence');
+  }
+  assert.deepEqual(shown,order);
+  assert.equal(await page.locator('#endingCgArt').isVisible(),false,'CG did not release career scene');
+  if(reloadAt)assert(reloaded,'Reload checkpoint not tested');
+  assert((await page.locator('#log').innerText()).includes('직업과 자기계발'),'Career ending disappeared');
+  assert.deepEqual(new Set(hits),expectedFiles(order),'All displayed CGs must load');
+ }
+ async function verifyAlbum(page,partners,hits){
+  await page.evaluate(()=>__release.switchTab('album'));
+  await page.locator('#albumEndings').click();await page.locator('#albumFilter').selectOption('all');
+  const records=await page.evaluate(()=>Object.entries(__release.albumData()).filter(([k])=>k.startsWith('ending:cg:')));
+  assert.deepEqual(records.map(([k])=>k.slice('ending:cg:'.length)).sort(),[...partners].sort(),'Only earned CGs may unlock');
+  for(const [key,record] of records){
+   assert(record.pages.some(page=>page.lines.some(([speaker])=>speaker===record.person)),'CG album lost partner dialogue');
+   assert(!JSON.stringify(record).includes('data:image'),'Save contains image payload');
+   const card=page.locator('#albumList .album-card:not(.locked)').filter({hasText:record.title});
+   assert.equal(await card.count(),1,'Individual CG album card missing '+key);
+   await card.click();await checkImage(page,'#albumReplay .ending-cg-figure img',record.person);
+   await page.locator('#albumClose').click();
+  }
+  noPrematureRequests(hits,partners);
+ }
+ // Ten individual endings plus one solo ending. Use both phone orientations.
+ for(const [index,partners] of [...names.map(p=>[p]),[]].entries()){
+  const viewport=index%2===0?{width:390,height:844}:{width:812,height:375};
+  const context=await browser.newContext({viewport});
+  const page=await context.newPage(),errors=[],hits=requestsFor(page);
+  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  try{
+   await openHook(page,html);await startNew(page,'CG 검증');
+   assert.equal(hits.length,0,'CG eagerly loaded before an ending');
+   const order=await seed(page,partners);
+   assert.deepEqual(order,partners);
+   assert.equal(await page.evaluate(()=>Object.keys(__release.albumData()).filter(k=>k.startsWith('ending:cg:')).length),0,'CG unlocked before finishing');
+   await sequence(page,order,hits,0);
+   await verifyEnding(page,'__release',partners);
+   await verifyAlbum(page,partners,hits);
+   assert.deepEqual(errors,[],'Single CG browser error');
+  }finally{await context.close()}
+ }
+ // Ten partners: existing yearPartners order, resume the second CG after reload, then all album cards.
+ {
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage(),errors=[],hits=requestsFor(page);
+  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  try{
+   await openHook(page,html);await startNew(page,'다자연애 CG 검증');
+   const order=await seed(page,names);
+   assert.deepEqual(order,[...names].reverse(),'Existing partner sort order should remain');
+   await sequence(page,order,hits,2);
+   await verifyEnding(page,'__release',names);
+   await verifyAlbum(page,names,hits);
+   assert.deepEqual(errors,[],'Multi CG browser error');
+  }finally{await context.close()}
+ }
+ // Pre-CG actual build: resume an unfinished ending, and migrate a completed ending
+ // into the new album without unlocking other people or embedding images in saves.
+ const old=execFileSync('git',['show',PRE_CG+':index.html'],{encoding:'utf8',maxBuffer:16*1024*1024});
+ for(const completed of [false,true]){
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage(),errors=[],hits=requestsFor(page);
+  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  try{
+   await openHook(page,old,'__oldCg',legacyBindings+',render:renderChoiceEvent','old-cg-test=1');
+   await startNew(page,'기존 엔딩 CG 복구','__oldCg');
+   const partners=[completed?'서이준':'강도윤'];
+   await seed(page,partners,'__oldCg');
+   if(completed)await verifyEnding(page,'__oldCg',partners);
+   assert.equal(hits.length,0,'Old game unexpectedly requested CG');
+   await openHook(page,html);
+   if(completed){
+    assert(await page.locator('#yearFinale').isVisible(),'Completed old ending did not restore');
+    assert.equal(hits.length,0,'Old album migration eagerly loaded images');
+   }else{
+    assert.equal(await page.evaluate(()=>Object.keys(__release.albumData()).filter(k=>k.startsWith('ending:cg:')).length),0,'Unfinished old ending prematurely unlocked CG');
+    await sequence(page,partners,hits,0);
+    await verifyEnding(page,'__release',partners);
+   }
+   await verifyAlbum(page,partners,hits);
+   assert.deepEqual(errors,[],'Pre-CG save restoration error');
+  }finally{await context.close()}
+ }
+ console.log('RELEASE CG: exact ten originals, ten single endings, solo, ten-partner sequence, saved position, actual album and old ending migration passed');
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['legacy-save',legacySave],['multi-play',multiPlay]]){
+  for(const [name,run] of [['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

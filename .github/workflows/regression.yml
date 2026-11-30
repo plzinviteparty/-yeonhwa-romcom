@@ -187,6 +187,37 @@ jobs:
                 return result;
               },{block:recallBlock,defs:memoryLine});
               console.log('Recall sharing selection and record fixtures',JSON.stringify(recallReport));
+              const recallPage=await browser.newPage();
+              const recallErrors=[];
+              recallPage.on('pageerror',e=>recallErrors.push(e.message));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks};})();</script>`)}));
+              await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
+              await recallPage.locator('#birthday').fill('06-02');
+              await recallPage.locator('#start').click();
+              await recallPage.waitForFunction(()=>!!window.__recall);
+              for(let i=0;i<100;i++){
+                let acted=false;
+                for(const selector of ['#introNext','#storyAdvance','#suggest button:visible','#next']){
+                  const b=recallPage.locator(selector).first();
+                  if(await b.count()&&await b.isVisible()&&await b.isEnabled()){await b.click();acted=true;break;}
+                }
+                if(!acted)break;
+              }
+              const rendered=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),p='차유리';
+                v.day=20;v.met[p]=true;v.affection[p]=60;
+                a.remember(p,'recall:shared:06','직접 만든 디자인 작업물을 보여 준다.');
+                a.save();
+                return a.memoryFor(p).facts['recall:shared:06'];
+              });
+              if(!rendered||rendered.day!==20)throw Error('Real game recall record missing');
+              await recallPage.reload();
+              await recallPage.waitForFunction(()=>!!window.__recall);
+              const restored=await recallPage.evaluate(()=>__recall.memoryFor('차유리').facts['recall:shared:06']);
+              if(JSON.stringify(restored)!==JSON.stringify(rendered))throw Error('Recall record reload mismatch');
+              if(recallErrors.length)throw Error(recallErrors.join('\n'));
+              console.log('Real game recall record persisted across reload');
+              await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();
                 const backup=JSON.parse(JSON.stringify(r)),skills={...v.skills},dev=JSON.parse(JSON.stringify(v.development??null)),experience={...v.experience};

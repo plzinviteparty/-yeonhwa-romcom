@@ -412,7 +412,7 @@ function renderDoorVisit(ev){
   o.outcome=outcome;o.finalLabel=choices[key];o.finalReply=reply;
   applyDoorVisitOutcome(ev,outcome);
  }
- $('where').textContent=approach==='inside'?'연화빌라 · 우리 집':'연화빌라 · 복도';
+ $('where').textContent='연화빌라 · 복도';
  $('progress').textContent=repair?'문 앞에서 꺼낸 이야기':worry?'안부를 물으러 온 손님':'보고 싶어서 온 손님';
  add(p,turn%3!==2?spokenCall(p,'npc',day,opening):opening);
  if(!repair&&!worry&&spoke){
@@ -436,7 +436,8 @@ function renderDoorVisit(ev){
   add(p,o.finalReply);
   add('이야기','짧은 인사 뒤에 복도를 따라 발소리가 멀어졌다.');
  }else{
-  add('이야기',approach==='inside'?'현관문을 활짝 열고 안으로 안내했다. 마주 앉으니 복도의 소음이 한결 멀게 들렸다.':'문을 열었다. 우리는 현관 앞에 잠시 마주 섰다.');
+  const entry=add('이야기',approach==='inside'?'현관문을 활짝 열고 안으로 안내했다. 마주 앉으니 복도의 소음이 한결 멀게 들렸다.':'문을 열었다. 우리는 현관 앞에 잠시 마주 섰다.');
+  if(approach==='inside')setLineBackdrop(entry,playerRoomIllustrations[ev.slot??v.slot??0],'연화빌라 · 우리 집');
   if(repair){
    add(p,admission);
    const expected=o.repair,issue=v.couple?.[p]?.issue?.active;

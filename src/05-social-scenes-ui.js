@@ -214,6 +214,11 @@ for(const [person,room] of Object.entries(residentNightRooms)){
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
 }
+function setLineBackdrop(line,id,location){
+ if(id&&sceneIllustrations[id])line.dataset.illustration=id;
+ if(location)line.dataset.location=location;
+ return line;
+}
 function addHomeLightsOut(host=null){
  const id=(residentNightRooms[host]||'player')+'-home-night';
  if(!preloadedNightRooms.has(id)){
@@ -221,7 +226,7 @@ function addHomeLightsOut(host=null){
   const img=new Image();
   img.src=sceneIllustrations[id].file;
  }
- add('이야기','방 안의 불을 껐다.').dataset.illustration=id;
+ setLineBackdrop(add('이야기','방 안의 불을 껐다.'),id,host?host+'의 집':'연화빌라 · 우리 집');
 }
 function storyIllustration(ev,day,slot){
  slot=ev.slot??slot??0;
@@ -243,8 +248,9 @@ function storyIllustration(ev,day,slot){
  }
  const place=ev.venue||practiceScenes[ev.practiceScene?.activity]?.place||ev.place;
  if(dateIllustrations.has(place))return dateIllustrations.get(place);
- const playerRoom=playerRoomIllustrations[slot]||playerRoomIllustrations[0];
- if(ev.doorVisit)return ev.doorVisit.approach==='inside'?playerRoom:indoorIllustration('villaHall',slot);
+ const roomSlot=ev.homeOriginalSlot??slot;
+ const playerRoom=playerRoomIllustrations[roomSlot]||playerRoomIllustrations[0];
+ if(ev.doorVisit)return indoorIllustration('villaHall',slot);
  if(place==='홈데이트'){
   const homeScene=ev.homeScene??(ev.dateEvent&&ev.person&&!platonicOnly(ev.person)?homeDateSceneNumber(ev.person,day):null);
   return homeScene===3?sky:playerRoom;

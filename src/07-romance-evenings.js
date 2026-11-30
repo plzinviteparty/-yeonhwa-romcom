@@ -2386,7 +2386,7 @@ function homeDateCanContinue(ev,p){
 function renderHomeExtension(ev,p){
  const v=initSim(),casual=speechRegisterIndex(p,'player',v.day);
  if(ev.extendedEvening===true){
-  add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.');
+  setLineBackdrop(add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
   return false;
  }
  if(ev.extendedEvening===false||!homeDateCanContinue(ev,p))return false;
@@ -2395,6 +2395,7 @@ function renderHomeExtension(ev,p){
   if(!live())return;
   ev.extendedEvening=true;
   v.running.notes.push(p+'와 홈데이트를 저녁까지 이어 갔다.');
+  ev.homeOriginalSlot??=ev.slot??v.running.slot;
   v.running.slot=3;v.slot=3;ev.slot=3;ev.homeEvening={};
   save();renderChoiceEvent();renderSim();
  });
@@ -2682,7 +2683,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  add('이야기',a[1]);add(p,a[2]);if(ev.answered){add(state.name,ev.selected,true);if(ev.homeTouchText)add('이야기',ev.homeTouchText);if(ev.response)add(p,ev.response);
  if(a[5]&&ev.selected===a[6]&&!romanceBonusFields.some(key=>ev[key])){choiceButton('일정 계속하기',finishEvent);return}
  if((ev.selected===a[3]||ev.homeScene===3)&&!ev.overnight&&!ev.homeEvening?.intimacy?.kiss&&renderHomeExtension(ev,p))return;
- if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.');
+ if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
  if(!ev.homeEvening&&!ev.overnight&&vIsDating(p)&&(ev.selected===a[3]||ev.homeScene===3)){
   const blocked=privateEveningBlock(p,v.day);
   if(blocked)add('시스템',blocked);

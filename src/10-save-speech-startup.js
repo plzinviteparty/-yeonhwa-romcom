@@ -643,6 +643,7 @@ function renderStoryPlayback(){
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
  renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
+ $('storyLocation').textContent=visibleStoryLine?.dataset.location||$('where').textContent;
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();
   if(visibleStoryLine){
@@ -707,6 +708,8 @@ function add(who,text,me=false,typed=false,expression,prepared=false){
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
  const illustration=log.lastElementChild?.dataset.illustration;
  if(illustration)el.dataset.illustration=illustration;
+ const location=log.lastElementChild?.dataset.location;
+ if(location)el.dataset.location=location;
  const affection=who==='시스템'&&String(text).match(/ 호감도 ([+-]\d+)$/);
  if(affection)el.dataset.affection=affection[1];
  el.className='bubble'+(me?' me':'');const title=document.createElement('strong');title.textContent=who;const body=document.createElement('span');body.className='dialogue-text';body.textContent=text;

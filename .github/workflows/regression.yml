@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -350,6 +350,67 @@ jobs:
               await recallPage.waitForFunction(()=>!!window.__recall);
               if(!(await recallPage.evaluate(activities=>activities.every(k=>__recall.professionCount(k)>0),startupActivities)))throw Error('Startup activity records did not persist');
               console.log('Startup preparation activities verified',JSON.stringify(startupActivities));
+              // Existing approved career discovery dialogue must share only when the mentor is present and the player accepts.
+              const discoveryCases=[['바리스타','카페 실습','강도윤'],['제과제빵사','제과제빵 실습','강도윤'],['프로게이머','게임','한시우'],['경찰','공직 시험 준비','정태오'],['일러스트레이터','디자인','차유리'],['애견유치원 선생님','반려견 돌봄 실습','오세린']];
+              const discoveryPassed=[],discoveryFailed=[];
+              for(const [i,c] of discoveryCases.entries()){
+                const [name,activity,p]=c,day=90+i*4;
+                try{
+                  for(const [mentor,accept] of [[false,true],[true,false],[true,true]]){
+                    await recallPage.evaluate(({c,day,mentor})=>{
+                      const [name,activity,p]=c,a=__recall,v=a.v(),r=a.professionRecord(),s=a.socialRecord(p);
+                      v.day=day;v.slot=0;v.activeEvent=null;v.running=null;
+                      v.met[p]=true;v.affection[p]=60;v.talkCount[p]=4;s.contact=mentor;
+                      if(p==='정태오'){delete v.romance[p];Object.assign(a.memoryFor(p).address,{npcSpeech:'존댓말',playerSpeech:'존댓말'});}
+                      r.target=name;r.prepared=false;r.counts[activity]=3;
+                      if(a.developmentProjects[activity]){
+                        a.developmentRecord().counts[activity]=3;
+                        v.experience[activity==='카페 실습'?'카페':activity]=0;
+                      }
+                      if(activity==='반려견 돌봄 실습')r.volunteerDays=[day-3,day-2];
+                      a.professionStoryRecord()[name]=0;
+                      delete a.memoryFor(p).facts['career:shared:'+name];
+                      if(p==='강도윤')for(const n of ['바리스타','제과제빵사'])delete a.memoryFor(p).facts['career:shared:'+n];
+                      s.meetingTalkHistory=(s.meetingTalkHistory||[]).filter(k=>k!=='memory:14');
+                      if(!a.professionDiscoveryGate()||v.activeEvent?.professionStory?.npc!==(mentor?p:null))throw Error('Discovery mentor mismatch');
+                    },{c,day,mentor});
+                    const label=accept?'이 길을 목표로 삼아 보고 싶다':'흥미롭지만 아직 결정하지 않는다';
+                    await recallPage.locator('#suggest').getByText(label,{exact:true}).click({timeout:4000});
+                    const state=await recallPage.evaluate(({c,day})=>{
+                      const [name,activity,p]=c,a=__recall,v=a.v();
+                      const fact=a.memoryFor(p).facts['career:shared:'+name];
+                      const ev={person:p,place:'home',day:day+1};
+                      return {fact,eligible:a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:14')};
+                    },{c,day});
+                    if(!!state.fact!==(mentor&&accept)||state.eligible!==(mentor&&accept))throw Error('False or missing career recall '+JSON.stringify(state));
+                  }
+                  discoveryPassed.push(name);
+                }catch(e){discoveryFailed.push(name+': '+e.message)}
+              }
+              console.log('Career discovery sharing UI',JSON.stringify({passed:discoveryPassed,failed:discoveryFailed}));
+              if(discoveryFailed.length)throw Error(discoveryFailed.join('\n'));
+              const rainResults=await recallPage.evaluate(()=>{
+                const a=__recall,v=a.v(),out=[];
+                for(const [p,id] of [['서이준','10'],['강도윤','13']]){
+                  v.met[p]=true;v.affection[p]=60;v.talkCount[p]=4;
+                  delete v.romance[p];a.socialRecord(p).meetingTalkHistory=[];
+                  const m=a.memoryFor(p),old=m.preferences.seasonHistory;
+                  const wet=Array.from({length:300},(_,i)=>i+50).find(d=>['비','장맛비','소나기'].includes(a.weatherFor(d).name));
+                  const dry=Array.from({length:300},(_,i)=>i+50).find(d=>!['비','장맛비','소나기'].includes(a.weatherFor(d).name));
+                  if(!wet||!dry)throw Error('No weather fixture');
+                  const eligible=(history,day=wet)=>{
+                    m.preferences.seasonHistory=history;
+                    v.day=day;return a.memoryBeatKeys({person:p,place:'home',day},p,a.relationshipVoiceStage(p)).includes('memory:'+id);
+                  };
+                  const summer={id:'summerRain',day:wet-1,choice:0,close:true};
+                  if(eligible([])||eligible([{...summer,close:false}])||eligible([{...summer,close:undefined}])||eligible([{...summer,choice:1}])||eligible([{...summer,day:wet}])||eligible([summer],dry)||!eligible([summer]))throw Error('Summer rain recall condition '+p);
+                  const spring={id:'springRain',day:wet-1,choice:0,close:true};
+                  if(eligible([spring])!==(p==='서이준')||eligible([{...spring,close:false}])||eligible([{...spring,choice:2}]))throw Error('Spring rain recall condition '+p);
+                  m.preferences.seasonHistory=old;out.push(p);
+                }
+                return out;
+              });
+              console.log('Rain recall positive and negative records',JSON.stringify(rainResults));
               await recallPage.close();
               const careerReport=await annual.evaluate(()=>{
                 const api=__annual,c=api.career,v=api.get(),r=c.record();

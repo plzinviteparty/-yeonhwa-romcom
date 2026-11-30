@@ -57,3 +57,5 @@
 2026-12-01: rebuild 46448861035 generated HTML successfully; additional career-discovery UI test failed because its choices remain hidden until preceding story lines are advanced. Test now advances the actual story controls before clicking, with original assertions retained. Also fixed Ijun03: yesterday's home-date film recall requires accepted film activity (new homeMovieDay) or an existing dateHistory with the exact accepted film choice; merely visiting a home, declining the movie, and same-day records cannot trigger it. No old experience is fabricated. Added positive/negative tests. New rebuild and regression pending; no deployment.
 
 2026-12-01: 46449389291 passed career discovery six cases, rain recall and actual Ijun movie acceptance. No new recall dialogue. Startup replacement uses existing Jihan advice and Serin pet combo; other new scenes remain unapproved.
+
+2026-12-01: 선물 확인: giftHistory는 실제 선물명·날짜·반응을 저장하지만 NPC의 착용/사용 여부는 저장하지 않음. 이준02(잘 쓰고 있음)/이준14(커플 아이템 착용 및 placeholder)/도윤03(컵 사용 중) 원문은 삭제하지 않고 실제 사용 장면 연결 전까지 후보 제외. 다른 선물 회상은 기존 반응/기간 조건 유지. 실제 선물 UI 및 개인서사 8종 선택 후 기록/다음날 회상 후보 테스트 추가, CI 대기. 신규 사용 장면과 지문은 사용자 승인 필요.

@@ -514,6 +514,9 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('첫 키스'))return flirtRecord(p).touches.some(x=>x.type==='입맞춤'&&recent(x.day,7,365));
   if(c.includes('첫 손잡'))return flirtRecord(p).touches.some(x=>x.type==='손잡기'&&recent(x.day,1,365));
   if((p==='서이준'&&id==='10')||(p==='강도윤'&&id==='13'))return ['비','장맛비','소나기'].includes(weatherFor(day).name)&&(memoryFor(p).preferences.seasonHistory||[]).some(x=>x.close===true&&recent(x.day,1,365)&&((x.id==='summerRain'&&x.choice===0)||(p==='서이준'&&x.id==='springRain'&&[0,1].includes(x.choice))));
+  // A receipt is not evidence that a gift has subsequently been used or worn.
+  // Keep approved use-specific dialogue dormant until a real scene records its use.
+  if((p==='서이준'&&['02','14'].includes(id))||(p==='강도윤'&&id==='03'))return false;
   if(c.includes('선호 선물'))return gift(true);
   if(c.startsWith('선물 받은')||c.startsWith('선물을 받은'))return gift(false);
   if(p==='서이준'&&id==='06')return recent(z.sharedGameDay);

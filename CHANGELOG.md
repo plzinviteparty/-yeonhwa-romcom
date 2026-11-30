@@ -47,3 +47,5 @@
 2026-12-01: added actual growth-tab profession/field selection, locked option and unlock, save/reload, and legacy schema localStorage reload checks. Previous completed pet route shows legacy completion instead of unmet new requirements; no old achievement lost. Full CI pending.
 
 2026-12-01: startup actual field selection/reload/legacy migration passed 46452427974. User approved all draft solo and combination endings; backed up verbatim and implemented field/partner matching, album keys and future/archive display. New CI pending; no deployment.
+
+2026-12-01: approved startup ending regression 46453786120 passed. Added gift receipt vs actual use guard and direct gift/approved personal story choice regression. New verification pending; no dialogue edits or deployment.

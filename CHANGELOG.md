@@ -59,3 +59,5 @@
 2026-12-01: regression 46457981151 passed. Preserve approved Ijun/Taeo handholding stage directions as narration, correct Ijun action rendering, existing ending normalization and speech agreement dates; prevent false absence on first meeting. New CI pending.
 
 2026-12-01: 46459462192 identified real missing Ijun09 handholding recall: approved condition '처음 손잡은 이후' was not recognized by matcher for '첫 손잡기'. Now both phrases require prior actual handholding; no dialogue changes. Stage-direction UI test retained. Rebuild pending.
+
+2026-12-01: approved recall register counterparts wired; fixed test and album dialogue selectors to .dialogue-text; preserved old offered encounter registers and existing manuscript. Added 40 actual UI variants/reload tests. Full verification required before authorized main merge.

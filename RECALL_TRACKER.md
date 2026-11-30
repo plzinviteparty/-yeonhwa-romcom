@@ -69,3 +69,5 @@
 2026-12-01: drafted ten register counterparts for already approved direct-sharing recalls in data/draft-recall-register-variants.json. Draft only, not loaded. Nine polite scenes need casual counterpart; Taeo08 needs polite counterpart while preserving dating condition. User approval required before integration; no automatic rewriting of approved dialogue. Strengthened absence fixture with actual speech agreement and positive control.
 
 2026-12-01: 46459462192 identified real missing Ijun09 handholding recall: approved condition '처음 손잡은 이후' was not recognized by matcher for '첫 손잡기'. Now both phrases require prior actual handholding; no dialogue changes. Stage-direction UI test retained. Rebuild pending.
+
+2026-12-01: 승인 말투 10종 원문 저장/연결. NPC와 플레이어 각각 독립 적용(혼합 말투 포함), 제시한 선택지의 말투는 저장에 고정. 구 진행의 제시된 대사는 그대로 유지. 태오08 교제 조건 유지. c4ba5c3 표정 span 오검출을 실제 .dialogue-text로 수정; 앨범 로그에도 동일 오류 수정. 실제 화면 40종 검사 추가. CI 대기.

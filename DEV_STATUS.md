@@ -8,7 +8,7 @@
 1. 완료된 회상 공유/진로/창업/선물/서사/홈데이트/화해 테스트 반복 구현 금지. 최신 말투 및 실제 출력 검사 확인.
 2. 창업가 개편: 기존 반려동물 관련 사업가 대체, 총 16종 유지, 지성/사교성, 활동/능력치/자금 평가, 백지한 발견 NPC. 실제 경험에 따라 카페·베이커리(도윤), 반려동물(세린), 게임 스튜디오(이준/시우), 디자인(유리), 댄스 학원(지안), 콘텐츠 제작사(재희), 일반 자영업(지한). 분야와 연인에 따른 복합 엔딩. 기존 지한 조언·세린 복합 엔딩 및 구 세이브 보존. 사용자 승인 완료: 경험 해금 후 직접 선택, 일반 자영업 기본, 활동 3종 각 10회·지성70·사교성40·보유 자금 300만원. 신규 단독 엔딩 6종·복합 엔딩 7종 사용자 승인 완료, 원문 반영·검증 완료. 기존 반려동물 단독/세린 복합 유지.
 3. 날씨/선물/개인서사 → 홈데이트/화해 → 회상 종합 검증 → 이준/태오 말투 → 전체 테스트 → 승인 후 배포.
-4. 신규 회상 반말 대사(특히 시우15)는 별도 승인 필요. 이미 승인한 공유 선택지는 그대로 유지.
+4. 신규 회상 말투 10종 사용자 승인 완료. 각 발화자 합의 말투 독립 적용, 기존 대사/선택 기록 유지. 최신 검증과 배포 전 점검 진행.
 CI: 분할 원본 변경 시 branch-only rebuild로 index.html 자동 생성, 생성 커밋 기준 기존 regression 실행. 원본 push 직후 별도 regression은 HTML 미동기화로 실패할 수 있음. 생성 커밋 테스트 결과를 기준으로 판단.
 ## 이전 진행 기록 (역사 자료; 상단 상태 우선)
 
@@ -63,3 +63,5 @@ CI: branch-only rebuild workflow invokes existing regression on generated commit
 2026-12-01: drafted ten register counterparts for already approved direct-sharing recalls in data/draft-recall-register-variants.json. Draft only, not loaded. Nine polite scenes need casual counterpart; Taeo08 needs polite counterpart while preserving dating condition. User approval required before integration; no automatic rewriting of approved dialogue. Strengthened absence fixture with actual speech agreement and positive control.
 
 2026-12-01: 46459462192 identified real missing Ijun09 handholding recall: approved condition '처음 손잡은 이후' was not recognized by matcher for '첫 손잡기'. Now both phrases require prior actual handholding; no dialogue changes. Stage-direction UI test retained. Rebuild pending.
+
+2026-12-01: c4ba5c3 failed because regression read first span (portrait) rather than actual dialogue; corrected test DOM selectors and same real albumLog bug. User approved 10 register counterparts verbatim, archived data/approved-recall-register-variants.json. Runtime uses independent NPC/player register snapshots; old offered events preserve base wording, Taeo08 still dating-only. 40 actual UI register combinations added, including mid-offer reload. User authorized main merge only after entire requested verification passes (legacy save recovery, credits, actual album unlock, N-dating play). Not merged/deployed. CI pending.

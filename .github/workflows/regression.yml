@@ -190,7 +190,7 @@ jobs:
               const recallPage=await browser.newPage();
               const recallErrors=[];
               recallPage.on('pageerror',e=>recallErrors.push(e.message));
-              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,personalStoryData,giftPrefs,coupleIssueRecord,approvedDailyBeat,flirtRecord,relationshipVoice,formatSpeech,KEY};})();</script>`)}));
+              await recallPage.route('**/index.html?recall-test=1',route=>route.fulfill({contentType:'text/html',body:html.replace(/\}\)\(\);\s*<\/script>/, `window.__recall={v:()=>initSim(),memoryFor,remember,save,render:renderChoiceEvent,beats:approvedMemoryTalks,professionRecord,developmentRecord,developmentProjects,professionCount,recallSharingChoices,memoryBeatKeys,chooseMeetingBeat,relationshipVoices,relationshipVoiceStage,beginDating,dailySpeech,openingAnswerLabel,socialRecord,professionActivity,scheduleGroups,professionDiscoveryGate,professionStoryRecord,weatherFor,homeDateScenes,renderSim,switchTab,professionReady,professionEnding,professionScene,personalStoryData,giftPrefs,coupleIssueRecord,approvedDailyBeat,flirtRecord,relationshipVoice,formatSpeech,albumLog,KEY};})();</script>`)}));
               await recallPage.goto('http://localhost:8765/index.html?recall-test=1');
               await recallPage.locator('#birthday').fill('06-02');
               await recallPage.locator('#start').click();
@@ -332,6 +332,45 @@ jobs:
               }
               console.log('Remaining real sharing and recall UI',JSON.stringify({passed:uiRecallPassed,failed:uiRecallFailures}));
               if(uiRecallFailures.length||recallErrors.length)throw Error([...uiRecallFailures,...recallErrors].join('\n'));
+              // Approved variants are compared against the separately archived manuscript, not generated strings.
+              const registerDraft=JSON.parse(fs.readFileSync('data/approved-recall-register-variants.json','utf8'));
+              const registerPassed=[];
+              for(const [index,variant] of registerDraft.variants.entries()){
+                const {npc:p,id,register}=variant,day=60+index;
+                for(const [npcMode,playerMode] of [['존댓말','존댓말'],['반말','반말'],['반말','존댓말'],['존댓말','반말']]){
+                  const expected=await recallPage.evaluate(({variant,day,npcMode,playerMode})=>{
+                    const a=__recall,v=a.v(),{npc:p,id,register}=variant,r=a.professionRecord(),base=a.beats[p][id];
+                    v.day=day-15;v.romance={};v.conflicts={};v.finished=false;v.running=null;v.activeEvent=null;
+                    a.beginDating(p);v.day=day;v.slot=0;v.affection[p]=65;v.talkCount[p]=4;v.met[p]=true;
+                    const address=a.memoryFor(p).address;Object.assign(address,{offerDay:day-15,npcSpeech:npcMode,playerSpeech:playerMode});
+                    delete address.npcToPlayer;delete address.playerToNpc;
+                    r.target=({'한시우':'게임 개발자','백지한':id==='14'?'교사':null,'임하나':'교사','유지안':'댄서·안무가','공재희':'영상 편집자'})[p]||null;r.prepared=false;
+                    a.socialRecord(p).meetingTalkHistory=[];
+                    const ev={person:p,place:p==='한시우'?'pc':'home',day,slot:0,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};
+                    v.running={plan:['자유외출','휴식','휴식','휴식'],slot:0,notes:[],outing:false};v.activeEvent=ev;
+                    if(!a.memoryBeatKeys(ev,p,a.relationshipVoiceStage(p)).includes('memory:'+id))throw Error('Register recall prerequisite '+p+id);
+                    ev.meetingBeat='memory:'+id;
+                    const n=npcMode===register?variant:base,pc=playerMode===register?variant:base;
+                    const opening=n.opening,label=pc.choices[0].label,reply=n.choices[0].reply.find(x=>x[0]==='npc')[1];
+                    a.render();a.save();
+                    return {opening,label,reply,npcMode,playerMode};
+                  },{variant,day,npcMode,playerMode});
+                  const opening=recallPage.locator('#log .bubble').filter({has:recallPage.locator('strong').filter({hasText:new RegExp('^'+p+'$')})}).locator('.dialogue-text');
+                  if(!(await opening.allTextContents()).includes(expected.opening))throw Error('Register opening mismatch '+p+id+' '+JSON.stringify(expected));
+                  const choice=recallPage.locator('#suggest').getByText(expected.label,{exact:true});
+                  if(!await choice.isVisible())throw Error('Register choice mismatch '+p+id+' '+expected.label);
+                  if(index===0&&npcMode==='반말'&&playerMode==='존댓말'){
+                    await recallPage.reload();
+                    await recallPage.waitForFunction(()=>!!window.__recall);
+                    if(!await choice.isVisible()||!(await opening.allTextContents()).includes(expected.opening))throw Error('Offered register snapshot failed reload');
+                  }
+                  await choice.click({timeout:4000});
+                  if(!(await opening.allTextContents()).includes(expected.reply))throw Error('Register reply mismatch '+p+id+' '+expected.reply);
+                  registerPassed.push(p+id+'/'+npcMode+'/'+playerMode);
+                }
+              }
+              console.log('Approved recall register UI variants',JSON.stringify(registerPassed));
+              await recallPage.evaluate(()=>{const a=__recall,v=a.v();v.romance={};v.conflicts={};v.activeEvent=null;v.running=null;});
               const startupActivities=await recallPage.evaluate(()=>{
                 const a=__recall,v=a.v(),result=[];
                 for(const [activity,skill] of [['창업 공부','지성'],['사업계획서 작성','지성'],['시장 조사','사교성']]){
@@ -661,10 +700,10 @@ jobs:
                   a.render();const b=a.approvedDailyBeat(ev);
                   return {narration:b.beforeOpening,opening:a.dailySpeech(ev,'npc',b.opening,'before'),label:a.openingAnswerLabel(ev,b.choices[0].label),action:!!b.choices[0].action};
                 },{p,id,day});
-                const rows=await recallPage.locator('#log .bubble').evaluateAll(els=>els.map(e=>({speaker:e.querySelector('strong')?.textContent,line:e.querySelector('span')?.textContent})));
+                const rows=await recallPage.locator('#log .bubble').evaluateAll(els=>els.map(e=>({speaker:e.querySelector('strong')?.textContent,line:e.querySelector('.dialogue-text')?.textContent})));
                 if(!rows.some(x=>x.speaker==='이야기'&&x.line===expected.narration)||!rows.some(x=>x.speaker===p&&x.line===expected.opening)||rows.some(x=>x.line?.includes('['+expected.narration+']')))throw Error('Stage direction shown as speech '+p+' '+JSON.stringify(rows));
                 await clickRecallChoice(recallPage,0);
-                const after=await recallPage.locator('#log .bubble').evaluateAll(els=>els.map(e=>({speaker:e.querySelector('strong')?.textContent,line:e.querySelector('span')?.textContent,me:e.classList.contains('me')})));
+                const after=await recallPage.locator('#log .bubble').evaluateAll(els=>els.map(e=>({speaker:e.querySelector('strong')?.textContent,line:e.querySelector('.dialogue-text')?.textContent,me:e.classList.contains('me')})));
                 if(expected.action&&!after.some(x=>x.speaker==='이야기'&&x.line===expected.label&&!x.me))throw Error('Action spoken by player '+p);
               }
               const speechChecks=await recallPage.evaluate(()=>{

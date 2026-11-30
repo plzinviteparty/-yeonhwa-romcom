@@ -563,7 +563,7 @@ function albumPersist(){
 }
 function albumData(){if(!albumCache){try{albumCache=albumMerge(JSON.parse(localStorage.getItem(ALBUMKEY)||'{}'))}catch(e){albumCache={}}}if(state&&albumOwner!==state){albumCache=albumMerge(albumCache,state.album);albumOwner=state;state.album=albumCache;albumPersist()}return albumCache}
 function albumUnlock(category,id,p,title,lines,day=initSim().day){if(!Array.isArray(lines)||!lines.length)return;const a=albumData(),key=category+':'+id;const rec={category,person:p||'',title,pages:[{day,player:state.name,lines}]};const merged=albumMerge(Object.hasOwn(a,key)?{[key]:a[key]}:{},{[key]:rec})[key];if(!merged)return;if(JSON.stringify(a[key])===JSON.stringify(merged))return;a[key]=merged;state.album=a;albumPersist()}
-function albumLog(){return Array.from($('log').querySelectorAll('.bubble')).map(el=>[el.querySelector('strong')?.textContent||'이야기',el.querySelector('span')?.textContent||'']).filter(x=>x[1]&&x[0]!=='시스템')}
+function albumLog(){return Array.from($('log').querySelectorAll('.bubble')).map(el=>[el.querySelector('strong')?.textContent||'이야기',el.querySelector('.dialogue-text')?.textContent||'']).filter(x=>x[1]&&x[0]!=='시스템')}
 const doorVisitTitles={miss:'보고 싶어서 찾아온 날',worry:'안부를 물으러 온 날',repair:'먼저 내 문을 두드린 날'};
 function applyDoorVisitOutcome(ev,outcome){
  const o=ev.doorVisit,p=ev.person,v=initSim(),day=ev.day;

@@ -1,7 +1,7 @@
 name: Browser regression
 on:
   push:
-    branches: [main]
+    branches: [main, memory-recall-phase4]
   workflow_dispatch:
 permissions:
   contents: read

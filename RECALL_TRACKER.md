@@ -65,3 +65,5 @@
 2026-12-01: 시우 첫 만남 회상 원문 복구(ID16). 게임 개발 회상 ID15와 분리하여 기존 ID15 저장/기록은 그대로 유지. 과거 ID15 기록의 어느 대사인지 구분할 수 없는 저장은 추정 변경하지 않음. 이준04/08·시우05 완독 이후 조건은 완료 기록일이 실제 이전 날짜여야 함. 검사 추가.
 
 2026-12-01: 46457981151 선물 9·개인서사 8·홈데이트 9·화해 10 및 시우 첫 만남/완독 회귀 성공. 이준09·태오07 승인 지문을 대사와 분리, 이준 손잡기 행동 선택을 지문으로 표시. 이미 승인된 ~하더라 규칙 적용, 말 놓기 합의 전 날짜와 첫 만남 부재 기록 0 구분. 새 UI 검사 대기.
+
+2026-12-01: drafted ten register counterparts for already approved direct-sharing recalls in data/draft-recall-register-variants.json. Draft only, not loaded. Nine polite scenes need casual counterpart; Taeo08 needs polite counterpart while preserving dating condition. User approval required before integration; no automatic rewriting of approved dialogue. Strengthened absence fixture with actual speech agreement and positive control.

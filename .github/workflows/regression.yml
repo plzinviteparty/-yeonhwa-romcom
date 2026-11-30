@@ -681,9 +681,10 @@ jobs:
                 if(a.relationshipVoice(p,'steady')!==a.relationshipVoices[p][8])throw Error('Ordinary voice ignores speech agreement date');
                 v.day=day;
                 if(a.relationshipVoice(p,'steady')!==a.relationshipVoices[p][9])throw Error('Ordinary voice ignores speech agreement');
-                const old=v.day;v.day=7;a.coupleIssueRecord(p).active=null;
+                const old=v.day;v.day=7;a.coupleIssueRecord(p).active=null;Object.assign(a.memoryFor(p).address,{offerDay:2,npcSpeech:'반말',playerSpeech:'반말'});
                 const noMeeting=a.memoryBeatKeys({person:p,place:'home',day:7,previousMeetingDay:0},p,'early').includes('memory:10');
                 if(noMeeting)throw Error('Unrecorded first meeting treated as absence');
+                if(!a.memoryBeatKeys({person:p,place:'home',day:7,previousMeetingDay:3},p,'early').includes('memory:10'))throw Error('Absence fixture lacks genuine positive control');
                 v.day=old;
                 return {polite,casual};
               });

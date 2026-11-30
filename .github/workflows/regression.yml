@@ -221,7 +221,7 @@ jobs:
               const share=await recallPage.evaluate(()=>{
                 const a=__recall,v=a.v(),p='차유리';
                 delete a.memoryFor(p).facts['recall:shared:06'];
-                v.day=20;v.met[p]=true;v.affection[p]=60;
+                v.day=20;v.met[p]=true;v.affection[p]=60;v.talkCount[p]=4;
                 a.professionRecord().counts['디자인']=3;
                 if(a.developmentProjects['디자인'])a.developmentRecord().counts['디자인']=3;
                 v.activeEvent={person:p,place:'home',day:20,description:'',voiceMoment:a.relationshipVoices[p][0],answered:false};

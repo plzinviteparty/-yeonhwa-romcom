@@ -268,3 +268,10 @@
 #storyScene.ending-cg-active #currentLine{min-height:calc(4rem + 34px)}
 #game #storyScene.ending-cg-active #storyAdvance{position:static;transform:none;align-self:center;margin:0;width:min(100%,14rem)}
 #albumReplay .ending-cg-figure{margin:0 0 12px}
+
+/* Monthly planner */
+.month-nav{display:flex;align-items:center;gap:.45rem;margin:.8rem 0}.month-nav strong{flex:1;text-align:center;font-size:1.1rem}.month-nav button{width:auto;min-width:2.1rem;padding:.45rem .7rem;margin:0}
+.month-grid{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}.month-weekday{text-align:center;font-size:.73rem;color:#617469;padding:.35rem 0}
+.month-day{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;min-height:6.15rem;max-width:100%;margin:0;padding:.28rem .24rem;text-align:left;background:#f6f5ef;color:#35473b;border:1px solid #e1e5da;border-radius:7px;overflow:hidden}.month-day.today{border-color:#5b9674;background:#eaf4e9}.month-day.selected{outline:2px solid #50785c;outline-offset:-2px;background:#e1eee4}.month-day.copy-target{outline:2px solid #b87998;outline-offset:-2px;background:#f6e3eb}.month-day.completed{opacity:.6}.month-number{font-size:.9rem;line-height:1.1}.month-mark,.month-booking,.month-special,.month-activity{display:block;width:100%;font-size:.67rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.month-mark{color:#59725f}.month-booking{color:#944b6b;font-weight:700}.month-special{color:#8c652c}.month-activity{color:#49584a}.month-blank{min-height:1rem}
+.month-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.55rem 0}.month-actions button{width:100%;margin:0;padding:.55rem .4rem;font-size:.83rem;white-space:normal}.month-actions button[hidden]{display:none}
+@media(max-width:450px){.month-grid{gap:2px}.month-day{min-height:5.8rem;padding:.2rem .12rem;border-radius:5px}.month-activity,.month-mark,.month-booking,.month-special{font-size:.61rem}.month-number{font-size:.81rem}}

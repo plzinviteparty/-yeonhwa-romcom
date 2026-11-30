@@ -534,10 +534,32 @@ async function screenshotFixes(browser,html){
  }finally{await context.close();}
 }
 
+
+async function monthlyPlannerPlay(browser,html){
+ const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
+ try{
+  await openHook(page,html,'__month',bindings+',planFor,personalPlan,monthSpan,monthAuto,monthSource,monthCopy,monthRecommend,recordMonthPlan,selectMonthOuting,leaveBook,fixedActivity,bookingOccupies,syncSchedule');
+  await startNew(page,'월간 일정 검사','__month');
+  await page.evaluate(()=>{const a=__month,v=a.v();v.day=2;v.activeEvent=null;v.running=null;v.weekPlans={};v.datePlans={};a.root().job='기타';a.save();a.switchTab('planner');});await dismissNotices(page);
+  assert.equal(await page.locator('#monthTitle').textContent(),'3월 · 봄');assert.equal(await page.locator('#weekPreview button[data-day]').count(),31);assert(await page.locator('#weekPreview button[data-day="1"]').isDisabled());
+  await page.locator('#weekPreview button[data-day="3"]').click();await page.locator('#schedule select').nth(0).selectOption('생활·휴식');await page.locator('#schedule select').nth(1).selectOption('요리');await page.locator('#copyPick').click();await page.locator('#weekPreview button[data-day="10"]').click();await page.locator('#weekPreview button[data-day="17"]').click();await page.locator('#applyCopyDays').click();
+  assert(await page.evaluate(()=>__month.v().weekPlans[10][0]==='요리'&&__month.v().weekPlans[17][0]==='요리'));
+  await page.locator('#weekPreview button[data-day="10"]').click();await page.locator('#lockPlanDay').click();
+  const before=await page.evaluate(()=>{const a=__month,v=a.v();v.datePlans[12]={slot:2,p:'강도윤',venue:'디저트 투어'};v.weekPlans[12]=['공부','휴식','글쓰기','휴식'];a.syncSchedule();return JSON.stringify(v.weekPlans[10]);});
+  await page.locator('#weekPreview button[data-day="3"]').click();await page.locator('#copyWeekday').click();assert.equal(await page.evaluate(()=>JSON.stringify(__month.v().weekPlans[10])),before);
+  await page.locator('#autoMode').selectOption('social');await page.locator('#autoMonth').click();
+  const result=await page.evaluate(()=>{const a=__month,v=a.v();return {plans:Object.keys(v.weekPlans).length,booking:v.datePlans[12],protected:v.weekPlans[12],hints:Object.values(v.plannerOutings||{}).flatMap(x=>Object.values(x)).map(x=>x.person),locked:v.plannerLockedDays[10],span:a.monthSpan(11)};});
+  assert(result.plans>=29);assert.equal(result.booking.p,'강도윤');assert.deepEqual(result.protected,['공부','휴식','글쓰기','휴식']);assert(result.locked);assert(new Set(result.hints).size>=5);assert.deepEqual(result.span,[338,365]);
+  await page.locator('#monthNext').click();assert.equal(await page.locator('#monthTitle').textContent(),'4월 · 봄');assert.equal(await page.locator('#weekPreview button[data-day]').count(),30);await page.locator('#copyPreviousMonth').click();assert(await page.evaluate(()=>!!__month.v().weekPlans[32]));
+  await page.reload();await page.waitForFunction(()=>!!window.__month);assert(await page.evaluate(()=>!!__month.v().plannerLockedDays[10]&&!!__month.v().weekPlans[32]&&__month.v().datePlans[12].p==='강도윤'));
+  const protectedSlots=await page.evaluate(()=>{const a=__month,v=a.v();a.root().job='회사원';v.day=2;v.running=null;v.activeEvent=null;v.weekPlans[4]=['공부','공부','공부','휴식'];v.datePlans[4]={p:'강도윤',slot:3,venue:'디저트 투어'};const count=a.monthCopy(v,[[4,['요리','요리','요리','요리']]]);return {count,plan:v.weekPlans[4],date:v.datePlans[4]};});assert.equal(protectedSlots.count,0);assert.deepEqual(protectedSlots.plan,['공부','공부','공부','휴식']);assert.equal(protectedSlots.date.slot,3);
+  console.log('RELEASE MONTH: calendar, multi-date and weekday copy, locks, diversified autofill, bookings, next month and persistence passed');
+ }finally{await context.close();}
+}
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

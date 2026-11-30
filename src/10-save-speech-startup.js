@@ -513,7 +513,10 @@ function withAddress(line,name,p,side){
    });
   }
   if(stem!==name){
-   const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\  return body;
+   const escaped=name.replace(/[.*+?^}()|[\]\\]/g,'\\$&');
+   body=body.replace(new RegExp('(?<![가-힣])'+escaped+'(에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께)(?![가-힣])','g'),(_,particle)=>stem+((particle==='이랑'||particle==='랑')?(hasFinal?'이랑':'랑'):(particles[particle]||particle)));
+  }
+  return body;
  });
 }
 function addressAvailableInEvent');

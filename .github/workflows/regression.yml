@@ -204,9 +204,19 @@ jobs:
                 if(!acted)break;
               }
               // The visual novel hides choices until all preceding lines are read.
+              async function dismissHelp(page){
+                const dialog=page.locator('#helpDialog[open]');
+                if(await dialog.count()){
+                  const close=dialog.getByRole('button',{name:'닫기',exact:true});
+                  if(await close.count())await close.click();
+                  else await page.keyboard.press('Escape');
+                  await dialog.waitFor({state:'hidden'});
+                }
+              }
               async function clickAssessmentChoice(label){
                 const button=assessmentPage.getByRole('button',{name:label,exact:true});
                 for(let i=0;i<100;i++){
+                  await dismissHelp(assessmentPage);
                   if(await button.isVisible()&&await button.isEnabled()){
                     await button.click();return;
                   }
@@ -250,6 +260,7 @@ jobs:
               for(let i=0;i<6000;i++){
                 result=await annual.evaluate(()=>{const v=__annual.get();return {day:v.day,finished:!!v.finished,active:!!v.activeEvent,keys:Object.keys(v.activeEvent||{}),running:!!v.running,outing:!!v.running?.outing}});
                 if(result.finished)break;
+                await dismissHelp(annual);
                 if(result.active){
                   if(result.keys.includes('scheduleResult')){await annual.evaluate(()=>__annual.finish());continue;}
                   let acted=false;

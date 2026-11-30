@@ -456,6 +456,7 @@ function recordRecallSharing(ev,label,direction){
  const definition=recallSharingOptions.find(x=>x.npc===ev.person&&x.recall===direction.slice(13));
  if(definition?.action)ev.recallSharingNarration=definition.narration;
  remember(ev.person,'recall:shared:'+direction.slice(13),label);
+ if(ev.person==='유지안'&&direction==='recall-share:14')remember(ev.person,'recall:dance:count',String(professionCount('댄스 연습')));
  return true;
 }
 function memoryBeatKeys(ev,p,stage){
@@ -477,9 +478,16 @@ function memoryBeatKeys(ev,p,stage){
   if(c.includes('PC방 또는 빌라')&&!['pc','home'].includes(ev.place))return false;
   const sharedCareer=(names)=>names.some(name=>facts.some(([key,x])=>key==='career:shared:'+name&&recent(x.day,1,365)));
   if(id==='07'&&p==='서이준')return fact('career:failure:shared',1,365);
+  const target=professionRecord().target;
+  if(p==='백지한'&&id==='14')return fact('recall:shared:14',1,365)&&!!(target&&professionRoutes[target]&&!professionRecord().prepared&&professionCount(professionRoutes[target][0])>0);
+  if(p==='임하나'&&id==='14')return fact('recall:shared:14',1,365)&&['경찰','교사','물리치료사'].includes(target)&&!professionRecord().prepared&&professionCount(professionRoutes[target][0])>0;
+  if(p==='유지안'&&id==='14'){
+   const count=memoryFor(p).facts?.['recall:dance:count'];
+   return fact('recall:shared:14',1,365)&&target==='댄서·안무가'&&!!count&&Number.isFinite(Number(count.detail))&&professionCount('댄스 연습')>Number(count.detail);
+  }
   if(recallSharingOptions.some(x=>x.npc===p&&x.recall===id)&&p!=='한시우')return fact('recall:shared:'+id,1,365);
-  if(id==='14'&&p==='강도윤')return sharedCareer(['바리스타','제과제빵사']);
-  if(id==='14'&&p==='한시우')return sharedCareer(['프로게이머'])||fact('recall:shared:14',1,365);
+  if(id==='14'&&p==='강도윤')return (sharedCareer(['바리스타'])&&professionCount('카페 실습')>0)||(sharedCareer(['제과제빵사'])&&professionCount('제과제빵 실습')>0);
+  if(id==='14'&&p==='한시우')return sharedCareer(['프로게이머'])||(fact('recall:shared:14',1,365)&&target==='게임 개발자'&&professionCount('게임')>0);
   if(id==='14'&&p==='정태오')return sharedCareer(['경찰']);
   if(id==='14'&&p==='차유리')return sharedCareer(['일러스트레이터']);
   if(id==='14'&&p==='오세린')return sharedCareer(['애견유치원 선생님'])&&professionCount('반려견 돌봄 실습')>0;

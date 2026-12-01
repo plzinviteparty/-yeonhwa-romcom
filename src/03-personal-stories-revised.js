@@ -56,7 +56,7 @@ function revisedNarration(line,age=Number(state.age),close=p=>relationshipTier(p
  // Explicit parenthesized placeholders are not allowed in rendered narration.
  return line.replace(/([가-힣]+)(이\(가\)|은\(는\)|을\(를\)|과\(와\))/g,(_,word,part)=>word+revisedParticle(word,part[0]));
 }
-function revisedStoryCasual(p,side,day){const a=state.sim.relationshipMemory?.[p]?.address||{};const mode=side==='npc'?a.npcSpeech:a.playerSpeech;return mode==='반말'||mode==='혼용'&&day%2===0;}
+function revisedStoryCasual(p,side,day){return !!speechRegisterIndex(p,side,day)}
 function revisedStoryAddress(p,side,line,day,casual){
  const base=side==='player'?p.slice(1):String(state.name||'');if(!base)return line;
  const age=Number(state.age),familiar=Number.isFinite(age)&&(side==='player'?npcProfiles[p].age<=age:npcProfiles[p].age>=age)&&relationshipTier(p)>=2;
@@ -101,18 +101,20 @@ function revisedStorySpeech(ev,who,line,fixed=false){
 }
 function revisedStoryFixed(s,i,rows){
  const [who,line]=rows[i];if(who!==s.p)return false;
+ // Positional exceptions refer to the opening, never the answer or closing rows.
+ const opening=rows===s.lead;
  // Phone and on-duty speech stays addressed to its actual recipient, not the player.
- if(s.id==='02-01'&&i<3||s.id==='03-01'&&i<3||s.id==='09-02'&&i<3)return true;
+ if(opening&&['02-01','03-01','09-02'].includes(s.id)&&i<3)return true;
  if(s.id==='02-03'&&/^(네, 아버지|아, 형님도|아뇨, 괜찮아요\. 그럼 다음에)/.test(line))return true;
  if(s.id==='02-07'&&/^(네, 태오 형|아뇨\. 얼마 안 샀어요|……네\. 영수증)/.test(line))return true;
  if(s.id==='02-05'&&/^(모카야|미안해\. 집에|야, 너는 아빠|으악! 알았어)/.test(line))return true;
- if(s.id==='04-01'&&i<10)return true;
+ if(opening&&s.id==='04-01'&&i<10)return true;
  if(s.id==='04-02'&&/^(도윤아|급여량|……영수증|혼내는 게|……도윤아)/.test(line))return true;
  if(s.id==='04-03'&&/^(예, 선배님|그렇습니까\. 잘 해결)/.test(line))return true;
  if(s.id==='04-04'&&/^(……안녕하십니까|예\. 들어가십시오)/.test(line))return true;
  if(s.id==='04-08'&&/^(제가 운전해도|……그럼 부탁|왜 그러냐|운전은 잘 부탁|……그래\. 고맙다)/.test(line))return true;
- if(s.id==='05-03'&&i<9||s.id==='05-04'&&/^(네, 오랜만입니다|아뇨\. 저는 지금 하는 일이|하하\. 좋게 봐)/.test(line))return true;
- if(s.id==='08-02'&&i<5)return true;
+ if(opening&&s.id==='05-03'&&i<9||s.id==='05-04'&&/^(네, 오랜만입니다|아뇨\. 저는 지금 하는 일이|하하\. 좋게 봐)/.test(line))return true;
+ if(opening&&s.id==='08-02'&&i<5)return true;
  if(s.id==='10-03'&&/^(할머니~|웅\. 밥 먹었지|알겠어\. 조금만 기다려)/.test(line))return true;
  return false;
 }

@@ -913,10 +913,78 @@ async function outingContinuityPlay(browser,html){
  }finally{await context.close()}
 }
 
+async function relationshipCorrectionsPlay(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ const api=bindings+',phoneData,jealousPhoneScript,npcAutonomyVoices,npcVenueOfferLine,acceptNpcOffer,dateBookingSlots,homeAffectionScene,touchContext,revisedStoryById,revisedStorySpeech,revisedStoryRows,withAddress,thread:p=>{phoneSelected=p;switchTab("phone");renderPhone()}';
+ try{
+  await openHook(page,html,'__rel',api);await startNew(page,'김연화','__rel');
+  const labels=await page.evaluate(()=>{
+   const a=__rel,v=a.v(),p='서이준',f=a.flirtRecord(p);
+   f.touches.push({day:90,type:'손잡기',scene:'home2'});v.day=Array.from({length:10},(_,i)=>120+i).find(d=>!a.touchContext(p,d).tired);v.slot=1;
+   v.romance[p]='dating';const cached=a.homeAffectionScene(p,f);v.romance[p]='none';
+   v.activeEvent={person:p,day:v.day,slot:1,place:'home',venue:'홈데이트',homeScene:4,dateEvent:true,description:'',homeAffection:cached,dateSpark:null};
+   a.save();return [cached[5],a.homeAffectionScene(p,f)[5]];
+  });
+  assert.deepEqual(labels,['입맞춤','손잡기']);
+  await page.reload();await page.waitForFunction(()=>window.__rel&&__rel.v().activeEvent.homeAffection?.[5]==='손잡기');
+  assert.doesNotMatch(await page.locator('#log').textContent(),/입 맞|입맞춤|입술/);
+  await clickChoice(page,0);
+  assert.doesNotMatch(await page.locator('#log').textContent(),/입 맞|입맞춤|입술/);
+  assert.equal(await page.evaluate(()=>__rel.flirtRecord('서이준').touches.at(-1).type),'손잡기');
+  const stories=await page.evaluate(()=>{
+   const a=__rel,v=a.v(),p='오세린',s=a.revisedStoryById['08-02'];
+   Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'존댓말',playerToNpc:'언니',offerDay:30});
+   v.activeEvent={person:p,day:v.day,slot:2,place:'clinic',personalStory:{richId:s.id,step:1,options:[]},description:'',answered:true,richChoice:'B'};
+   a.render();return document.querySelector('#log').textContent;
+  });
+  assert.match(stories,/푹 쉬게 해 주세요/);
+  assert.match(stories,/언니는 상대가 편해질 때까지 기다려 주는 사람이네요/);
+  assert.match(stories,/으음, 되도록 그러려고 해\./);assert.match(stories,/나 역시 누군가가 내 마음을 재촉하는 건 싫거든\./);
+  const seen=await page.evaluate(()=>{
+   const a=__rel,v=a.v();v.day=145;v.activeEvent=null;v.running=null;
+   for(const p of ['서이준','임하나','유지안','공재희','한시우']){
+    a.socialRecord(p).contact=true;
+    Object.assign(a.memoryFor(p).address,{offerDay:90,playerSpeech:'반말',npcSpeech:'반말',playerToNpc:p==='서이준'?'오빠':'언니'});
+    const person='강도윤',s=a.jealousPhoneScript(p,{person,source:'heard',witness:'한시우'});
+    s[0]=s[0].replace('강도윤과','강도윤와');
+    if(p==='유지안')s[2]='다음엔 지안 씨랑 놀아요.';
+    a.phoneData().threads[p]=[{day:140,contextKey:'jealous:139',script:s}];
+   }
+   a.thread('서이준');a.save();
+   return [a.jealousPhoneScript('공재희',{source:'seen',person:'강도윤'})[0],a.jealousPhoneScript('유지안',{source:'heard',witness:'임하나',person:'한시우'})[0],a.withAddress('이준 씨와도','선배님','서이준','player')];
+  });
+  assert.deepEqual(seen,['지난번 강도윤과 함께 있는 모습을 봤어요.','임하나에게 한시우와 만났다는 이야기를 들었어요.','선배님과도']);
+  const thread=page.locator('#phoneThread'),body=()=>thread.textContent();
+  assert.match(await body(),/강도윤과 만났다는/);assert.match(await body(),/……아니, 뭐/);
+  await thread.getByRole('button',{name:'오빠와도 둘이 만나고 싶어.'}).click();
+  await page.evaluate(()=>__rel.thread('임하나'));
+  assert.match(await body(),/요즘 다른 사람이랑도 자주 만나는 것 같아서\. ……나도 다음에 같이 나가고 싶어\./);
+  await page.evaluate(()=>__rel.thread('유지안'));
+  await thread.getByRole('button',{name:'다음엔 우리 둘이 놀자.'}).click();
+  assert.match(await body(),/다음엔 우리 둘이 놀자/);
+  await page.evaluate(()=>{
+   const a=__rel,p='한시우',v=a.v(),day=Array.from({length:14},(_,i)=>v.day+i+1).find(d=>a.dateBookingSlots(p,d).length&&!a.touchContext(p,d).tired&&!a.touchContext(p,v.day).conflicted);
+   if(!day)throw Error('No available date');
+   a.phoneData().threads[p]=[{day:v.day,npcOffer:{day,venue:'영화관'},npcLine:a.npcAutonomyVoices[p][1]}];a.thread(p);
+  });
+  assert.match(await body(),/보고 싶은 영화 생겼어! 같이 보러 갈래\?/);assert.doesNotMatch(await body(),/보드게임/);
+  await thread.getByRole('button',{name:/그날 만나/}).click();
+  assert.match(await body(),/콜! 그날 영화관에서 봐\./);
+  const venue=await page.evaluate(()=>{
+   const a=__rel,p='한시우',m=a.phoneData().threads[p][0],venue=a.dateBook()[m.npcOffer.day]?.venue;
+   m.offerReply=a.npcAutonomyVoices[p][3];a.save();a.thread(p);
+   return [venue,a.npcVenueOfferLine(p,'보드게임 카페'),a.npcVenueOfferLine(p,'보드게임 카페',true)];
+  });
+  assert.match(await body(),/콜! 그날 영화관에서 봐\./);
+  assert.equal(venue[0],'영화관');assert.match(venue[1],/보드게임/);assert.match(venue[2],/게임 설명/);
+  console.log('RELEASE RELATIONSHIPS: nonpartner and partner home touch, restored scenes, Serin speech, jealousy texts and Siwoo venue passed');
+ }finally{await context.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

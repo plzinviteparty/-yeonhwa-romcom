@@ -2692,6 +2692,17 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
    return;
   }
  }
+ // A pending fourth visit from an older save may have cached a kiss before dating.
+ if(ev.homeScene===4&&!vIsDating(p)&&ev.homeAffection?.[5]==='입맞춤'){
+  if(ev.answered){
+   // Resume an already settled choice without replaying the kiss or awarding a replacement action.
+   $('progress').textContent='홈데이트 · '+ev.homeAffection[0];
+   add('이야기',homeDateAffection[p][1]);
+   choiceButton('일정 계속하기',finishEvent);
+   return;
+  }
+  delete ev.homeAffection;
+ }
  const a=ev.homeScene===5?(ev.homeFarewell||(ev.homeFarewell=homeFarewellScene(p,f))):ev.homeScene===4?(ev.homeAffection||(ev.homeContext=touchContext(p,ev.day||v.day),ev.homeAffection=ev.homeContext.tired||ev.homeContext.conflicted||relationshipBoundaryLine(p,v.day)?homeQuietScene(p,ev.homeContext):homeAffectionScene(p,f),save(),ev.homeAffection)):ev.homeScene===3?homeDateVisit[p]:ev.homeScene===2?homeDateNear[p]:homeDateScenes[p];
  if(!ev.answered&&ev.homeScene===4&&p==='서이준'&&a[2]==='……아까부터 신경 쓰이는 게 있는데. 입 맞춰 봐도 돼요?'){
   a[1]=homeRomanceAfter[p][0];a[2]=homeRomanceAfter[p][1];
@@ -2709,7 +2720,8 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
   if(blocked)add('시스템',blocked);
   else if((ev.slot??v.running?.slot)<3&&ev.extendedEvening==null)add('시스템','둘 중 한 사람에게 남은 일정이 있어요. 밤까지 함께하고 싶은 날에는 저녁 홈데이트를 잡아 보세요.');
  }
- if(renderEveningHomeDate(ev,p))return;if(ev.homeScene===4&&ev.homeTouchText&&a[5]!=='손잡기'){const z=homeRomanceAfter[p];add('이야기',z[2]);add(p,z[3]);if(!ev.homeAfter){choiceButton('조금 더 함께 시간을 보낸다',()=>{ev.homeAfter=true;remember(p,'home:afterglow',z[4]);save();renderChoiceEvent()});return}add(p,z[4]);if(renderPlayerTouch(ev,p))return}if(renderPartnerComfort(ev,p))return;if(renderCoupleDate(ev,p))return;if(renderLoverAffection(ev,p))return;if(renderRelationshipTouch(ev,p))return;if(renderCoupleHabit(ev,p))return;if(renderPlayfulCouple(ev,p))return;coupleHabitRecall(ev,p);if(renderSensoryRomance(ev,p))return;if(keepsakeHomeOffer(ev,p))return;if(ev.homeEvening===undefined&&renderOvernight(ev,p,ev.selected===a[3]||ev.homeScene===3))return;if(!ev.pairItemQuestion&&renderSouvenirReaction(ev,p,ev.homeScene===3?'outing':'home'))return;choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,warm] of [[a[3],a[4],true],[a[6]||'오늘은 편하게 쉬다 가요.',a[7]||individualReplies[p][0],false]])choiceButton(label,()=>{if(ev.answered)return;
+ if(vIsDating(p)&&renderEveningHomeDate(ev,p))return;if(ev.homeScene===4&&ev.homeTouchText&&a[5]!=='손잡기'&&(a[5]!=='입맞춤'||vIsDating(p))){const z=homeRomanceAfter[p];add('이야기',z[2]);add(p,z[3]);if(!ev.homeAfter){choiceButton('조금 더 함께 시간을 보낸다',()=>{ev.homeAfter=true;remember(p,'home:afterglow',z[4]);save();renderChoiceEvent()});return}add(p,z[4]);if(renderPlayerTouch(ev,p))return}if(renderPartnerComfort(ev,p))return;if(renderCoupleDate(ev,p))return;if(renderLoverAffection(ev,p))return;if(renderRelationshipTouch(ev,p))return;if(renderCoupleHabit(ev,p))return;if(renderPlayfulCouple(ev,p))return;coupleHabitRecall(ev,p);if(renderSensoryRomance(ev,p))return;if(keepsakeHomeOffer(ev,p))return;if(ev.homeEvening===undefined&&renderOvernight(ev,p,ev.selected===a[3]||ev.homeScene===3))return;if(!ev.pairItemQuestion&&renderSouvenirReaction(ev,p,ev.homeScene===3?'outing':'home'))return;choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,warm] of [[a[3],a[4],true],[a[6]||'오늘은 편하게 쉬다 가요.',a[7]||individualReplies[p][0],false]])choiceButton(label,()=>{if(v.activeEvent!==ev||ev.answered)return;
+ if(a[5]==='입맞춤'&&!vIsDating(p)){renderChoiceEvent();return}
  const eveningSlot=ev.slot??v.running?.slot;
  ev.homeEvening=(warm||ev.homeScene===3)&&eveningSlot===3&&v.running?.slot===3&&privateEveningReady(p,v.day)?{}:null;
  const chooseKiss=ev.homeEvening&&warm&&ev.homeScene===4&&a[5]==='입맞춤';
@@ -3306,7 +3318,24 @@ function npcDateFree(p,day){return dateSlot(p,day)!==null&&![299,300,365].includ
 function jointDateFree(p,day,now){return day>now&&!touchContext(p,day).tired&&dateBookingSlots(p,day).length>0}
 function nextJointDate(p,now,exclude=0){for(let d=now+1;d<=Math.min(365,now+14);d++)if(d!==exclude&&jointDateFree(p,d,now))return d;return null}
 function npcChosenVenue(p){const a=npcAutonomyVoices[p],h=dateHistory(p),last=h[h.length-1]?.venue,choices=[a[0],...extraDatePlaces[p],dateLines[p][0]].filter((x,i,all)=>all.indexOf(x)===i);if(p==='임하나'&&relationshipRecall(p,initSim().day+1).kind===0&&last!=='서점')return '서점';return choices.find(x=>x!==last)||choices[0]}
-function makeNpcOffer(p,day,t){const v=initSim(),soc=socialRecord(p),c=touchContext(p,day);if(platonicOnly(p))return null;if(day<7||day>=350||relationshipTier(p)<2||soc.interest<3||c.conflicted||c.tired||Object.entries(dateBook()).some(([d,b])=>Number(d)>day&&b.p===p)||t.some(m=>m.npcOffer&&!m.reply)||day-(soc.lastNpcOffer||0)<14)return null;const next=nextJointDate(p,day);if(!next)return null;const learned=relationshipRecall(p,day);const chance=p==='임하나'&&learned.kind===0?.5:p==='백지한'||p==='유지안'||p==='공재희'?.35:.22;if(Math.random()>=chance)return null;soc.lastNpcOffer=day;return {day,npcOffer:{day:next,venue:npcChosenVenue(p)},npcLine:npcAutonomyVoices[p][1]}}
+function npcVenueOfferLine(p,venue,accept=false){
+ const voice=npcAutonomyVoices[p];
+ if(venue===voice[0])return voice[accept?3:1];
+ if(p==='한시우'&&venue==='영화관'&&approvedPhoneLines[p]?.movieInvite){
+  return approvedPhoneLines[p][accept?'movieAccept':'movieInvite'][0];
+ }
+ return accept?'좋아요. 그날 봐요.':'다음에 같이 갈래요?';
+}
+function savedNpcOfferOpening(p,m){
+ const voice=npcAutonomyVoices[p],o=m.npcOffer;
+ if(o.venue===voice[0]||m.npcLine!==voice[1])return m.calledOpening??m.npcLine;
+ const line=npcVenueOfferLine(p,o.venue);
+ if(!m.calledOpening)return line;
+ const mode=phoneSpeechMode(p,m,'npc'),spoken=t=>formatSpeech(p,t,'npc',mode,m.day);
+ const old=spoken(m.npcLine);
+ return m.calledOpening.includes(old)?m.calledOpening.replace(old,()=>spoken(line)):spoken(line);
+}
+function makeNpcOffer(p,day,t){const v=initSim(),soc=socialRecord(p),c=touchContext(p,day);if(platonicOnly(p))return null;if(day<7||day>=350||relationshipTier(p)<2||soc.interest<3||c.conflicted||c.tired||Object.entries(dateBook()).some(([d,b])=>Number(d)>day&&b.p===p)||t.some(m=>m.npcOffer&&!m.reply)||day-(soc.lastNpcOffer||0)<14)return null;const next=nextJointDate(p,day);if(!next)return null;const learned=relationshipRecall(p,day);const chance=p==='임하나'&&learned.kind===0?.5:p==='백지한'||p==='유지안'||p==='공재희'?.35:.22;if(Math.random()>=chance)return null;soc.lastNpcOffer=day;const venue=npcChosenVenue(p);return {day,npcOffer:{day:next,venue},npcLine:npcVenueOfferLine(p,venue)}}
 function expireNpcOffers(day){for(const t of Object.values(phoneData().threads))for(const m of t)if(m.npcOffer&&!m.reply&&m.npcOffer.day<=day){m.reply=4;m.offerLabel='제안 날짜가 지났다';m.offerReply='';}}
 function retryNpcOffer(p,m,messages,accepted){
  const v=initSim(),o=m.npcOffer,conflicted=touchContext(p,v.day).conflicted,occupied=!!dateBook()[o.day];
@@ -3324,7 +3353,7 @@ function acceptNpcOffer(p,m,chosenSlot){
  if(!options.includes(slot))return false;
  const venue=dateVenue(p,o.venue),when=calendarDate(o.day).label+' '+dayLabels[slot];
  dateBook()[o.day]={p,slot,disclosed:false,venue,initiator:'npc'};
- o.slot=slot;m.reply=1;m.offerLabel=when+'에 만나요.';m.offerReply=npcAutonomyVoices[p][3];
+ o.slot=slot;m.reply=1;m.offerLabel=when+'에 만나요.';m.offerReply=npcVenueOfferLine(p,venue,true);
  writeJournal(p+'의 제안 · '+when+' '+venue+' 약속');return true;
 }
 function nightNpcFree(p,day,allowDistance=false){if(npcLifeBusy(p,day,3))return false;const place=npcPlace(p,(day-1)%7,3,day),c=touchContext(p,day,allowDistance);return !['dance','police','clinic','realty','pc'].includes(place)&&!(p==='임하나'&&place==='store')&&!c.tired&&!c.conflicted}

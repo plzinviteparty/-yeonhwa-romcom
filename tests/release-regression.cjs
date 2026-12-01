@@ -1297,10 +1297,55 @@ async function phoneContextAndTrip(browser,html){
  }finally{await ctx.close()}
 }
 
+
+async function giftPreferencesPlay(browser,html){
+ const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const added=[["고양이 츄르",3000,"서이준"],["케이블 정리 키트",8000,"서이준"],["LP 클리닝 브러시",8000,"백지한"],["와인 오프너",12000,"백지한"],["LP 레코드",22000,"백지한"],["수영용 안티포그",6000,"정태오"],["수면 안대",6000,"임하나"],["온열 찜질팩",8000,"임하나"],["동물 자수 파우치",8000,"오세린"],["동물 에세이",10000,"오세린"],["스포츠 양말",7000,"정태오"]];
+ const people=["공재희","서이준","강도윤","한시우","정태오","백지한","임하나","차유리","오세린","유지안"];
+ try{
+  await openHook(page,html,'__gifts',bindings+',items,giftPrefs');
+  await startNew(page,'선물 검증','__gifts');
+  await page.evaluate(people=>{
+   const a=__gifts,v=a.v();v.day=20;v.finished=false;v.activeEvent=null;v.running=null;v.money=2000000;
+   v.gifts={};v.giftHistory={};v.romance={};for(const p of people){v.met[p]=true;v.affection[p]=50;}a.renderSim();a.save();
+  },people);
+  await page.locator('[data-tab="relations"]').click();
+  async function give(p,name,cost,gain,reaction){
+   const card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').getByText(p,{exact:true})});
+   await card.getByRole('button',{name:'선물하기',exact:true}).click();
+   await page.locator('#giftItem').selectOption(name);
+   const before=await page.evaluate(p=>{const v=__gifts.v();return {money:v.money,aff:v.affection[p],day:v.day}},p);
+   await page.locator('#gift').click();
+   const after=await page.evaluate(({p,name})=>{const v=__gifts.v();return {money:v.money,aff:v.affection[p],day:v.day,history:v.giftHistory[p][name],given:v.gifts[v.day+'-'+p]}},{p,name});
+   assert.deepEqual(after,{money:before.money-cost,aff:before.aff+gain,day:before.day,history:{day:before.day,reaction},given:true},p+'/'+name);
+  }
+  const day=async n=>page.evaluate(n=>{const a=__gifts;a.v().day=n;a.renderSim();a.save()},n);
+  for(const p of people)await give(p,'꽃다발',25000,3,'좋아함');
+  await day(21);await give('백지한','꽃다발',25000,1,'좋아함');
+  await day(28);await give('백지한','꽃다발',25000,3,'좋아함');
+  for(let i=0;i<added.length;i++){const [name,cost,p]=added[i];await day(40+i);await give(p,name,cost,6,'매우 좋아함')}
+  await day(60);
+  for(const p of people){
+   await page.evaluate(p=>{const a=__gifts,v=a.v();v.romance={};v.romance[p]='dating';a.renderSim();a.save()},p);
+   await give(p,'꽃다발',25000,6,'매우 좋아함');
+  }
+  await page.reload();await page.waitForFunction(()=>!!window.__gifts);await dismissNotices(page);
+  assert(await page.evaluate(people=>people.every(p=>__gifts.v().giftHistory[p]['꽃다발'].reaction==='매우 좋아함'&&__gifts.v().giftHistory[p]['꽃다발'].day===60),people));
+  await page.locator('[data-tab="relations"]').click();
+  const p='오세린',card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').getByText(p,{exact:true})});
+  await card.getByRole('button',{name:'선물하기',exact:true}).click();await page.locator('#giftItem').selectOption('꽃다발');
+  const money=await page.evaluate(()=>__gifts.v().money);await page.locator('#gift').click();assert.equal(await page.evaluate(()=>__gifts.v().money),money);
+  assert((await page.locator('#giftFeedback').textContent()).includes('하루 한 번'));
+  assert.deepEqual(errors,[]);
+  console.log('RELEASE gifts: 10 bouquet recipients before and during dating, new favorites, 7-day repeat, reload and daily limit passed');
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

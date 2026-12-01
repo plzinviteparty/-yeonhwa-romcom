@@ -1,5 +1,7 @@
 # 개발 상태 (2026-12-01)
 작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `0e28ff9`이다.
+## 개발 중 · 선물 선호 확장
+- 꽃다발은 10명 모두 교제 전 +3, 교제 중 +6. 기존 7일 이내 반복 +1, 하루 1회, 20점 조건 유지. 10종 신규 상품과 태오의 기존 스포츠 양말 선호 추가(이준·지한·태오·하나·세린). 기존 대사·선호·세이브 구조 유지. 실제 브라우저 선물 선택·가격·반복·저장 복원 검증 추가, CI 미확인. 사용자 최종 승인 전 main/Pages 미배포.
 ## 검증 완료
 - 명사 답변과 전언·친구 외출 후 문자, 진행 중인 날의 계절 여행 예약을 수정했다. 지한·세린 승인 원문은 data/approved-phone-corrections.json에 보관한다. 클라우드 브라우저에서 이전 형식 문자와 여행 예약 확인문을 검증했다. 연인·절친 예약과 저장 복원, 금액 부족 처리, 10명의 말투 회귀 테스트를 통과했다. 공개 HTML과 승인 원문 파일을 커밋과 바이트 단위로 대조했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46655322114) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46655324122).
 - 태오 관련 193개 대사 항목의 존대·반말·저장 문자열을 검증했다. 재회 문자와 작별 인사, 손잡기 직후의 ‘조금 긴장되네.’를 클라우드 브라우저로 확인했다. 예전 세이브 복원, 날짜별 문자 말투 및 전체 회귀 테스트를 통과했다. 승인 대사 백업은 `data/approved-taeo-casual.json`이다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46649051184) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46649053019).

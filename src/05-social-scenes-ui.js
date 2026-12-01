@@ -227,6 +227,10 @@ for(const [person,room] of Object.entries(residentNightRooms)){
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
 }
+for(const kind of ['view','lodge']){
+ const scene=sceneIllustrations['trip-spring-'+kind];
+ scene.file='assets/trip-blossom-'+kind+'.webp';scene.width=790;scene.height=1404;
+}
 function setLineBackdrop(line,id,location){
  if(id&&sceneIllustrations[id])line.dataset.illustration=id;
  if(location)line.dataset.location=location;
@@ -357,7 +361,9 @@ function showScheduleResult(ev){
  const resultWindow=document.createElement('div'),title=document.createElement('h2');
  resultWindow.className='schedule-result-window';
  title.id='scheduleResultTitle';
- title.textContent='DAY '+(legacy?.[1]||ev.day)+' 일정 결과';
+ const completed=Number(legacy?.[1]||ev.day);
+ title.textContent=calendarDate(completed).label+' 일정 결과';
+ $('clock').textContent=displayDate(completed)+' · '+dayLabels[slot];
  resultWindow.append(title);
  const stats=document.createElement('dl');
  const rows=[
@@ -416,7 +422,7 @@ if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&
  return;
 }storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);
 renderStoryParticipants(ev);
-const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=ev.coupleMorning?residentHomeLocation(ev.host==='npc'?p:null):travelSceneLocation(ev)||friendOutingVenue(ev)||(ev.dateEvent&&ev.venue&&ev.venue!=='홈데이트'?ev.venue:(loc?loc.name:'연화동'));$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
+const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=ev.coupleMorning?residentHomeLocation(ev.host==='npc'?p:null):travelSceneLocation(ev)||friendOutingVenue(ev)||(ev.dateEvent&&ev.venue&&ev.venue!=='홈데이트'?ev.venue:(loc?loc.name:'연화동'));$('clock').textContent=displayDate(ev.day||v.day)+' · '+dayLabels[ev.slot??v.slot??0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
 let intro=ev.personalStory ? ev.personalStory.intro || personalStoryData[p]?.find(story=>story.title===ev.personalStory.title)?.intro || opening : opening;
 if(!ev.answered&&!ev.personalStory&&!ev.dateEvent&&familiarEncounter(p)&&intro){
  const prior=ev.place==='cafe'&&p==='강도윤'&&intro.endsWith('일을 마치자 강도윤이 카운터에서 고개를 들었다.')?'일을 마치자 강도윤이 카운터에서 고개를 들었다.':npcArrival[p];
@@ -536,7 +542,7 @@ function npcMeetingTime(p,day,slot,allowDistance=false,shortVisit=true){
  }
  return slot===3&&nightNpcFree(p,day,allowDistance);
 }
-function validMeetingDay(day){return Number.isInteger(day)&&day>1&&day<365&&day!==299&&day!==300}
+function validMeetingDay(day){return Number.isInteger(day)&&day>1&&day<=lastOutingDay()&&day!==299&&day!==300}
 function dateBookingSlots(p,day,allowLeave=false,checkBooking=true){
  if(!validMeetingDay(day)||checkBooking&&dateBook()[day])return [];
  return meetingSlots.filter(slot=>{

@@ -1,4 +1,5 @@
 # 코드 지도
+- 봄 이어하기는 `continueSecondSpring`, 달력과 예약의 종료일은 `lastPlayableDay`와 `lastOutingDay`에서 관리한다. 문자, 교제와 세이브는 누적 일수를 유지하고 화면 날짜는 `displayDate`로 표시한다.
 - 이준에게 주는 커플 머그컵의 교제 중 반응은 10-save-speech-startup.js에서 선물 당일 이준의 말투를 읽는다. 승인 대사는 data/approved-ijun-couple-mugs.json에 있다.
 - 귀갓길 입맞춤은 renderAlleyDate에서 수락할 때 drawAlleyKissWitness로 한 번 추첨한다. 목격자는 alleyDate.witness에 남고 revealOne이 기존 발각 후속을 등록한다.
 - 한 장면을 다시 그릴 때 renderStoryPlayback과 sameStoryLine이 화자와 대사 원문을 대조해 현재 줄을 유지한다. tests/release-regression.cjs의 storyCursorPlay가 선택 후 재생 순서를 검증한다.

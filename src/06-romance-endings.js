@@ -135,7 +135,7 @@ function coupleChapterEnding(e){
  return {p,title,lines};
 }
 function yearReady(v){
- return v.day>=365 && !!(v.finished||v.christmas?.endingDone) && !v.activeEvent;
+ return !v.secondSpring && v.day>=firstYearEnd && !!(v.finished||v.christmas?.endingDone) && !v.activeEvent;
 }
 function makeYearRecord(ev){
  const v=initSim(), ending=ev?.lifeEnding||lifeEnding(), career=ev?.careerEnding||annualCareerEnding();
@@ -263,8 +263,16 @@ function renderYearCredits(panel,b){
  yearButton(panel,'yearRestart','새 회차 시작하기',()=>$('reset').click(),true);
  yearStoryNav(panel,'credits');
 }
+function continueSecondSpring(){
+ const v=initSim();
+ if(!yearReady(v)||!v.yearBook)return;
+ v.secondSpring=true;v.day=firstYearEnd+1;v.slot=0;v.finished=false;
+ v.weekEnd=null;v.running=null;delete v.pendingDayStart;
+ monthView.owner=null;
+ save();switchTab('life');renderSim();syncSchedule();drawTown();
+}
 function renderYearView(page){
- const v=initSim();if(!yearReady(v))return;
+ const v=initSim();if(!yearReady(v)&&!(v.secondSpring&&v.yearBook))return;
  if(!v.yearBook){
   checkLifeAchievements(true);
   v.yearBook=makeYearRecord();save();
@@ -280,8 +288,10 @@ function renderYearView(page){
  else if(page==='diary')renderYearDiary(panel,b);
  else if(page==='credits')renderYearCredits(panel,b);
  else renderYearRecord(panel,b);
+ if(!v.secondSpring)yearButton(panel,'continueSecondSpring','2년 차 봄 이어하기',continueSecondSpring);
+ else yearButton(panel,'backToSpring','2년 차 봄으로 돌아가기',()=>switchTab('life'));
  $('progress').textContent='365일 · '+b.title;
- $('where').textContent='연화빌라';$('clock').textContent='2월 28일 · DAY 365';
+ $('where').textContent='연화빌라';$('clock').textContent=displayDate(firstYearEnd);
  switchTab('yearFinale');
  const heading=$('yearHeading');heading.tabIndex=-1;heading.focus({preventScroll:true});
  panel.scrollIntoView({block:'start'});
@@ -321,7 +331,7 @@ function captureEndingCg(p,lines,day=365,player=state.name){
 }
 function migrateEndingCgs(){
  const v=initSim(),books=yearArchiveLoad();
- if(yearReady(v)&&v.yearBook)books.push(v.yearBook);
+ if(v.yearBook)books.push(v.yearBook);
  for(const book of books){
   if(!Array.isArray(book.partners))continue;
   for(const p of book.partners){
@@ -425,7 +435,7 @@ const EX_AFTER_VOICES={
 "유지안":{place:"연화천 벤치",first:"노래 들었는데 같이 걷던 길 생각났어요. ㅋㅋ 나 이런 문자 보내면 안 되나? …아직 잘 모르겠어요.",meet:"운동을 마치고 돌아오던 지안이 벤치 옆에 멈췄다. 이어폰 한쪽을 빼고, 해맑게 인사하려던 얼굴이 금세 시무룩해졌다.",confess:"나 헤어진 뒤에도 자꾸 같이 갈 데를 찾아요. 멍청하죠? 근데 같이 가고 싶단 생각이 안 없어져요. 나 아직 좋아하나 봐.",stay:"그럼 오늘은 도망 안 갈게요. 나도 솔직하게 말할래요.",part:"…응. 안 붙잡을게요. 그래도 오늘은 좀 울래.",later:"나 아직 너랑 하고 싶은 게 엄청 많아요. 다시 만나자고 하면… 너무 늦었을까요?"},
 "공재희":{place:"오락실 앞 거리",first:"아니 근데 나 왜 자꾸 톡 보내려다가 멈춤ㅋㅋ …웃기려고 보낸 거 아님. 그냥 오늘 너무 보고 싶었어요.",meet:"오락실에서 나온 재희가 당신을 보고 발걸음을 멈췄다. 인형이 든 봉투를 뒤로 숨기다가 그대로 바닥에 내려놓았다.",confess:"내가 그때 자존심 부렸던 거 알죠? 나 안 보겠다고 해 놓고 진짜 안 보니까… 너무 싫어요. 나 아직 좋아한다고요.",stay:"응. 오늘은 나 안 도망가요. 화난 거 있으면 다 얘기해 줘요.",part:"…알았어요. 나 진짜 싫지만 안 쫓아갈게요. 지금은 그냥 울래.",later:"나 다시 만나고 싶어요. 농담 아니고 진짜로. …나 좀 봐 주면 안 돼요?"}
 };
-function exAfterEligible(p){const v=initSim(),e=exRecord(p);return !!(e&&v.romance[p]==='ended'&&e.initiator!=='npc'&&e.kind!=='trust'&&!v.finished&&v.day<365)}
+function exAfterEligible(p){const v=initSim(),e=exRecord(p);return !!(e&&v.romance[p]==='ended'&&e.initiator!=='npc'&&e.kind!=='trust'&&!v.finished&&v.day<lastPlayableDay(v))}
 function exAfterState(p){const e=exRecord(p);if(!e)return null;return e.after||(e.after={notice:0,reply:null,scene:0,decision:null,last:0})}
 function exAfterNight(day){
  for(const p of people){
@@ -440,7 +450,7 @@ function exAfterNight(day){
 }
 function exAfterGate(){
  const v=initSim();
- if(v.day>=365||v.activeEvent||v.running||v.finished||dateBook()[v.day]?.trip||v.day===299||v.day===300)return false;
+ if(v.day>=lastPlayableDay(v)||v.activeEvent||v.running||v.finished||dateBook()[v.day]?.trip||v.day===299||v.day===300)return false;
  for(const p of people){
   if(!exAfterEligible(p))continue;
   const e=exRecord(p),a=exAfterState(p);
@@ -542,7 +552,7 @@ const EX_NEW_CURRENT_VOICES={
 };
 function exNewTriangleGate(){
  const v=initSim(),day=v.day,active=lovers();
- if(day<8||day>=365||v.finished||v.activeEvent||v.running||dateBook()[day]?.trip||[299,300].includes(day)||active.length!==1)return false;
+ if(day<8||day>=lastPlayableDay(v)||v.finished||v.activeEvent||v.running||dateBook()[day]?.trip||[299,300].includes(day)||active.length!==1)return false;
  const p=active[0],started=coupleRecord(p)?.since||day;
  if(day-started<3)return false;
  for(const q of people){
@@ -631,8 +641,8 @@ function breakupWarning(p){
 }
 function breakupNotice(p,day,line){const soc=socialRecord(p);if(!soc.contact)return;const t=phoneData().threads[p]||(phoneData().threads[p]=[]);t.push({day,breakupNotice:true,npcLine:line});}
 function breakupNight(day){const v=initSim();for(const p of lovers()){const r=coupleRecord(p),w=breakupWarning(p),reason=breakupConcern(p,day),a=breakupScenes[p];if(r.warning&&!w)delete r.warning;if(w?.stage===3)continue;if(!reason){if(w){delete r.warning;writeJournal(p+' · 관계의 긴장이 누그러졌다.')}continue}if(!w){r.warning=breakupWarningNext(null,reason,day);const issue=coupleIssueRecord(p).active;breakupNotice(p,day,issue?.kind==='betrayal'?(p==='강도윤'?'…'+nameWith(issue.other)+' 사귀고 있다는 걸 알고 나서 계속 마음이 힘들었어요. 오늘은 혼자 쉬고 싶어요.':romanceProfiles[p][7]):a[2]);remember(p,'breakup:warning:'+day,reason);continue}if(w.stage===2&&day>=w.next){w.stage=3;w.next=day+2;breakupNotice(p,day,a[5]);}}}
-function npcBreakupGate(){const v=initSim();if(v.day>=365||[299,300].includes(v.day)||dateBook()[v.day])return false;const p=lovers().find(w=>{const a=breakupWarning(w);return a&&a.stage!==2&&v.day>=a.next&&!fixedActivity(v.day,3)});if(!p)return false;const w=breakupWarning(p),a=breakupScenes[p];if(w.stage===1&&!breakupConcern(p,v.day)){delete coupleRecord(p).warning;save();return false}v.activeEvent={person:p,place:a[0],day:v.day,description:'약속 장소로 향했다.',npcBreakup:{stage:w.stage,reason:w.reason,location:a[1]}};v.weekEnd=null;save();renderChoiceEvent();return true}
-function renderNpcBreakup(ev){const v=initSim(),p=ev.person,o=ev.npcBreakup,a=breakupScenes[p];$('where').textContent=a[1];$('clock').textContent='DAY '+v.day+' · '+(p==='임하나'?'근무 전':'저녁');if(['해결되지 않은 갈등','반복되는 갈등과 상처'].includes(o.reason)&&coupleIssueRecord(p).active?.kind==='distance'){
+function npcBreakupGate(){const v=initSim();if(v.day>=lastPlayableDay(v)||[299,300].includes(v.day)||dateBook()[v.day])return false;const p=lovers().find(w=>{const a=breakupWarning(w);return a&&a.stage!==2&&v.day>=a.next&&!fixedActivity(v.day,3)});if(!p)return false;const w=breakupWarning(p),a=breakupScenes[p];if(w.stage===1&&!breakupConcern(p,v.day)){delete coupleRecord(p).warning;save();return false}v.activeEvent={person:p,place:a[0],day:v.day,description:'약속 장소로 향했다.',npcBreakup:{stage:w.stage,reason:w.reason,location:a[1]}};v.weekEnd=null;save();renderChoiceEvent();return true}
+function renderNpcBreakup(ev){const v=initSim(),p=ev.person,o=ev.npcBreakup,a=breakupScenes[p];$('where').textContent=a[1];$('clock').textContent=displayDate(v.day)+' · '+(p==='임하나'?'근무 전':'저녁');if(['해결되지 않은 갈등','반복되는 갈등과 상처'].includes(o.reason)&&coupleIssueRecord(p).active?.kind==='distance'){
  $('progress').textContent='연인의 이야기';
  add('이야기','요즘 둘이 시간을 내기 어려웠다. 다음에 만났을 때 서로의 이야기를 들어 보기로 했다.');
  choiceButton('일정 계속하기',finishEvent);return;
@@ -642,7 +652,7 @@ $('progress').textContent=o.stage===1?'달라진 거리':'마지막 인사';if(o
 function endDating(p,reason,notify=true){const v=initSim();if(v.romance[p]!=='dating')return;if(p===JIHAN&&breakupKind(reason)==='trust'&&!jihanBond().scar)jihanScar(v.day);saveExRelationship(p,reason);if(everydayIssue(p))coupleIssueRecord(p).active=null;v.romance[p]='ended';v.confessions[p]='declined';const soc=socialRecord(p);delete soc.aftermath;for(const q of people)if(q!==p)delete romanceNetwork().pairs[pairKey(p,q)];for(const [d,b] of Object.entries(dateBook()))if(Number(d)>v.day&&(b.p===p||b.group?.includes(p)))delete dateBook()[d];for(const m of v.phone?.threads?.[p]||[])if(m.pressureBurst&&!m.reply){m.reply=3;m.pressureBurst.stopped=true}
  if(v.overnightPending?.p===p)delete v.overnightPending;aftermathStart(p,v.day,reason,null,notify);romanceNetwork().history.push({day:v.day,p,kind:'end',reason});writeJournal(p+'와 헤어졌다.')}
 function eligibleOffer(p,day){const v=initSim(),a=romanceProfiles[p],o=romanceNetwork().offers[p],past=aftermathRecord(p);if(v.romance[p]==='dating'||friendshipRecord(p).bond||v.confessions[p]==='declined'||past||!(romanceReady(p)||(v.affection[p]>=90&&v.personalEvents[p]&&dateHistory(p).length>=3&&socialRecord(p).interest>=7))||!socialRecord(p).contact||socialRecord(p).interest<3||Math.max(flirtRecord(p).interest,socialRecord(p).interest)<a[1]||touchContext(p,day).conflicted)return false;if(o&&o.status!=='held')return false;if(o?.status==='held')return day>=o.retryDay;return day>=Math.max(75,Math.round(a[0]*.65))&&(v.storyProgress?.[p]?.day||0)<=day-3}
-function confessionGate(){const v=initSim(),n=romanceNetwork();if(v.day<75||v.day>=365||[299,300].includes(v.day)||n.lastOffer===v.day)return false;const p=people.filter(q=>eligibleOffer(q,v.day)).sort((a,b)=>romanceProfiles[a][0]-romanceProfiles[b][0]||v.affection[b]-v.affection[a])[0];if(!p)return false;n.lastOffer=v.day;v.activeEvent={person:p,place:'park',day:v.day,description:p+'에게서 따로 만나 이야기하고 싶다는 연락이 왔다.',newConfession:true};v.weekEnd=null;save();renderChoiceEvent();return true}
+function confessionGate(){const v=initSim(),n=romanceNetwork();if(v.day<75||v.day>=lastPlayableDay(v)||[299,300].includes(v.day)||n.lastOffer===v.day)return false;const p=people.filter(q=>eligibleOffer(q,v.day)).sort((a,b)=>romanceProfiles[a][0]-romanceProfiles[b][0]||v.affection[b]-v.affection[a])[0];if(!p)return false;n.lastOffer=v.day;v.activeEvent={person:p,place:'park',day:v.day,description:p+'에게서 따로 만나 이야기하고 싶다는 연락이 왔다.',newConfession:true};v.weekEnd=null;save();renderChoiceEvent();return true}
 function holdOffer(p){romanceNetwork().offers[p]={status:'held',retryDay:initSim().day+7}}
 const confessionPortraits={
  '서이준':{opening:'생각 중',accepted:'웃음',declined:'기본',held:'생각 중'},
@@ -677,7 +687,7 @@ function groupBookingSlots(group,day,checkBooking=true){
   return !c.conflicted&&!c.tired&&npcMeetingTime(p,day,slot);
  }));
 }
-function nextGroupDate(group,now){for(let day=now+1;day<=Math.min(364,now+14);day++){const slot=preferredSlot(groupBookingSlots(group,day));if(slot!==null)return {day,slot}}return null}
+function nextGroupDate(group,now){for(let day=now+1;day<=Math.min(lastOutingDay(),now+14);day++){const slot=preferredSlot(groupBookingSlots(group,day));if(slot!==null)return {day,slot}}return null}
 const changeTimeReplies={
  '강도윤':['좋아요. 그 시간 비워 둘게요.','좋아. 그 시간 비워 둘게.'],
  '서이준':['…그때 돼요. 일정 바꿔 뒀어요.','…그때 돼. 일정 바꿔 뒀어.'],
@@ -766,7 +776,7 @@ function groupOutingControls(p,root,others){
  refreshGroupVenues();
  const send=document.createElement('button');send.type='button';send.className='secondary';send.textContent='셋이 만나자고 제안하기';
  const status=bookingAvailabilityNote(wrap,'');
- const pick=bookingPicker(wrap,v.day+1,Math.min(364,v.day+14),day=>groupBookingSlots([p,guest.value],day),available=>{
+ const pick=bookingPicker(wrap,v.day+1,Math.min(lastOutingDay(v),v.day+14),day=>groupBookingSlots([p,guest.value],day),available=>{
   send.disabled=!available;status.hidden=false;
   status.textContent=available?'외출 당일 20,000원 · 체력 10':'앞으로 14일 안에 셋이 함께 비는 시간이 없어요.';
  });
@@ -1126,7 +1136,7 @@ function renderGroupDate(ev){
      renderGroupHomeNight(ev,o,d,live);return;
     }
     if(o.morning){
-     $('clock').textContent='다음 날 아침 · '+calendarDate(day+1).label;
+     $('clock').textContent=displayDate(day+1)+' · 아침';
      const homeMorning={
       강도윤:'모카가 이불 끝에 코를 들이밀었다. 도윤이가 이름을 부르기도 전에 셋 다 눈을 떴다.',
       한시우:'커튼 틈으로 빛이 들어와 바닥에 놓인 게임 패드 세 개를 비췄다. 시우가 엎드린 채 알람을 찾느라 손을 더듬었다.',
@@ -1290,7 +1300,7 @@ const friendCrushVoices={"서이준":["…그 사람이 아니라 저한테 먼�
 function crushRecord(p){const r=friendshipRecord(p);return r.crush||(r.crush={status:'none',count:0,day:0,known:{},history:[]})}
 function crushCanAwaken(p){const v=initSim(),r=crushRecord(p);return !vIsDating(p)&&friendAvailable(p)&&v.affection[p]>=45&&socialRecord(p).friendship>=5&&(r.status==='none'||r.status==='settled'&&v.day-r.day>=60)&&r.count>=1}
 function crushCounsel(p,ev){const v=initSim(),r=crushRecord(p);r.count++;if(!crushCanAwaken(p))return;r.status='aware';r.day=v.day;r.known={};r.history.push({day:v.day,kind:'aware'});ev.crushAwake=true;feel(p,{longing:3});}
-function crushGate(){const v=initSim();if(v.day>=365||[299,300].includes(v.day))return false;const p=people.find(q=>{const r=crushRecord(q);return !vIsDating(q)&&friendAvailable(q)&&r.status==='aware'&&v.day-r.day>=14&&v.affection[q]>=60});if(!p)return false;const r=crushRecord(p);if(!r.decision){r.decision=['서이준','임하나','오세린'].includes(p)?'hide':'tell';if(r.decision==='hide'){r.status='hidden';r.history.push({day:v.day,kind:'hide'});return false}}v.activeEvent={place:'home',person:p,day:v.day,description:'친구가 잠시 망설이다 말을 꺼냈다.',friendCrush:{kind:'confess'}};v.weekEnd=null;save();renderChoiceEvent();return true}
+function crushGate(){const v=initSim();if(v.day>=lastPlayableDay(v)||[299,300].includes(v.day))return false;const p=people.find(q=>{const r=crushRecord(q);return !vIsDating(q)&&friendAvailable(q)&&r.status==='aware'&&v.day-r.day>=14&&v.affection[q]>=60});if(!p)return false;const r=crushRecord(p);if(!r.decision){r.decision=['서이준','임하나','오세린'].includes(p)?'hide':'tell';if(r.decision==='hide'){r.status='hidden';r.history.push({day:v.day,kind:'hide'});return false}}v.activeEvent={place:'home',person:p,day:v.day,description:'친구가 잠시 망설이다 말을 꺼냈다.',friendCrush:{kind:'confess'}};v.weekEnd=null;save();renderChoiceEvent();return true}
 function crushDisclose(p){const v=initSim(),r=crushRecord(p);for(const q of lovers()){if(q===p||r.known[q])continue;r.known[q]=v.day;const t=phoneData().threads[q]||(phoneData().threads[q]=[]);t.push({day:v.day,booking:true,playerLine:p+'의 고백을 받았다는 사실을 이야기했다.',npcLine:friendCrushVoices[q][4],reply:1});feel(q,{jealousy:['백지한','공재희'].includes(q)?5:2});remember(q,'friendCrush:'+p+':'+v.day,p+'의 마음을 알게 됨')} }
 function renderFriendCrush(ev){const v=initSim(),p=ev.person,r=crushRecord(p),o=ev.friendCrush,a=friendCrushVoices[p];$('progress').textContent='친구 이상의 마음';add(p,a[1]);if(o.answer){add(state.name,o.answer,true);add(p,o.reply);if(o.rejected&&lovers().length&&!o.disclosed){choiceButton('연인에게 고백받은 사실을 이야기한다',()=>{crushDisclose(p);o.disclosed=true;save();renderChoiceEvent()});}choiceButton('일정 계속하기',finishEvent);return}choiceButton('좋은 친구로 남고 싶어요.',()=>{if(o.answer)return;o.answer='좋은 친구로 남고 싶어요.';o.reply=a[2];o.rejected=true;r.status='cooling';r.day=v.day;r.decision=null;r.history.push({day:v.day,kind:'rejected'});save();renderChoiceEvent()});choiceButton('조금 더 생각할 시간을 주세요.',()=>{if(o.answer)return;o.answer='조금 더 생각할 시간을 주세요.';o.reply=a[2];r.day=v.day;r.status='hidden';save();renderChoiceEvent()});if(!lovers().length)choiceButton('저도 좋아해요. 우리 사귀어요.',()=>{if(o.answer)return;o.answer='저도 좋아해요. 우리 사귀어요.';o.reply=christmasLines[p][3];r.status='accepted';beginDating(p);save();renderChoiceEvent()});}
 function crushNight(day){for(const p of people){const r=crushRecord(p);if(r.status==='cooling'&&day-r.day>=14){r.status='settled';r.day=day;r.count=0;r.history.push({day,kind:'friendAgain'});if(socialRecord(p).contact){const t=phoneData().threads[p]||(phoneData().threads[p]=[]);t.push({day,booking:true,playerLine:'',npcLine:friendCrushVoices[p][3],reply:1})}}}}
@@ -1305,7 +1315,7 @@ function friendBookingSlots(p,day,checkBooking=true){
  return dateBookingSlots(p,day,false,checkBooking);
 }
 function friendSlot(p,day){return preferredSlot(friendBookingSlots(p,day))}
-function friendDates(p){const v=initSim();return Array.from({length:14},(_,i)=>v.day+i+1).filter(d=>d<=364&&!dateBook()[d]&&friendSlot(p,d)!==null)}
+function friendDates(p){const v=initSim();return Array.from({length:14},(_,i)=>v.day+i+1).filter(d=>d<=lastOutingDay(v)&&!dateBook()[d]&&friendSlot(p,d)!==null)}
 const friendBookingReplies={
  '유지안':['좋아요! 그날 연화천에서 봐요. 들려주고 싶은 노래가 있어요.','좋아! 그날 연화천에서 봐. 들려주고 싶은 노래가 있어.'],
  '서이준':['…좋아요. 먼저 도착하면 서점 안에 있을게요.','…좋아. 먼저 도착하면 서점 안에 있을게.'],
@@ -1424,7 +1434,7 @@ function friendPhone(p,day,t){
 }
 function friendControls(p,root){const v=initSim();if(!friendAvailable(p)||v.finished)return;const r=friendshipRecord(p),a=friendshipVoices[p],d=document.createElement('div');d.className='stat-card';const h=document.createElement('p');h.textContent=(r.bond?'절친':'우정 쌓기')+' · 친구 외출 '+r.outings.length+'회 · 고민 나눔 '+r.talks.length+'회';d.append(h);
  const b=document.createElement('button');b.textContent='친구로 외출 약속 잡기';
- const pick=bookingPicker(d,v.day+1,Math.min(364,v.day+14),day=>friendBookingSlots(p,day),
+ const pick=bookingPicker(d,v.day+1,Math.min(lastOutingDay(v),v.day+14),day=>friendBookingSlots(p,day),
   available=>{b.disabled=!available||!!v.running||!!v.activeEvent});
  b.onclick=()=>{if(!b.disabled&&bookFriend(p,pick.day(),pick.slot())){renderPhone();renderSim();syncSchedule()}};
  d.append(b);
@@ -1692,7 +1702,7 @@ function privateEveningBlock(p,day){
  return '';
 }
 function privateEveningReady(p,day){return !privateEveningBlock(p,day)}
-function overnightReady(p,day,sharedHome=false){const v=initSim();if(v.romance[p]!=='dating'||day>=364||v.overnightPending||!v.running||!v.running.plan.slice(v.running.slot+1).every(a=>a==='휴식')||dateBook()[day+1]?.slot===0||[299,300].includes(day+1)||npcLifeBusy(p,day+1,0))return false;const r=coupleRecord(p);return privateEveningReady(p,day)&&
+function overnightReady(p,day,sharedHome=false){const v=initSim();if(v.romance[p]!=='dating'||day>=lastOutingDay(v)||v.overnightPending||!v.running||!v.running.plan.slice(v.running.slot+1).every(a=>a==='휴식')||dateBook()[day+1]?.slot===0||[299,300].includes(day+1)||npcLifeBusy(p,day+1,0))return false;const r=coupleRecord(p);return privateEveningReady(p,day)&&
  (sharedHome||!!r.seen.early&&!!r.seen.steady&&!r.seen.overnight&&dateHistory(p).filter(x=>x.day>r.since&&x.day<=day).length>=2)}
 function recordOvernightStay(p,day){
  const v=initSim();

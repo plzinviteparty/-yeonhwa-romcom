@@ -117,7 +117,7 @@ const assessmentFees = {
 
 function assessmentDates(day){
  const dates=[];
- for(let d=day;d<=Math.min(364,day+28);d++){
+ for(let d=day;d<=Math.min(lastOutingDay(),day+28);d++){
   if((d-1)%7>=5&&![299,300].includes(d)&&!dateBook()[d]?.trip)dates.push(d);
  }
  return dates;

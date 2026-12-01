@@ -17,7 +17,7 @@ function el(tag,txt,klass){const n=document.createElement(tag);if(txt)n.textCont
 // This module is built inside the game closure, not in global scope.
 const game=()=>state;
 const ev=()=>game()?.sim?.activeEvent||null;
-function season(){const d=game()?.sim?.day||1;return seasonal[d<=92?0:d<=184?1:d<=275?2:3]}
+function season(){return seasonal[seasonInfo(game()?.sim?.day||1).index]}
 function baseCue(){
  if(!game()||id("game")?.classList.contains("hide"))return "title";
  const e=ev(),p=e?.person,story=e?.personalStory;

@@ -1698,10 +1698,74 @@ async function alleyWitnessPlay(browser,html){
  }finally{await ctx.close()}
 }
 
+async function secondSpringPlay(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage(),p='서이준';
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ try{
+  const api=bindings+',lastSpringPhoto,tripControls,tripStart,tripDepartureSlots,finishEvent,displayDate,specialRecord,tripScenes,transferData,validSave';
+  await openHook(page,html,'__release',api);
+  await startNew(page,'김연화');
+  await page.evaluate(p=>{
+   const a=__release,v=a.v();v.day=40;a.beginDating(p);a.socialRecord(p).contact=true;
+   Object.assign(a.memoryFor(p).address,{playerToNpc:'오빠',playerSpeech:'존댓말',npcSpeech:'반말'});
+   v.money=1800000;v.day=365;v.activeEvent=null;v.running=null;v.finished=true;v.christmas={endingDone:true};a.save();
+  },p);
+  await page.reload();await page.locator('#continueSecondSpring').waitFor();
+  assert.match(await page.locator('#clock').innerText(),/1년 차 2월 28일 \(월\)/);
+  await page.locator('#continueSecondSpring').click();assert.match(await page.locator('#clock').innerText(),/2년 차 3월 1일 \(화\)/);
+  const initial=await page.evaluate(p=>{const a=__release,v=a.v();return [v.day,v.couple[p].since,v.money,a.memoryFor(p).address.playerToNpc,a.memoryFor(p).address.npcSpeech,v.yearBook.money,v.romance[p]]},p);
+  assert.deepEqual(initial,[366,40,1800000,'오빠','반말',1800000,'dating']);
+  await page.locator('[data-tab="planner"]').click();assert.match(await page.locator('#monthTitle').innerText(),/2년 차 3월/);
+  await page.locator('#monthNext').click();await page.locator('#monthNext').click();assert(await page.locator('#monthNext').isDisabled());assert(await page.locator('[data-day="457"]').count());
+  await page.locator('[data-tab="life"]').click();await page.locator('#yearReopen').click();assert.equal(await page.locator('#continueSecondSpring').count(),0);
+  await page.locator('#backToSpring').click();
+  const tripDay=await page.evaluate(p=>{
+   const a=__release,v=a.v(),root=document.createElement('div');document.body.append(root);a.tripControls(p,root);
+   const days=root.querySelector('[aria-label="여행 날짜"]'),time=root.querySelector('[aria-label="여행 출발 시간대"]');
+   const day=Array.from(days.options,o=>+o.value).find(d=>a.tripDepartureSlots([p],d,false).some(s=>s<3));
+   if(!day)throw Error('No daytime spring trip available');
+   days.value=day;days.onchange();time.value=a.tripDepartureSlots([p],day,false).find(s=>s<3);root.querySelector('button').click();
+   if(a.dateBook()[day+1]?.trip.stage!==2)throw Error('Return day missing');root.remove();return day;
+  },p);
+  const recalled=JSON.parse(fs.readFileSync('data/approved-second-spring.json','utf8')).springTripPhotoRecall;
+  await page.evaluate(({p,tripDay})=>{
+   const a=__release,v=a.v(),plan=a.dateBook()[tripDay];v.day=tripDay;v.slot=plan.slot;
+   v.running={slot:v.slot,notes:[],plan:['휴식','휴식','휴식','휴식']};
+   if(!a.tripStart(plan,v.running))throw Error('Departure failed');
+   const t={id:'old-trip',day:52,people:[p],group:false,status:'complete'};
+   a.specialRecord().trips.push(t);const id='trip:'+t.id+':1',fact={day:52,detail:'작은 찻집에 들른다'};
+   a.memoryFor(p).facts[id]=fact;
+   if(a.lastSpringPhoto(p))throw Error('Tea shop counted as a photo');
+   fact.detail='벚꽃 아래에서 사진을 찍는다 / 꽃길을 함께 걷는다';
+   if(!a.lastSpringPhoto(p)||a.lastSpringPhoto('강도윤'))throw Error('Wrong photo companion');
+   a.render();a.save();
+  },{p,tripDay});
+  await page.reload();await page.locator('#storyArt img').waitFor();
+  assert((await page.locator('#log').textContent()).includes(recalled));
+  assert.match(await page.locator('#storyArt img').getAttribute('src'),/trip-blossom-view.webp/);
+  await clickChoice(page,'벚꽃 아래에서 사진을 찍는다');
+  // An optional date spark can precede the evening choices.
+  for(let n=0;n<15&&await page.evaluate(()=>__release.v().activeEvent.tripScene.steps.length<2);n++)await clickChoice(page,0);
+  assert.match(await page.locator('#storyArt img').getAttribute('src'),/trip-blossom-lodge.webp/);
+  await clickChoice(page,'오늘은 각자 편하게 쉰다');await clickChoice(page,'일정 계속하기');
+  await page.evaluate(()=>{const a=__release,v=a.v();if(v.activeEvent?.scheduleResult)a.finishEvent();const plan=a.dateBook()[v.day];v.slot=0;v.running={slot:0,notes:[],plan:['휴식','휴식','휴식','휴식']};if(plan?.trip.stage!==2||!a.tripStart(plan,v.running))throw Error('Return failed')});
+  await clickChoice(page,'함께 아침 산책을 한다');await clickChoice(page,'일정 계속하기');
+  const transfer=await page.evaluate(()=>__release.transferData());
+  const bytes=Buffer.from(typeof transfer==='string'?transfer:JSON.stringify(transfer));
+  await importFile(page,bytes,'spring.sav');
+  assert.deepEqual(await page.evaluate(p=>{const v=__release.v();return [v.day,v.couple[p].since,v.money<v.yearBook.money,__release.specialRecord().trips.some(t=>t.status==='complete'&&t.day>=366)]},p),[tripDay+2,40,true,true]);
+  await page.evaluate(()=>{const a=__release,v=a.v();v.activeEvent=null;v.day=457;v.slot=3;v.running={slot:4,doorBooked:true,notes:[],plan:['휴식','휴식','휴식','휴식']};a.advanceDay();});
+  assert.match(await page.locator('#clock').innerText(),/2년 차 5월 31일 \(화\)/);
+  await page.locator('#scheduleResult button').click();await page.reload();
+  assert(await page.locator('#springComplete').isVisible());assert.equal(await page.evaluate(()=>__release.v().day),457);
+  assert.deepEqual(errors,[]);console.log('RELEASE second spring: legacy ending, date header, planner, photo memory, two-day trip, save import and season end passed');
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['second-spring',secondSpringPlay],['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

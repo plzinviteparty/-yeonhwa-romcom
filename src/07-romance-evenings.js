@@ -3125,7 +3125,7 @@ function renderAlleyDate(ev,p){
  const homeLine=pc?'우리 집으로 갈래?':'우리 집으로 갈래요?';
  const home=addressTurn(p,day)%4===3?spokenCall(p,'player',day,homeLine):homeLine;
  $('where').textContent='연화동 골목길';$('progress').textContent='데이트 · 집에 가는 길';
- $('clock').textContent='DAY '+day+' · 저녁 · '+weatherFor(day).icon+' '+weatherFor(day).name;
+ $('clock').textContent=displayDate(day)+' · 저녁 · '+weatherFor(day).icon+' '+weatherFor(day).name;
  if(o.fromSlot<3)add('이야기','저녁을 같이 먹고 나왔을 때는 간판마다 불이 켜져 있었다. 둘이 나란히 동네 쪽으로 걸었다.');
  add('이야기','큰길을 벗어나자 차 소리가 잦아들었다. 골목 안쪽은 어두웠고, 한참 뒤에야 담장 위로 가로등 불빛이 비쳤다.');
  add('이야기',lines.arrival);
@@ -3368,9 +3368,9 @@ function souvenirPanel(root){const h=document.createElement('h2');h.textContent=
 function recordDate(ev,venue){const v=initSim(),p=ev.person,s=socialRecord(p),h=dateHistory(p);if(p==='서이준'&&venue==='PC방')s.sharedGameDay=v.day;if(!h.some(x=>x.day===v.day))h.push({day:v.day,venue,highlight:dateMemoryLabel(ev),choices:(ev.dateSteps||[]).map(x=>x.label)});if(!ev.flirtRecorded){ev.flirtRecorded=true;flirtRecord(p).dates++;}s.lastTogether=v.day;s.lastDate={day:v.day,disclosed:!!ev.dateDisclosed};writeJournal(p+' · '+venue+' 외출 완료');if(platonicOnly(p))return;for(const q of people){if(q===p||aftermathRecord(q)||vIsDating(q)||friendshipRecord(q).bond||!socialRecord(q).contact||socialRecord(q).interest<4||v.affection[q]<45)continue;const z=socialRecord(q);if(z.lastJealous&&v.day-z.lastJealous<10)continue;const place=publicDatePlaces[venue]||({'시장 구경':'store','고양이 산책':'home','사진 산책':'park'}[venue]);const present=place?trianglePresent(place,v.day,v.slot):[];const witness=present.find(w=>w!==q&&w!==p&&triangleTies[q]?.includes(w));const source=present.includes(q)?'seen':witness?'heard':null;if(!source)continue;z.lastJealous=v.day;z.jealousPending={person:p,day:v.day,source,witness};z.jealousKnown={...z.jealousPending};feel(q,{jealousy:2});}}
 
 const npcAutonomyVoices={"서이준":["서점","…이번에는 제가 가고 싶은 곳이 있는데, 같이 갈래요?","그날은 좀 쉬어야 할 것 같아요. 다른 날은 어때요?","…그럼 그날 봐요. 책 하나 추천해 드릴게요.","괜찮아요. 각자 할 일도 있으니까.","오늘은 집에 들어가서 쉬고 싶네요. 다음에 강변 같이 가요."],"강도윤":["시장 구경","하하, 저도 이번엔 손님으로 놀러 가고 싶어요. 같이 시장에 갈까요?","그날은 가게 일도 있고 조금 쉬어야겠어요. 다른 날로 맞춰 볼까요?","좋아요! 이번에는 제가 먹고 싶은 것도 골라 볼게요.","하하, 그럼 다음에 둘 다 여유 있을 때 만나요.","오늘은 마감하고 모카 챙겨야 해서요. 다음에 함께 걸어요."],"한시우":["보드게임 카페","오예, 새로운 보드게임 발견! 저랑 같이 해 볼래요?","앗, 그날은 연습하거나 손목 쉬어야 될 듯! 다른 날로 잡죠.","콜! 그날은 게임 설명부터 같이 읽어요.","오케이! 다음 기회에 같이 플레이해요.","앗 오늘은 연습이나 휴식 퀘스트 남았어요! 다음에 가요."],"백지한":["건축 산책","전에 말한 건물 기억나요? 이번엔 제가 코스 골라 보고 싶은데요.","그날은 제 일정도 챙겨야겠네요. 가능한 날을 다시 골라 볼까요?","좋죠. 이번에는 제가 길 안내할게요.","아쉽지만 그쪽 일정도 중요하죠. 다음 기회를 봅시다.","오늘은 제 일정이 남아 있어서 어렵겠어요. 다음엔 먼저 연락할게요."],"정태오":["수영장","휴무에 수영을 하려고 합니다. 함께하시겠습니까?","해당 날짜에는 개인 일정이 있습니다. 다른 휴무일은 어떠십니까?","알겠습니다. 약속 시간에 맞춰 가겠습니다.","무리하실 필요 없습니다. 다음에 시간을 조율하시죠.","오늘 저녁에는 시간을 내기 어렵습니다. 다음 휴무에 함께 걸으시죠."],"임하나":["서점","저… 이번에는 제가 가고 싶은 서점이 있어요. 같이 가 주실래요?","그날은 아르바이트나 제 일을 챙겨야 해요. 다른 날이면 좋겠어요.","……네! 이번엔 제가 보고 싶은 책부터 찾아볼래요.","네. 저도 다른 날 제 할 일을 하면서 기다릴게요.","저… 오늘은 제 시간이 조금 필요해요. 다음에 같이 가고 싶어요."],"차유리":["소품 공방","오, 재밌어 보이는 공방 발견했어요. 같이 뭔가 만들어 볼래요?","그날은 작업 시간을 비워 두려고요. 마감 뒤에 만나면 어때요?","좋다! 각자 만들고 싶은 거 생각해 와요.","오케이. 각자 할 일 하고 또 날짜 맞춰요!","오늘은 작업하려고 비워 둔 시간이거든요. 다음에 놀아요."],"오세린":["식물원","으음, 식물원에 계절 꽃이 피었다고 하네요. 함께 구경할까요?","그날은 쉬는 시간을 조금 갖고 싶어요. 다른 날 천천히 만나면 좋겠네요.","아아, 그날은 서두르지 않고 둘러봐요.","네. 서로 무리하지 않는 게 좋죠.","오늘은 병원 일도 있고 일찍 쉬려고요. 다음에 바람 쐬어요."],"유지안":["노래방","와우! 오늘 연습하다 노래방 가고 싶어졌어요. 날짜 잡을까요?","앗, 그날은 수업이나 회복 데이예요! 다른 날 신나게 놀죠.","예쓰! 부르고 싶은 노래 리스트 만들어 올게요.","넵! 각자 스케줄 맞을 때 다시 놀아요!","앗 오늘은 수업하거나 체력 회복해야 해요! 다음에 산책 콜?"],"공재희":["영화관","헐 보고 싶은 영화 개봉함ㅋㅋ 이번엔 나랑 같이 보러 가요.","아 그날은 방송이나 내 일정 있어서 좀 어려움… 다른 날 어때요?","웅ㅋㅋ 그날은 영화 끝나고 후기 얘기해요.","웅. 아쉽긴 한데 각자 할 일 하고 다시 잡아요.","아 오늘은 방송 준비하거나 좀 쉬어야 됨ㅋㅋ 다음에 강변 가요."]};
-function npcDateFree(p,day){return dateSlot(p,day)!==null&&![299,300,365].includes(day)&&!touchContext(p,day).tired}
+function npcDateFree(p,day){return dateSlot(p,day)!==null&&validMeetingDay(day)&&!touchContext(p,day).tired}
 function jointDateFree(p,day,now){return day>now&&!touchContext(p,day).tired&&dateBookingSlots(p,day).length>0}
-function nextJointDate(p,now,exclude=0){for(let d=now+1;d<=Math.min(365,now+14);d++)if(d!==exclude&&jointDateFree(p,d,now))return d;return null}
+function nextJointDate(p,now,exclude=0){for(let d=now+1;d<=Math.min(lastOutingDay(),now+14);d++)if(d!==exclude&&jointDateFree(p,d,now))return d;return null}
 function npcChosenVenue(p){const a=npcAutonomyVoices[p],h=dateHistory(p),last=h[h.length-1]?.venue,choices=[a[0],...extraDatePlaces[p],dateLines[p][0]].filter((x,i,all)=>all.indexOf(x)===i);if(p==='임하나'&&relationshipRecall(p,initSim().day+1).kind===0&&last!=='서점')return '서점';return choices.find(x=>x!==last)||choices[0]}
 function npcVenueOfferLine(p,venue,accept=false){
  const voice=npcAutonomyVoices[p];
@@ -3448,7 +3448,7 @@ function dateControls(p,thread){
   if(p==='공재희')bookingAvailabilityNote(wrap,'재희는 평일에도 공강이나 수업이 끝난 뒤에 만날 수 있어요.');
   const b=document.createElement('button');b.textContent='함께 외출 제안하기';
   const status=bookingAvailabilityNote(wrap,'앞으로 14일 안에 약속을 잡을 수 있는 시간이 없어요.');
-  const pick=bookingPicker(wrap,v.day+1,Math.min(364,v.day+14),day=>dateBookingSlots(p,day,true),available=>{b.disabled=!available;status.hidden=available},venue.value==='홈데이트'?3:1);
+  const pick=bookingPicker(wrap,v.day+1,Math.min(lastOutingDay(v),v.day+14),day=>dateBookingSlots(p,day,true),available=>{b.disabled=!available;status.hidden=available},venue.value==='홈데이트'?3:1);
   const homeHint=bookingAvailabilityNote(wrap,'연인과 밤까지 같이 있고 싶다면 저녁을 골라요. 낮에 만나도 남은 시간이 둘 다 비면 저녁까지 이어 갈 수 있어요.');
   homeHint.hidden=venue.value!=='홈데이트'||!vIsDating(p);
   venue.onchange=()=>{

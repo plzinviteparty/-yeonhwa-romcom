@@ -2,23 +2,23 @@
 // The original day-indexed weekPlans remains authoritative.
 const monthView={owner:null,month:0,day:0,last:0,pick:false,targets:new Set(),key:''};
 const monthWeekdays=['월','화','수','목','금','토','일'];
-function monthOf(day){const d=new Date(Date.UTC(2021,2,Math.min(365,Math.max(1,day))));return (d.getUTCFullYear()-2021)*12+d.getUTCMonth()-2;}
-function monthSpan(m){const base=Date.UTC(2021,2,1);return [1+(Date.UTC(2021,2+m,1)-base)/86400000,Math.min(365,(Date.UTC(2021,3+m,1)-base)/86400000)];}
+function monthOf(day){const d=new Date(Date.UTC(2021,2,Math.max(1,day)));return (d.getUTCFullYear()-2021)*12+d.getUTCMonth()-2;}
+function monthSpan(m){const base=Date.UTC(2021,2,1);return [1+(Date.UTC(2021,2+m,1)-base)/86400000,(Date.UTC(2021,3+m,1)-base)/86400000];}
 function monthDays(m){const [a,b]=monthSpan(m);return Array.from({length:b-a+1},(_,i)=>a+i);}
-function monthEditable(v,d){return v.day>1&&!v.running&&!v.activeEvent&&!v.finished&&Number.isInteger(d)&&d>=v.day&&d<=365;}
+function monthEditable(v,d){return v.day>1&&!v.running&&!v.activeEvent&&!v.finished&&Number.isInteger(d)&&d>=v.day&&d<=lastPlayableDay(v);}
 function monthLocked(v,d){return !!v.plannerLockedDays?.[d];}
-function monthSpecial(v,d){const a=[];if(birthdayKey(d)===state.birthday)a.push('내 생일');if(d>=224&&d<=226)a.push('연화제');if(d===299)a.push('크리스마스이브');if(d===300)a.push('크리스마스');if(d===365)a.push('마지막 날');for(const [n,r] of Object.entries(v.profession?.assessments||{}))if(r?.bookedDay===d)a.push(careerAssessments[n]?.title||'진로 평가');return a;}
-function monthSource(v,d){if(d<1||d>365)return null;if(d>=v.day)return personalPlan(v,d);const p=v.plannerPlanHistory?.[d];return Array.isArray(p)&&p.length===4?p.slice():null;}
+function monthSpecial(v,d){const a=[];if(birthdayKey(d)===state.birthday)a.push('내 생일');if(d>=224&&d<=226)a.push('연화제');if(d===299)a.push('크리스마스이브');if(d===300)a.push('크리스마스');if(d===firstYearEnd)a.push('첫해 마지막 날');if(v.secondSpring&&d===secondSpringEnd)a.push('봄 마지막 날');for(const [n,r] of Object.entries(v.profession?.assessments||{}))if(r?.bookedDay===d)a.push(careerAssessments[n]?.title||'진로 평가');return a;}
+function monthSource(v,d){if(d<1||d>lastPlayableDay(v))return null;if(d>=v.day)return personalPlan(v,d);const p=v.plannerPlanHistory?.[d];return Array.isArray(p)&&p.length===4?p.slice():null;}
 function recordMonthPlan(v,d){const h=v.plannerPlanHistory||(v.plannerPlanHistory={});h[d]=personalPlan(v,d).slice();const [keep]=monthSpan(Math.max(0,monthOf(d)-1));for(const k of Object.keys(h))if(Number(k)<keep)delete h[k];if(v.plannerLockedDays)delete v.plannerLockedDays[d];if(v.plannerOutings)delete v.plannerOutings[d];}
 function monthProtected(v,d,s){return monthLocked(v,d)||!!fixedActivity(d,s)||bookingOccupies(v.datePlans?.[d],s)||monthSpecial(v,d).length>0;}
 function monthCopy(v,rows){let n=0;for(const [d,source] of rows){if(!monthEditable(v,d)||!Array.isArray(source)||monthLocked(v,d)||monthSpecial(v,d).length)continue;const p=personalPlan(v,d);let wrote=false;for(let s=0;s<4;s++){if(monthProtected(v,d,s))continue;const a=personalActivity(source[s]);if(!a)continue;p[s]=a;wrote=true;if(v.plannerOutings?.[d])delete v.plannerOutings[d][s];}if(wrote){v.weekPlans[d]=p;n++;}}return n;}
 function monthRefresh(message){save();syncSchedule();$('plannerFeedback').textContent=message;}
-function monthSelect(d){const v=initSim(),m=monthView;if(d<v.day||d>365)return;m.month=monthOf(d);m.day=d;m.targets.clear();m.pick=false;syncSchedule();}
-function monthMove(delta){const v=initSim(),m=monthView;m.month=Math.max(0,Math.min(11,m.month+delta));m.pick=false;m.targets.clear();const [a,b]=monthSpan(m.month);m.day=Math.min(b,Math.max(a,v.day));syncSchedule();}
+function monthSelect(d){const v=initSim(),m=monthView;if(d<v.day||d>lastPlayableDay(v))return;m.month=monthOf(d);m.day=d;m.targets.clear();m.pick=false;syncSchedule();}
+function monthMove(delta){const v=initSim(),m=monthView;m.month=Math.max(0,Math.min(monthOf(lastPlayableDay(v)),m.month+delta));m.pick=false;m.targets.clear();const [a,b]=monthSpan(m.month);m.day=Math.min(b,Math.max(a,v.day));syncSchedule();}
 function monthPicker(v,locked){const m=monthView,p=$('planDay');if(m.owner!==state){Object.assign(m,{owner:state,month:monthOf(v.day),day:v.day,last:v.day,pick:false,targets:new Set(),key:''});}if(m.last!==v.day){if(m.month===monthOf(m.last)&&m.day<=v.day){m.month=monthOf(v.day);m.day=v.day;m.pick=false;m.targets.clear();}m.last=v.day;}const [a,b]=monthSpan(m.month);if(m.day<a||m.day>b||m.day<v.day)m.day=Math.min(b,Math.max(a,v.day));const days=monthDays(m.month).filter(d=>d>=v.day);if(!days.length)days.push(b);const k=days.join(',');if(p.dataset.days!==k){p.replaceChildren();for(const d of days)scheduleOption(p,String(d),calendarDate(d).label+' · '+monthWeekdays[(d-1)%7]);p.dataset.days=k;}p.value=String(m.day);p.disabled=locked||b<v.day;return m.day;}
 const monthShort={'아르바이트':'카페 알바','부동산 사무 보조':'부동산 알바','동물병원 보조':'병원 알바','댄스 학원 데스크':'학원 알바','PC방에서 게임하기':'PC방','유기견 보호소 봉사':'보호소 봉사','반려견 돌봄 실습':'돌봄 실습','아마추어 게임 대회':'게임 대회','재활·인체 공부':'재활 공부','지역 안전 교육':'안전교육'};
 function monthRender(v,locked,day){
- const m=monthView,[a,b]=monthSpan(m.month),root=$('weekPreview'),date=new Date(Date.UTC(2021,2+m.month,1));$('monthTitle').textContent=(date.getUTCMonth()+1)+'월 · '+seasonInfo(a).name;$('monthPrev').disabled=m.month===0;$('monthNext').disabled=m.month===11;$('monthToday').disabled=m.month===monthOf(v.day)&&day===v.day;
+ const m=monthView,[a,b]=monthSpan(m.month),root=$('weekPreview'),date=new Date(Date.UTC(2021,2+m.month,1));$('monthTitle').textContent=(m.month>=12?'2년 차 ':'')+(date.getUTCMonth()+1)+'월 · '+seasonInfo(a).name;$('monthPrev').disabled=m.month===0;$('monthNext').disabled=m.month===monthOf(lastPlayableDay(v));$('monthToday').disabled=m.month===monthOf(v.day)&&day===v.day;
  const edit=!locked&&monthEditable(v,day);for(const id of ['copyWeek','copyWeekday','copyPattern','copyPreviousMonth','autoMonth','copyPick','lockPlanDay'])$(id).disabled=!edit;
  $('applyCopyDays').disabled=!edit||!m.pick||!m.targets.size;$('applyCopyDays').hidden=!m.pick;$('applyCopyDays').textContent='선택한 '+m.targets.size+'일에 복사';$('copyPick').textContent=m.pick?'복사 대상 선택 취소':'여러 날짜에 복사';$('lockPlanDay').textContent=monthLocked(v,day)?'이 날짜 잠금 해제':'이 날짜 일정 잠금';
  $('plannerSelectedTitle').textContent=calendarDate(day).label+' · '+monthWeekdays[(day-1)%7]+(day===v.day?' · 오늘':'')+(monthLocked(v,day)?' · 잠금':'');
@@ -52,7 +52,7 @@ function wireMonthPlanner(){const m=monthView;$('monthPrev').onclick=()=>monthMo
  $('copyWeekday').onclick=action(v=>copy(v,monthDays(m.month).filter(d=>d!==m.day&&(d-m.day)%7===0).map(d=>[d,monthSource(v,m.day)])));
  $('copyPattern').onclick=action(v=>{const a=Array.from({length:7},(_,i)=>monthSource(v,m.day+i));copy(v,monthDays(m.month).filter(d=>d>=m.day+7).map(d=>[d,a[(d-m.day)%7]]));});
  $('copyPreviousMonth').onclick=action(v=>{if(!m.month){$('plannerFeedback').textContent='첫 달이라 이전 달 기록이 없어요.';return;}const a=monthDays(m.month-1);copy(v,monthDays(m.month).map((d,i)=>[d,monthSource(v,a[Math.min(i,a.length-1)])]));});
- $('copyWeek').onclick=action(v=>copy(v,Array.from({length:Math.min(7,366-v.day)},(_,i)=>[v.day+i,monthSource(v,m.day)])));
+ $('copyWeek').onclick=action(v=>copy(v,Array.from({length:Math.min(7,lastPlayableDay(v)+1-v.day)},(_,i)=>[v.day+i,monthSource(v,m.day)])));
  $('autoMonth').onclick=action(v=>{const n=monthAuto(v,m.month,$('autoMode').value);monthRefresh(n?n+'일 자동 편성 완료 · 기존 일정 유지':'자동으로 채울 수 있는 미편성 날짜가 없어요.');});
  $('lockPlanDay').onclick=action(v=>{const l=v.plannerLockedDays||(v.plannerLockedDays={});if(l[m.day])delete l[m.day];else{v.weekPlans[m.day]=personalPlan(v,m.day);l[m.day]=true;}monthRefresh(l[m.day]?'이 날짜의 일정을 잠갔어요.':'잠금을 해제했어요.');});
 }

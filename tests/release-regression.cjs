@@ -1312,7 +1312,7 @@ async function giftPreferencesPlay(browser,html){
   },people);
   await page.locator('[data-tab="relations"]').click();
   async function give(p,name,cost,gain,reaction){
-   const card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').getByText(p,{exact:true})});
+   const card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').filter({hasText:new RegExp('^'+p+'$')})});
    await card.getByRole('button',{name:'선물하기',exact:true}).click();
    await page.locator('#giftItem').selectOption(name);
    const before=await page.evaluate(p=>{const v=__gifts.v();return {money:v.money,aff:v.affection[p],day:v.day}},p);
@@ -1333,7 +1333,7 @@ async function giftPreferencesPlay(browser,html){
   await page.reload();await page.waitForFunction(()=>!!window.__gifts);await dismissNotices(page);
   assert(await page.evaluate(people=>people.every(p=>__gifts.v().giftHistory[p]['꽃다발'].reaction==='매우 좋아함'&&__gifts.v().giftHistory[p]['꽃다발'].day===60),people));
   await page.locator('[data-tab="relations"]').click();
-  const p='오세린',card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').getByText(p,{exact:true})});
+  const p='오세린',card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').filter({hasText:new RegExp('^'+p+'$')})});
   await card.getByRole('button',{name:'선물하기',exact:true}).click();await page.locator('#giftItem').selectOption('꽃다발');
   const money=await page.evaluate(()=>__gifts.v().money);await page.locator('#gift').click();assert.equal(await page.evaluate(()=>__gifts.v().money),money);
   assert((await page.locator('#giftFeedback').textContent()).includes('하루 한 번'));

@@ -1,10 +1,11 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `6c4dbee`이다.
+작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `c28c9e2`이다.
 ## 개발판 변경
-- 정태오의 외출 후속 답장과 예약 확답은 문자에 저장된 태오의 말투를 기준으로 표시한다. 구형 반말 문구도 승인한 반말로 표시한다.
-- 백지한 연인 일상 16–20에서 플레이어가 정한 말투와 호칭을 선택지·대화 로그·새 일지에 반영한다. 세이브의 기존 선택 키를 그대로 사용한다.
+- 하나의 음료를 쏟은 장면, 태오의 길 찾기, 지한의 식당 찾기에서 실제 대화로 들리는 선택지를 사용한다. 진행 중인 외출은 기존 선택을 유지한다.
+- 도윤 카페 일상 15에서 질문과 혼자 있고 싶다는 답에 대한 반응을 존대·반말로 나누었다. 연화가 고른 선택지와 도윤의 반응은 각자 약속한 말투를 사용한다.
 
 ## 검증 완료
+- 지한 연인 일상 다섯 장면의 플레이어 호칭·말투와 태오의 외출 후속 문자·예약 확답을 수정했다. 기존 세이브와 서로 다른 말투 조합을 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46645192974) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46645194491).
 - 홈데이트 입맞춤의 교제 조건, 세린 개인서사의 화자별 말투, 질투 문자 호칭·조사와 시우의 약속 장소를 수정했다. 승인한 문자 원문은 `data/approved-phone-corrections.json`에 보관했다. 교제 전·후 홈데이트와 진행 중 세이브 복원, 기존 문자 표시 및 영화관 예약을 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46640654985) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46640657380).
 - 친구 외출은 예약 장소와 시간대로 두 장소 표기와 배경을 표시한다. 장소가 누락된 기존 세이브는 해당 친구의 외출 장소를 사용한다.
 - 도윤 시장 외출에서 호떡집 휴업에 답하면 작은 찻집으로 이어진다. 플레이어의 ‘도윤 씨만의’에는 당일 약속한 호칭을 적용한다. 신규 예약·진행 중 세이브·휴업/영업일·선택지와 로그를 브라우저에서 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46637118876) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46637122460).

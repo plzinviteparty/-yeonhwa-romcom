@@ -2,7 +2,7 @@ name: Rebuild development HTML
 on:
   push:
     branches: [memory-recall-phase4]
-    paths: ['src/**', 'assets/ending_cg/**', 'data/approved-ending-cg.json', 'data/approved-doorway-registers.json', 'data/approved-phone-corrections.json', 'data/approved-jihan-daily-player.json', 'yeonhwa_room_assets.zip', 'scripts/import_resident_rooms.py', 'tests/**', 'build.py', '.github/workflows/regression.yml', '.github/workflows/rebuild-development.yml']
+    paths: ['src/**', 'assets/ending_cg/**', 'data/approved-ending-cg.json', 'data/approved-doorway-registers.json', 'data/approved-phone-corrections.json', 'data/approved-jihan-daily-player.json', 'data/approved-cafe-outing-registers.json', 'yeonhwa_room_assets.zip', 'scripts/import_resident_rooms.py', 'tests/**', 'build.py', '.github/workflows/regression.yml', '.github/workflows/rebuild-development.yml']
 permissions:
   contents: write
 concurrency:

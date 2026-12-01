@@ -1209,10 +1209,10 @@ const approvedDailyTalks = {
     },
     "15": {
       stage: "growing",
-      opening: "기분이 안 좋을 때는 혼자 있는 게 편하세요, 아니면 누가 옆에 있어 주는 게 좋아요?",
+      opening: cafeOutingRegisters.doyunCafe15.opening[0],
       choices: [
         {label: "혼자 생각을 정리하는 게 좋아요.", reply: [
-          ["npc", "그렇구나. 그럼 괜찮아질 때까지 기다려 드려야겠네요."],
+          ["npc", cafeOutingRegisters.doyunCafe15.aloneReply[0]],
         ]},
         {label: "누가 옆에 있어 주면 좋겠어요.", reply: [
           ["npc", "그럼 나중에라도 생각나면 연락하세요. 제가 말동무는 잘해요."],

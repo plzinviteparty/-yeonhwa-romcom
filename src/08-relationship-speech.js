@@ -349,7 +349,31 @@ function renderFlirtOuting(ev,p,phase='legacy',canStart=false){if(!romanceBonusA
  if(id==='outing2'&&p==='한시우'&&Object.hasOwn(ev,'dateSpark')){
   a=['영화관','극장을 나서자 시우가 나보다 반 발짝 앞서 걷다가 돌아섰다. 슬쩍 손바닥을 펴 보였다.','집 가는 길엔 화면 볼 일도 없잖아요. 손잡고 갈래요?','손을 잡는다.','히히. 이러면 나 일부러 좀 천천히 걷는데.'];
  }
- if(!a)return false;if(!ev.flirtOuting){if(v.day>=300||f.seen[id])return false;ev.flirtOuting={id};save()}const o=ev.flirtOuting;if(id==='outing2'&&!o.playerLine){o.playerLine=playerHandLine(p);save()}add('이야기',a[1]);add(p,o.npcLine||(o.npcLine=a[2]));if(o.answer){add(state.name,o.answer.label,true);add(p,o.answer.reply);return false}for(const [label,reply,warm] of [[o.playerLine||outingPlayerLine(p,a[3]),a[4],true],[a[5]||'오늘 함께 와서 즐거웠어요.',a[6]||npcVoice[p][0],false]])choiceButton(label,()=>{if(o.answer)return;o.answer={label,reply};f.seen[id]=v.day;f.history.push({day:v.day,id,accepted:warm});if(warm){f.interest+=3;socialRecord(p).interest++;if(id==='outing2')f.touches.push({day:v.day,type:'손잡기',scene:id});remember(p,'flirt:'+id,a[4])}save();renderChoiceEvent();renderSim()});return true}
+ if(!a)return false;if(!ev.flirtOuting){if(v.day>=300||f.seen[id])return false;ev.flirtOuting={id};save()}const o=ev.flirtOuting;if(id==='outing2'&&!o.playerLine){o.playerLine=playerHandLine(p);save()}
+ // Legacy saves and new choices share the same answer keys. Resolve each speaker at display time.
+ const versions=id==='outing3'?cafeOutingRegisters.outing3[p]:null;
+ const spoken=(side,line)=>versions?.[side]?.[line]?.[speechRegisterIndex(p,side,ev.day??v.day)]??line;
+ add('이야기',a[1]);
+ add(p,spoken('npc',o.npcLine||(o.npcLine=a[2])));
+ if(o.answer){
+  add(state.name,spoken('player',o.answer.label),true);
+  add(p,spoken('npc',o.answer.reply));
+  return false;
+ }
+ for(const [label,reply,warm] of [[o.playerLine||outingPlayerLine(p,a[3]),a[4],true],[a[5]||'오늘 함께 와서 즐거웠어요.',a[6]||npcVoice[p][0],false]]){
+  choiceButton(spoken('player',label),()=>{
+   if(o.answer)return;
+   o.answer={label,reply};f.seen[id]=v.day;f.history.push({day:v.day,id,accepted:warm});
+   if(warm){
+    f.interest+=3;socialRecord(p).interest++;
+    if(id==='outing2')f.touches.push({day:v.day,type:'손잡기',scene:id});
+    remember(p,'flirt:'+id,a[4]);
+   }
+   save();renderChoiceEvent();renderSim();
+  });
+ }
+ return true;
+}
 
 const mainDateReplies={"서이준":["…예매할 때부터 조금 기대했어요.","그럼 상영 시간까지만 여유 있게 움직여요.","혼자 볼 때랑은 느낌이 다르네요.","다음 영화는 직접 골라 줘요.","…오늘 같이 봐서 좋았어요."],"강도윤":["오늘은 어떤 디저트보다 이 약속이 기다려졌어요.","하하, 맛있는 것부터 찾아볼까요?","다음에는 이 맛을 가게에서도 연구해 봐야겠네요.","다음 휴일도 비워 두고 싶네요.","덕분에 손님으로 보내는 하루가 즐거웠어요."],"한시우":["저도 약속 잡힌 날부터 기다렸어요!","좋아요! 둘러보다가 하고 싶은 거 있으면 말해 줘요.","아까 웃긴 거 생각나서 또 웃음이 나는데요.","진짜요? 그럼 다음엔 제가 먼저 어디 갈지 찾아볼게요.","오늘 엄청 좋았어요. 헤어지려니까 좀 아쉽네."],"백지한":["전시도 기대했지만 같이 보는 사람이 더 중요하죠.","천천히 보죠. 마음에 드는 작품 있으면 알려 줘요.","같은 작품을 보고도 다른 얘기를 할 수 있어서 좋네요.","다음엔 제가 또 데이트 코스 짜도 돼요?","오늘 표정이 꽤 오래 기억날 것 같네요."],"임하나":["저 어제부터 뭘 입을지 고민했어요.","네! 수조부터 천천히 구경해요.","저 이렇게 여유롭게 구경하는 거 정말 오랜만이에요.","다음에도 휴일을 비워 둘게요. 꼭요.","오늘 사진 보면서 한동안 기분 좋을 것 같아요."],"차유리":["오, 같이 보면 감상이 좀 달라지겠다.","좋아요. 각자 끌리는 작품부터 봐요.","오늘 본 색 조합은 작업할 때 써 보고 싶네요.","다음엔 제가 재밌는 전시 찾아 볼게요.","오늘 눈이 즐거웠어요. 같이 와서 더 좋았고."],"오세린":["오늘은 물고기들처럼 느긋하게 지내고 싶네요.","으음, 발길 닿는 대로 가 볼까요?","수조 앞에 오래 서 있으니 마음이 차분해지네요.","다음에도 이런 조용한 시간을 함께 보내요.","오늘은 집에 가서도 마음이 편안할 것 같아요."],"정태오":["오늘은 근무 일정도 미리 정리해 두었습니다.","좋습니다. 무리하지 않는 일정으로 움직이시죠.","이런 풍경은 혼자 볼 때보다 오래 기억에 남겠군요.","다음 휴무가 확정되면 연락드리겠습니다.","함께해 주셔서 감사합니다. 좋은 하루였습니다."],"유지안":["와! 오늘 놀이기구 몇 개 탈 수 있을까?","좋아요! 일단 지도부터 보자!","아까 그거 탈 때 표정 진짜 웃겼는데!","다음엔 못 탄 놀이기구 싹 타요!","오늘 완전 잘 놀았다! 집 가면 바로 뻗겠어요."],"공재희":["헐 드디어 오락실! 오늘 큰 인형 하나 뽑자 ㅋㅋ","웅! 일단 기계 구경부터 ㄱㄱ","아까 그거 진짜 아깝지 않았어요? ㅡㅡ","웅! 담엔 내가 더 큰 거 뽑아 줄게요.","아 오늘 개재밌었음 ㅋㅋ 집 가기 아깝다."]};
 const springDateScenes={"서이준":["이준이 바람에 날린 꽃잎을 바라보다 걸음을 멈췄다.","…이 길에 이렇게 꽃이 많았나요. 평소엔 그냥 지나쳤는데.","조금 더 걸어요. 같이 보고 싶어요.","…네. 오늘은 지름길로 가지 말죠.","그럼 역까지 곧장 가요. 꽃은 충분히 봤으니까."],"강도윤":["도윤이 벚나무 아래에서 휴대전화를 꺼냈다.","가게에만 있었더니 꽃이 이렇게 핀 줄도 몰랐네요. 사진 한 장 찍어 드릴까요?","우리 둘이 같이 찍어요.","하하. 그럼 저도 오늘의 기념사진에 들어가는 거네요.","그럼 모카 산책할 때 한 장 찍어 둬야겠어요."],"한시우":["시우가 바람에 흩날리는 꽃잎을 향해 손을 뻗었다.","와, 이거 잡으면 소원 이루어진다던데. 진짜인가?","우리 둘 다 하나씩 잡아 봐요.","잡았다! 소원은 비밀이에요. 말하면 안 이루어질 것 같아서.","아, 맞다. 그냥 보는 것도 예쁘네요."],"백지한":["지한이 당신의 머리 위에 내려앉은 꽃잎을 발견했다.","꽃잎 붙었는데, 떼어 줘도 돼요?","네. 부탁해요.","가만히 있어 봐요. …됐어요. 하나 더 붙었으면 좋겠는데.","아, 오른쪽 머리 위예요. 거기."],"임하나":["하나가 벚꽃이 만개한 길 앞에서 발걸음을 늦췄다.","학교 다닐 때도 꽃구경은 제대로 못 했거든요. 오늘은 조금 더 봐도 될까요?","오늘은 시간 신경 쓰지 말고 구경해요.","네…… 저 오늘 정말 여유로운 사람이 된 것 같아요.","네. 그래도 오늘 잠깐 볼 수 있어서 좋았어요."],"차유리":["유리가 꽃잎이 쌓인 보도블록을 내려다보았다.","분홍색이랑 회색이 이렇게 잘 어울리네. 사진 찍고 가도 돼요?","나도 마음에 드는 색을 찾아 볼래요.","오, 서로 찍은 사진 비교해 봐요. 재밌겠다.","좋아요. 이 구도만 찍고 갈게요."],"오세린":["세린이 꽃이 핀 가지 아래에서 고개를 들었다.","어머, 벌써 이렇게 피었네요. 병원 앞 나무는 아직 봉오리던데.","여기 잠깐 앉아서 봄을 즐겨요.","으음, 아무것도 하지 않는 시간도 참 좋네요.","네. 다음에 병원 앞 나무가 피면 알려 드릴게요."],"정태오":["태오가 꽃구경 나온 사람들을 피해 길 가장자리로 걸었다.","이쪽 길은 비교적 한산합니다. 조금 돌아가도 괜찮으시겠습니까?","네. 오늘은 천천히 돌아가요.","알겠습니다. 저도 오늘은 서두를 이유가 없군요.","그럼 가까운 길로 안내하겠습니다."],"유지안":["지안이 꽃잎이 날리는 모습을 보고 두 팔을 펼쳤다.","와, 여기 뮤직비디오 찍으면 완전 예쁘겠다! 영상 하나 찍어 볼래요?","좋아요. 내가 찍어 줄게요.","진짜요? 그럼 봄 한정 안무 갑니다!","앗, 그럼 눈으로만 담아야겠다!"],"공재희":["재희가 벚꽃 아래에서 휴대전화 카메라를 켰다.","헐 색감 미쳤다. 여기서 사진 찍으면 내 피드랑 딱 맞겠는데?","찍어 줄게요. 나중에 같이도 찍어요.","웅! 나 예쁘게 찍어 줘요. 같이 찍은 건 나만 갖고 있을래 ㅋㅋ","ㅇㅋ 그럼 셀카 하나만 찍고 가요."]};

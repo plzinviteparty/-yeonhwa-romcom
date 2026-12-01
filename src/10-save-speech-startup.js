@@ -36,6 +36,8 @@ function playerCall(p){const a=memoryFor(p).address;return a.playerToNpc||((a.pl
 function speechOfferLine(p){const a=memoryFor(p).address,older=Number(state.age)>npcProfiles[p].age,gap=Math.abs(Number(state.age)-npcProfiles[p].age);if(p==='한시우'&&older)return '근데 '+(a.npcToPlayer||state.name+' 씨')+', 저한테 언제까지 존댓말 할 거예요? 우리 이제 꽤 친하지 않나?';if(p==='임하나'&&older)return '저… 나이 차이도 있는데, 혹시 제가 말을 놓아도 괜찮을까요?';if(older&&gap>=10)return '나이 차이가 좀 있기는 하지만, '+speechOffers[p][0];return speechOffers[p][0]}
 
 const doyunCasual={
+ [cafeOutingRegisters.doyunCafe15.opening[0]]:cafeOutingRegisters.doyunCafe15.opening[1],
+ [cafeOutingRegisters.doyunCafe15.aloneReply[0]]:cafeOutingRegisters.doyunCafe15.aloneReply[1],
 '제가 먼저 연락해도 괜찮아요? 바쁠 때 방해했나 싶어서요.':'내가 먼저 연락해도 괜찮아? 바쁠 때 방해했나 싶어서.',
 '……제가 챙김받는 쪽도 되는 거군요.':'……나도 기대도 되는 거구나.',
 '좋아요. 저도 웃으면서 괜찮다고만 하진 않을게요.':'좋아. 나도 부담되면 얘기할게.',

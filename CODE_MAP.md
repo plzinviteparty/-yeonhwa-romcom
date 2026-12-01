@@ -4,6 +4,7 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - 01-archive-core-life.js: 기록/생활
 - 02-town-characters.js: 마을/인물
 - 03-approved-daily.js: 승인 일상 대사. 지한 연인 일상 16–20의 플레이어 존대 원문은 data/approved-jihan-daily-player.json, 선택지와 로그 출력은 openingAnswerLabel.
+- 도윤 일상 15의 질문과 혼자 있고 싶다는 답에 대한 반응은 data/approved-cafe-outing-registers.json에 존대·반말 순서로 보관한다. 같은 파일의 outing3에는 하나·태오·지한의 외출 대사를 보관한다.
 - 03-dialogue-stories.js: 대화/서사; approvedMemoryTalks, recallSharingChoices, recordRecallSharing, memoryBeatKeys, chooseMeetingBeat, approvedDailyBeat
 - 03-personal-stories-revised.js: 개인서사
 - 04-approved-sms.js: 승인 문자

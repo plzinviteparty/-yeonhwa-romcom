@@ -1074,10 +1074,88 @@ async function taeoPhoneSpeech(browser,html){
  }finally{await context.close()}
 }
 
+async function doyunCafeRegisters(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ const question=[
+  '기분이 안 좋을 때는 혼자 있는 게 편하세요? 아니면 누가 옆에 있어 주는 게 좋아요?',
+  '기분이 안 좋을 때는 혼자 있는 게 편해? 아니면 누가 옆에 있어 주는 게 좋아?'
+ ];
+ const lines=[
+  ['혼자 생각을 정리하는 게 좋아요.','혼자 생각을 정리하는 게 좋아.'],
+  ['누가 옆에 있어 주면 좋겠어요.','누가 옆에 있어 주면 좋겠어.']
+ ];
+ const answers=[
+  ['그래요? 그럼 괜찮아질 때까지 기다릴게요.','그렇구나. 그럼 괜찮아질 때까지 기다릴게.'],
+  ['그럼 나중에라도 생각나면 연락하세요. 제가 말동무는 잘해요.','그럼 나중에라도 생각나면 연락해. 내가 말동무는 잘해.']
+ ];
+ try{
+  await openHook(page,html,'__cafe',bindings+',approvedDailyBeat');await startNew(page,'김연화','__cafe');
+  for(const npc of [0,1])for(const player of [0,1])for(const option of [0,1]){
+   await page.evaluate(({npc,player})=>{
+    const a=__cafe,v=a.v(),p='강도윤',day=77;
+    v.day=day;v.slot=1;v.running={plan:['휴식','아르바이트','휴식','휴식'],slot:1,notes:[],outing:false};
+    v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;v.romance[p]='none';a.socialRecord(p).contact=true;
+    Object.assign(a.memoryFor(p).address,{offerDay:day-10,npcSpeech:npc?'반말':'존댓말',playerSpeech:player?'반말':'존댓말',npcToPlayer:'',playerToNpc:'사장님'});
+    v.activeEvent={day,slot:1,person:p,place:'cafe',description:'카페에서 아르바이트를 했다.',meetingBeat:'daily:15',voiceMoment:'기분이 안 좋을 때는 혼자 있는 게 편하세요, 아니면 누가 옆에 있어 주는 게 좋아요?',answered:false};
+    a.render();a.save();
+   },{npc,player});
+   assert((await page.locator('#log').textContent()).includes(question[npc]));
+   const choices=await page.locator('#suggest button').allTextContents();
+   for(const pair of lines)assert(choices.includes(pair[player]),JSON.stringify(choices));
+   await clickChoice(page,lines[option][player]);
+   if(npc===1&&player===0){
+    await page.reload();await page.waitForFunction(()=>window.__cafe&&__cafe.v().activeEvent?.answered);
+   }
+   const log=await page.locator('#log').textContent();
+   for(const line of [question[npc],lines[option][player],answers[option][npc]])assert(log.includes(line),log);
+  }
+  console.log('RELEASE DOYUN CAFE: both answers in all four register combinations, plus mixed-register saves after reload passed');
+ }finally{await context.close()}
+}
+
+async function conversationalOutingChoices(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  await openHook(page,html,'__spoken',bindings+',dateLines,flirtOutingThree');await startNew(page,'김연화','__spoken');
+  const scenes=[
+   ['임하나','직원분한테 행주 좀 빌릴까요?','직원분한테 행주 좀 빌릴까?','네. 제가 물어보고 올게요.','응. 내가 물어보고 올게.'],
+   ['정태오','다른 길로 가 볼까요?','다른 길로 가 볼까?','좋습니다. 지도를 같이 보시죠.','좋아. 지도 같이 보자.'],
+   ['백지한','근처에 뭐가 있나 같이 볼까요?','근처에 뭐가 있나 같이 볼까?','네. 이번에는 같이 고르죠.','응. 이번엔 같이 고르자.']
+  ];
+  for(const [p,polite,casual,npcPolite,npcCasual] of scenes){
+   for(const [player,npc] of [[0,1],[1,0],...(p==='임하나'?[[1,1],[0,0]]:[])]){
+    await page.evaluate(({p,player,npc})=>{
+     const a=__spoken,v=a.v(),raw=a.flirtOutingThree[p],venue=raw[0],day=142;
+     v.day=day;v.slot=3;v.activeEvent=null;v.running=null;v.met[p]=true;v.affection[p]=65;v.talkCount[p]=4;
+     const f=a.flirtRecord(p);f.interest=8;f.seen={outing1:100,outing2:110};
+     Object.assign(a.memoryFor(p).address,{offerDay:90,playerSpeech:player?'반말':'존댓말',npcSpeech:npc?'반말':'존댓말'});
+     const main=a.dateLines[p][0]===venue,count=p==='임하나'?(main?3:1):(main?1:0);
+     v.activeEvent={person:p,day,slot:3,venue,place:'home',dateEvent:true,dateChronology:true,description:'',
+      dateSteps:Array.from({length:count},()=>({label:'같이 걸어요.',reply:'좋아요.'})),dateSpark:null,flirtOuting:{id:'outing3',npcLine:raw[2]}};
+     a.render();a.save();
+    },{p,player,npc});
+    const expected=player?casual:polite;
+    if(p==='임하나'){
+     const opening=await page.locator('#log').textContent();
+     assert(opening.includes(npc?'미안해. 모처럼 같이 나왔는데 내가…':'죄송해요. 모처럼 같이 나왔는데 제가…'),opening);
+    }
+    await clickChoice(page,expected);
+    await page.reload();await page.waitForFunction(()=>window.__spoken&&__spoken.v().activeEvent.flirtOuting?.answer);
+    const log=await page.locator('#log').textContent();
+    assert(log.includes(expected)&&log.includes(npc?npcCasual:npcPolite),log);
+    assert.doesNotMatch(log,/직원에게 도움을 요청|다른 경로를 같이 찾아|죄송해\./);
+    const saved=await page.evaluate(p=>__spoken.v().activeEvent.flirtOuting.answer.label===__spoken.flirtOutingThree[p][5],p);
+    assert(saved,'Legacy choice identity changed');
+   }
+  }
+  console.log('RELEASE OUTING VOICES: spill apology and help, detour and restaurant choices, mixed registers and restored answers passed');
+ }finally{await context.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

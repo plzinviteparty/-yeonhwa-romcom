@@ -18024,6 +18024,7 @@ function renderStoryPlayback(){
  const endingCg=ev?.christmasEvent==='ending'?visibleStoryLine?.dataset.endingCg:null;
  renderEndingCg(endingCg);
  if(endingCg)renderStoryIllustration(null);else renderStoryIllustration(visibleStoryLine?.dataset.illustration||storyBaseIllustration);
+ if(ev?.doorVisit)$('where').textContent=visibleStoryLine?.dataset.location||'연화빌라 · 복도';
  $('storyLocation').textContent=visibleStoryLine?.dataset.location||$('where').textContent;
  if(current.firstElementChild?.sourceLine!==visibleStoryLine){
   current.replaceChildren();

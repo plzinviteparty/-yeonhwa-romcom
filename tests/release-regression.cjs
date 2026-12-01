@@ -674,6 +674,7 @@ async function doorwayKissPlay(browser,html){
    assert.equal(scene.source,expected.setting==='홈데이트 중'?'home':'visit');
    assert.equal(scene.lines.map(([s,t])=>s==='narration'?t:'“'+t+'”').join('\n\n'),expected.text);
    const fixture=await seed(p,phase,'render','polite');
+   if(fixture.source==='visit')assert.equal(await page.locator('#where').textContent(),'연화빌라 · 복도');
    if(fixture.source==='visit')await clickChoice(page,0);
    if(p==='서이준'&&fixture.source==='home')await clickChoice(page,'좋아요. 뒤는 맡겨요.');
    await clickChoice(page,'상대의 행동에 응한다');
@@ -691,6 +692,10 @@ async function doorwayKissPlay(browser,html){
     cursor+=offset+1;
    }
    if(fixture.stay)assert(await page.locator('#suggest').getByText(fixture.host==='npc'?'오늘 여기서 자고 가도 돼요?':'오늘은 우리 집에서 자고 갈래요?',{exact:true}).count());
+   if(fixture.source==='visit'){
+    await clickChoice(page,'서로를 끌어안는다');
+    assert.deepEqual(await page.locator('#where,#storyLocation').allTextContents(),['연화빌라 · 우리 집','연화빌라 · 우리 집']);
+   }
   }
   const home=await seed('한시우','later','render');
   assert.equal(home.source,'home');assert(home.stay);

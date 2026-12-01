@@ -603,6 +603,7 @@ async function doorwayKissPlay(browser,html){
   await startNew(page,'현관 이벤트 검증','__door');
   const raw=await page.evaluate(()=>__door.doorwayKissScenes);
   assert.equal(Object.keys(raw).length,10);
+  assert.deepEqual(polite.entries.map(entry=>entry.npc).sort(),Object.keys(raw).sort(),'All ten residents have approved polite scenes');
   for(const entry of approved.entries)for(const phase of ['early','later']){
    const a=raw[entry.npc][phase];
    assert.equal(a.lines.map(([side,text])=>side==='narration'?text:'“'+text+'”').join('\n\n'),entry[phase].text,entry.npc+' '+phase+' approved original');
@@ -669,7 +670,6 @@ async function doorwayKissPlay(browser,html){
   for(const p of Object.keys(raw))for(const phase of ['early','later']){
    const entry=polite.entries.find(e=>e.npc===p);
    const scene=await page.evaluate(({p,phase})=>__door.doorwayScene(p,phase,'polite'),{p,phase});
-   if(!entry){assert.equal(scene,null,'Unapproved polite scene for '+p);continue;}
    const expected=entry[phase],paragraphs=expected.text.split('\n\n');
    assert.equal(scene.source,expected.setting==='홈데이트 중'?'home':'visit');
    assert.equal(scene.lines.map(([s,t])=>s==='narration'?t:'“'+t+'”').join('\n\n'),expected.text);

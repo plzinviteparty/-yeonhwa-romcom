@@ -1,9 +1,7 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `414f2b5`이다.
-## 개발판 검증
-- 명사 답변과 전언·친구 외출 후 문자, 진행 중인 날의 계절 여행 예약을 수정했다. 지한·세린의 승인 원문은 data/approved-phone-corrections.json에 보관한다.
-
+작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `0e28ff9`이다.
 ## 검증 완료
+- 명사 답변과 전언·친구 외출 후 문자, 진행 중인 날의 계절 여행 예약을 수정했다. 지한·세린 승인 원문은 data/approved-phone-corrections.json에 보관한다. 클라우드 브라우저에서 이전 형식 문자와 여행 예약 확인문을 검증했다. 연인·절친 예약과 저장 복원, 금액 부족 처리, 10명의 말투 회귀 테스트를 통과했다. 공개 HTML과 승인 원문 파일을 커밋과 바이트 단위로 대조했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46655322114) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46655324122).
 - 태오 관련 193개 대사 항목의 존대·반말·저장 문자열을 검증했다. 재회 문자와 작별 인사, 손잡기 직후의 ‘조금 긴장되네.’를 클라우드 브라우저로 확인했다. 예전 세이브 복원, 날짜별 문자 말투 및 전체 회귀 테스트를 통과했다. 승인 대사 백업은 `data/approved-taeo-casual.json`이다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46649051184) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46649053019).
 - 도윤 카페 질문과 두 후속 반응, 하나의 음료 사고와 태오·지한의 외출 선택지를 수정했다. 화자별 말투와 진행 중 세이브를 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46647158999) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46647160596).
 - 지한 연인 일상 다섯 장면의 플레이어 호칭·말투와 태오의 외출 후속 문자·예약 확답을 수정했다. 기존 세이브와 서로 다른 말투 조합을 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46645192974) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46645194491).

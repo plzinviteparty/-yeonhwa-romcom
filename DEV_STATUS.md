@@ -1,9 +1,7 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `59f370c`이다.
-## 개발판 변경
-- 태오의 반말에서 작별·약속·제안·허락을 문맥에 맞추고 문자 재회의 높임 표현을 다듬었다. ‘긴장되는군요’의 반말과 구형 출력 ‘긴장되는네’도 ‘긴장되네’로 바로잡았다. 승인 원문과 이전 세이브에 남는 표현은 `data/approved-taeo-casual.json`에 보관한다.
-
+작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `414f2b5`이다.
 ## 검증 완료
+- 태오 관련 193개 대사 항목의 존대·반말·저장 문자열을 검증했다. 재회 문자와 작별 인사, 손잡기 직후의 ‘조금 긴장되네.’를 클라우드 브라우저로 확인했다. 예전 세이브 복원, 날짜별 문자 말투 및 전체 회귀 테스트를 통과했다. 승인 대사 백업은 `data/approved-taeo-casual.json`이다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46649051184) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46649053019).
 - 도윤 카페 질문과 두 후속 반응, 하나의 음료 사고와 태오·지한의 외출 선택지를 수정했다. 화자별 말투와 진행 중 세이브를 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46647158999) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46647160596).
 - 지한 연인 일상 다섯 장면의 플레이어 호칭·말투와 태오의 외출 후속 문자·예약 확답을 수정했다. 기존 세이브와 서로 다른 말투 조합을 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46645192974) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46645194491).
 - 홈데이트 입맞춤의 교제 조건, 세린 개인서사의 화자별 말투, 질투 문자 호칭·조사와 시우의 약속 장소를 수정했다. 승인한 문자 원문은 `data/approved-phone-corrections.json`에 보관했다. 교제 전·후 홈데이트와 진행 중 세이브 복원, 기존 문자 표시 및 영화관 예약을 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46640654985) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46640657380).

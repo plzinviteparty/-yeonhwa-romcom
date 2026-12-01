@@ -1,9 +1,8 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `f0db941`이다.
-- 친구 외출은 예약 장소와 시간대로 두 장소 표기와 배경을 표시한다. 장소가 누락된 기존 세이브는 해당 친구의 외출 장소를 사용한다.
-- 도윤 시장 외출에서 호떡집 휴업에 답하면 작은 찻집으로 이어진다. 플레이어의 ‘도윤 씨만의’에는 당일 약속한 호칭을 적용한다.
-
+작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `c9cc16c`이다.
 ## 검증 완료
+- 친구 외출은 예약 장소와 시간대로 두 장소 표기와 배경을 표시한다. 장소가 누락된 기존 세이브는 해당 친구의 외출 장소를 사용한다.
+- 도윤 시장 외출에서 호떡집 휴업에 답하면 작은 찻집으로 이어진다. 플레이어의 ‘도윤 씨만의’에는 당일 약속한 호칭을 적용한다. 신규 예약·진행 중 세이브·휴업/영업일·선택지와 로그를 브라우저에서 검증했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46637118876) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46637122460).
 - 이준 택배 문자는 수신 당시 말투로 ‘댁 물건’/‘네 물건’을 표시하고, 답장 당시 약속한 호칭과 받침에 맞춰 ‘오빠라’/‘선배님이라’를 표시한다. 보내고 나서 호칭을 바꿔도 당시 합의는 보존한다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46622468387) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46622471074).
 - 현관 키스 존댓말 20/20 승인. 임하나 중후반 수정과 공재희 초반·중후반을 포함한 10명 전문과 화자를 `data/approved-doorway-registers.json`에 보관했다. 공개판은 양쪽 모두 존댓말일 때 이 승인본을 읽는다. 방문 장면에서 현관 안으로 들어간 뒤에는 상단과 대화창에 모두 우리 집을 표시한다. 공개 HTML·대사 원문·방 배경 40장을 배포본과 대조했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46620118176) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46620119972).
 - 2026-12-01 주민 방 배경 40장과 현관 키스 이벤트 20개를 함께 배포했다. 개발판 회귀 테스트 후 동일 커밋으로 main을 갱신했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46585876051), [main 브라우저 검증](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46585876832).

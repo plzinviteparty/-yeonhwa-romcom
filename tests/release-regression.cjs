@@ -592,10 +592,113 @@ async function householdShoppingPlay(browser,html){
  }finally{await context.close();}
 }
 
+
+async function doorwayKissPlay(browser,html){
+ const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
+ const approved=JSON.parse(fs.readFileSync('data/approved-doorway-kiss.json','utf8'));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await openHook(page,html,'__door',bindings+',doorwayKissScenes,doorwayKissRules,planDoorwayKiss,doorwayKissReady,doorwayCanStay,touchContext,homeDateScenes,homeDateVisit,albumCapture,storyIllustration,doorwayLineText');
+  await startNew(page,'현관 이벤트 검증','__door');
+  const raw=await page.evaluate(()=>__door.doorwayKissScenes);
+  assert.equal(Object.keys(raw).length,10);
+  for(const entry of approved.entries)for(const phase of ['early','later']){
+   const a=raw[entry.npc][phase];
+   assert.equal(a.lines.map(([side,text])=>side==='narration'?text:'“'+text+'”').join('\n\n'),entry[phase].text,entry.npc+' '+phase+' approved original');
+   assert.equal(a.source,entry[phase].setting==='홈데이트 중'?'home':'visit');
+  }
+  // Each fixture uses the real relationship system. Date/affection/eligibility are seeded;
+  // candidate selection itself uses the actual source and chance checks.
+  const seed=async(p,phase,mode='candidate')=>page.evaluate(({p,phase,mode})=>{
+   const a=__door,v=a.v(),scene=a.doorwayKissScenes[p][phase];
+   v.day=20;v.running=null;v.activeEvent=null;v.finished=false;v.weekEnd=null;
+   for(const k of Object.keys(v.romance))v.romance[k]='none';
+   v.conflicts={};v.datePlans={};v.overnightPending=null;a.healthRecord().sickDays=0;
+   a.beginDating(p);v.met[p]=true;v.affection[p]=150;v.talkCount[p]=30;
+   const z=a.socialRecord(p),m=a.memoryFor(p),f=a.flirtRecord(p);
+   Object.assign(z,{contact:true,doorwayKissLast:0,lastSeen:20,lastTogether:20});
+   Object.assign(m.feelings,{security:20,hurt:0,longing:20});
+   Object.assign(m.address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:20,npcToPlayer:'',playerToNpc:''});
+   f.interest=20;f.dates=4;f.touches=[];f.seen={};
+   const host=scene.host==='npc'?'npc':'player';
+   const source=scene.source;
+   for(let day=phase==='early'?25:130;day<=(phase==='early'?50:170);day++){
+    v.day=day;v.slot=3;v.running={plan:['휴식','휴식','휴식','휴식'],slot:3,notes:[],outing:false};
+    z.lastSeen=z.lastTogether=day-6;
+    const ev={person:p,place:'home',day,slot:3,description:source==='visit'?'집 안에서 현관 초인종 소리가 들렸다.':'약속 시간에 맞춰 도착했다.'};
+    if(source==='visit'){
+     ev.doorVisit={reason:'miss',gap:6,arrival:'return',variant:0};
+     z.doorVisits={last:day};
+    }else{
+     const homeScene=host==='npc'?3:1,lines=homeScene===3?a.homeDateVisit[p]:a.homeDateScenes[p];
+     Object.assign(ev,{venue:'홈데이트',dateEvent:true,answered:true,homeScene,selected:lines[3],response:lines[4],homeEvening:null,homeTouchText:'',flirtRecorded:true});
+    }
+    v.activeEvent=ev;
+    const plan=a.planDoorwayKiss(ev,p,source,host,6,false,()=>0);
+    if(!plan)continue;
+    if(mode==='candidate'){
+     if(plan.phase!==phase||plan.source!==source||plan.chance!==.35)throw Error('Candidate mismatch '+p+' '+phase);
+     z.doorwayKissLast=day-6;if(a.planDoorwayKiss(ev,p,source,host,6,false,()=>0))throw Error('Cooldown bypass');
+     z.doorwayKissLast=day-7;m.feelings.longing=0;
+     if(a.planDoorwayKiss(ev,p,source,host,0,false,()=>.2))throw Error('Base chance bypass');
+     if(!a.planDoorwayKiss(ev,p,source,host,5,false,()=>.2))throw Error('Missing longing chance');
+     if(a.planDoorwayKiss(ev,p,source==='home'?'visit':'home',host,5,false,()=>0))throw Error('Wrong approved source');
+     m.address.playerSpeech='존댓말';if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Unapproved register');
+     m.address.playerSpeech='반말';m.feelings.hurt=10;if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Conflict bypass');
+     m.feelings.hurt=0;v.romance[p]='none';if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Nonpartner bypass');
+     v.romance[p]='dating';
+    }else{
+     ev.doorwayKiss=plan;a.save();a.render();
+    }
+    return {p,phase,source,host,day,stay:a.doorwayCanStay(ev,p),line:scene.lines[0][1]};
+   }
+   throw Error('No eligible candidate '+p+' '+phase);
+  },{p,phase,mode});
+  for(const p of Object.keys(raw))for(const phase of ['early','later'])await seed(p,phase);
+  const home=await seed('한시우','later','render');
+  assert.equal(home.source,'home');assert(home.stay);
+  assert((await page.locator('#log').textContent()).includes(home.line));
+  assert(!(await page.locator('#log').textContent()).includes('뒷걸음질 치던 중 발치에 놓인 쿠션'));
+  await clickChoice(page,'상대의 행동에 응한다');
+  assert((await page.locator('#log').textContent()).includes('뒷걸음질 치던 중 발치에 놓인 쿠션'));
+  let state=await page.evaluate(({p,day})=>{
+   const a=__door,v=a.v();return {recorded:v.activeEvent.doorwayKiss.recorded,count:a.flirtRecord(p).touches.filter(x=>x.day===day&&x.scene==='doorway:later').length,fact:!!a.memoryFor(p).facts['doorway:kiss:'+day],affection:v.affection[p]};
+  },home);
+  assert.deepEqual(state,{recorded:true,count:1,fact:true,affection:152});
+  await page.reload();await page.waitForFunction(()=>!!window.__door);
+  assert.equal(await page.evaluate(({p,day})=>__door.flirtRecord(p).touches.filter(x=>x.day===day&&x.scene==='doorway:later').length,home),1);
+  await clickChoice(page,'오늘은 우리 집에서 자고 갈래?');
+  assert(await page.evaluate(({p,day})=>__door.v().overnightPending?.p===p&&__door.v().overnightPending.day===day&&__door.v().overnightPending.host==='player',home));
+  assert(await page.evaluate(()=>Array.from(document.querySelectorAll('#log .bubble')).some(e=>e.dataset.illustration==='player-home-night')));
+  await page.evaluate(()=>__door.albumCapture(__door.v().activeEvent));
+  assert(await page.evaluate(()=>!!__door.albumData()['event:한시우|doorwayKiss:later']));
+  const visit=await seed('공재희','later','render');
+  assert.equal(visit.source,'visit');
+  assert.equal(await page.locator('#where').textContent(),'연화빌라 · 복도');
+  await clickChoice(page,0);
+  assert(await page.evaluate(()=>Array.from(document.querySelectorAll('#log .bubble')).some(e=>e.dataset.illustration==='player-home-evening'&&e.dataset.location==='연화빌라 · 우리 집')));
+  assert(!(await page.locator('#log').textContent()).includes('재희가 얼른 가방을 벗어'));
+  await clickChoice(page,'조금 거리를 유지한다');
+  assert(await page.evaluate(({p,day})=>!__door.flirtRecord(p).touches.some(x=>x.scene?.startsWith('doorway:'))&&!__door.memoryFor(p).facts['doorway:kiss:'+day]&&__door.v().activeEvent.doorwayKiss.consent===false,visit));
+  await page.evaluate(()=>__door.albumCapture(__door.v().activeEvent));
+  assert(!(await page.evaluate(()=>!!__door.albumData()['event:공재희|doorwayKiss:later'])));
+  const early=await seed('백지한','early','render');
+  await clickChoice(page,0);
+  await clickChoice(page,'상대의 행동에 응한다');
+  assert((await page.locator('#log').textContent()).includes('지한의 팔꿈치가 신발장에 부딪혔다.'));
+  await clickChoice(page,'서로를 끌어안는다');
+  assert(await page.evaluate(()=>__door.v().activeEvent.doorwayKiss.ending==='hug'&&!__door.v().overnightPending));
+  await page.evaluate(()=>__door.albumCapture(__door.v().activeEvent));
+  assert(await page.evaluate(()=>!!__door.albumData()['event:백지한|doorwayKiss:early']));
+  assert.deepEqual(errors,[]);
+  console.log('RELEASE DOORWAY: exact 20 approved scenes, candidate constraints, real home/visit choices, decline, reload, stay lights-out and album capture passed');
+ }finally{await context.close();}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['doorway-kiss',doorwayKissPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

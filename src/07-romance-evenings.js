@@ -3095,6 +3095,13 @@ function offerAlleyWalk(ev,p,choices){
   (casual?'저녁까지 같이 있다가 집 앞까지 걸을래?':'저녁까지 같이 있다가 집 앞까지 걸을래요?');
  choices.push([label,alleyDateVoices[p].walk[speechRegisterIndex(p,'npc',ev.day)],2,'alley']);
 }
+function drawAlleyKissWitness(partner){
+ if(!vIsDating(partner))return null;
+ // Older saves may have two active partners without a pair ledger yet.
+ const candidates=lovers().filter(who=>who!==partner&&(!pairState(who,partner)||secretUnknown(who,partner)));
+ if(!candidates.length||Math.random()>=0.20)return null;
+ return candidates.length===1?candidates[0]:candidates[Math.floor(Math.random()*candidates.length)];
+}
 function renderAlleyDate(ev,p){
  const v=initSim(),o=ev.alleyDate,day=ev.day,lines=alleyDateVoices[p];
  const live=()=>v.activeEvent===ev&&ev.alleyDate===o&&v.day===day;
@@ -3127,6 +3134,11 @@ function renderAlleyDate(ev,p){
   choiceButton(near,()=>{
    if(!live()||o.kiss)return;
    o.kiss='yes';
+   o.witness=drawAlleyKissWitness(p);
+   if(o.witness){
+    if(!pairState(o.witness,p))setPair(o.witness,p,'secret');
+    revealOne(o.witness,p);
+   }
    flirtRecord(p).touches.push({day,type:'입맞춤',scene:'골목길'});
    remember(p,'date:alleyKiss:'+day,'집에 가는 길, 어두운 골목에서 입을 맞췄다.');
    refresh();
@@ -3140,6 +3152,11 @@ function renderAlleyDate(ev,p){
   add(p,lines.part[npc]);choiceButton('일정 계속하기',finish);return;
  }
  add('이야기',lines.kiss);
+ if(o.witness){
+  add('이야기',alleyWitnessNarration.replace('{목격자와}',nameWith(o.witness.slice(1))));
+  choiceButton('일정 계속하기',finish);
+  return;
+ }
  const canStay=()=>live()&&overnightReady(p,day,true);
  if(!o.destination){
   if(canStay())choiceButton(home,()=>{

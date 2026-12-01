@@ -1602,10 +1602,73 @@ async function storyCursorPlay(browser,html){
  }finally{await ctx.close()}
 }
 
+async function checkAlleyWitness(a){
+ const v=a.v(),p='강도윤',w='서이준',q='차유리',day=165,byId=id=>document.getElementById(id);
+ const check=(ok,reason)=>{if(!ok)throw Error(reason)};
+ const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
+ const buttons=()=>Array.from(byId('suggest').querySelectorAll('button'));
+ const near=()=>buttons().find(b=>b.textContent==='눈을 맞추고 입을 맞춘다');
+ function withRoll(value,fn){
+  const random=Math.random;let calls=0;Math.random=()=>{calls++;return value};
+  try{return [fn(),calls]}finally{Math.random=random}
+ }
+ v.day=day;v.slot=3;v.running={day,slot:3,plan:['휴식','휴식','휴식','휴식'],notes:[]};
+ a.beginDating(p);
+ check(withRoll(0,()=>a.drawAlleyKissWitness(p))[1]===0,'다른 연인이 없는데 추첨');
+ a.beginDating(w);a.setPair(w,p,'secret');
+ check(!a.triangleTies[w].includes(p)&&!a.triangleTies[p].includes(w),'접점 없는 조합 필요');
+ check(withRoll(0.19999,()=>a.drawAlleyKissWitness(p))[0]===w,'20% 미만의 목격');
+ check(withRoll(0.2,()=>a.drawAlleyKissWitness(p))[0]===null,'20% 경계에서 목격');
+ a.beginDating(q);a.setPair(q,p,'secret');
+ const [miss,rollCount]=withRoll(0.22,()=>a.drawAlleyKissWitness(p));
+ check(miss===null&&rollCount===1,'연인 수에 따라 목격 확률이 증가함');
+ a.setPair(q,p,'agreed',{[q]:true,[p]:true},{[q]:true,[p]:true});
+ a.setPair(w,p,'secret',{}, {[w]:true});
+ check(withRoll(0,()=>a.drawAlleyKissWitness(p))[1]===0,'알고 있거나 합의한 연인을 추첨');
+ delete a.romanceNetwork().pairs[a.pairKey(w,p)];
+ const make=(alley={})=>({day,slot:3,place:'home',person:p,venue:'시장 구경',dateEvent:true,answered:true,triangleChecked:true,
+  dateChronology:true,dateFarewellReady:true,dateSpark:null,description:'',dateSteps:Array.from({length:3},()=>({label:'좋아요.',reply:'같이 가요.'})),
+  alleyDate:{fromSlot:3,walking:true,...alley}});
+ const show=async ev=>{v.activeEvent=ev;a.render();await settle()};
+ const choices=async()=>{for(let i=0;i<150&&!byId('storyAdvance').hidden;i++){byId('storyAdvance').click();await settle()}};
+ await show(make({kiss:'yes'}));check(!v.activeEvent.alleyDate.witness&&!a.pairState(w,p),'기존 입맞춤에 목격 소급');
+ await show(make());await choices();
+ const hand=buttons().find(b=>b.textContent.includes('손만 잡고'));
+ check(hand,'손잡기 선택지 없음');withRoll(0,()=>hand.click());await settle();
+ check(!v.activeEvent.alleyDate.witness&&!a.pairState(w,p),'손만 잡아도 목격');
+ await show(make());await choices();check(near(),'입맞춤 선택지 없음');
+ withRoll(0.2,()=>near().click());await settle();
+ check(v.activeEvent.alleyDate.witness===null&&!a.pairState(w,p),'빗나간 판정이 발각됨');
+ v.activeEvent=JSON.parse(JSON.stringify(v.activeEvent));withRoll(0,()=>a.render());await settle();
+ check(v.activeEvent.alleyDate.witness===null&&!a.pairState(w,p),'재표시 후 다시 추첨');
+ await show(make());await choices();check(near(),'입맞춤 선택지 없음');
+ withRoll(0.01,()=>near().click());await settle();await choices();
+ const ev=v.activeEvent,issue=a.coupleIssueRecord(w).active;
+ check(ev.alleyDate.witness===w&&a.pairState(w,p)?.known[w]&&!a.pairState(w,p).known[p],'목격자만 알게 되어야 함');
+ check(issue?.kind==='betrayal'&&issue.other===p,'발각 후속 미연결');
+ check(byId('currentLine').innerText.includes('이준과 눈이 마주쳤다.'),'목격 지문 누락');
+ check(buttons().length===1&&buttons()[0].textContent==='일정 계속하기','목격 뒤 데이트 종료');
+ const count=()=>a.romanceNetwork().history.filter(h=>h.kind==='revealed').length;
+ const before=count();a.render();await settle();check(count()===before&&before===1,'같은 목격 중복 처리');
+ a.save();
+}
+
+async function alleyWitnessPlay(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage();
+ try{
+  await openHook(page,html,'__release',bindings+',drawAlleyKissWitness,setPair,triangleTies');
+  await startNew(page,'김연화');
+  await page.evaluate('('+checkAlleyWitness.toString()+')(__release)');
+  await page.reload();
+  const restored=await page.evaluate(()=>[__release.v().activeEvent.alleyDate.witness,__release.romanceNetwork().history.filter(h=>h.kind==='revealed').length]);
+  assert.deepEqual(restored,['서이준',1]);
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

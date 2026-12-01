@@ -610,8 +610,13 @@ async function doorwayKissPlay(browser,html){
   }
   // Each fixture uses the real relationship system. Date/affection/eligibility are seeded;
   // candidate selection itself uses the actual source and chance checks.
-  const seed=async(p,phase,mode='candidate',register='casual')=>page.evaluate(({p,phase,mode,register})=>{
-   const a=__door,v=a.v(),scene=a.doorwayScene(p,phase,register);
+  const tutorialSim=await page.evaluate(()=>__door.v());
+  const seed=async(p,phase,mode='candidate',register='casual')=>page.evaluate(({p,phase,mode,register,tutorialSim})=>{
+   const a=__door;
+   // Each date belongs to its own playthrough. Later history in a reused save
+   // legitimately triggers the game's backward-date recovery on reload.
+   a.root().sim=tutorialSim;
+   const v=a.v(),scene=a.doorwayScene(p,phase,register);
    v.day=20;v.running=null;v.activeEvent=null;v.finished=false;v.weekEnd=null;
    for(const k of Object.keys(v.romance))v.romance[k]='none';
    v.conflicts={};v.datePlans={};v.overnightPending=null;a.healthRecord().sickDays=0;
@@ -659,7 +664,7 @@ async function doorwayKissPlay(browser,html){
     return {p,phase,source,host,day,stay:a.doorwayCanStay(ev,p),line:scene.lines[0][1]};
    }
    throw Error('No eligible candidate '+p+' '+phase);
-  },{p,phase,mode,register});
+  },{p,phase,mode,register,tutorialSim});
   for(const p of Object.keys(raw))for(const phase of ['early','later'])await seed(p,phase);
   for(const p of Object.keys(raw))for(const phase of ['early','later']){
    const entry=polite.entries.find(e=>e.npc===p);
@@ -682,7 +687,7 @@ async function doorwayKissPlay(browser,html){
     const quoted=paragraph.startsWith('“');
     const speaker=quoted?expected.speakers[spoken++]:'narration',line=quoted?paragraph.slice(1,-1):paragraph;
     const offset=bubbles.slice(cursor).findIndex(([voice,text])=>voice===speaker&&text===line);
-    assert(offset>=0,p+' '+phase+' missing '+speaker+' '+line);
+    assert(offset>=0,p+' '+phase+' missing '+speaker+' '+line+'; log starts '+JSON.stringify(bubbles.slice(0,4)));
     cursor+=offset+1;
    }
    if(fixture.stay)assert(await page.locator('#suggest').getByText(fixture.host==='npc'?'오늘 여기서 자고 가도 돼요?':'오늘은 우리 집에서 자고 갈래요?',{exact:true}).count());

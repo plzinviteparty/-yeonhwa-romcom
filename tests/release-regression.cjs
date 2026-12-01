@@ -599,14 +599,17 @@ async function parcelSmsPlay(browser,html){
   await openHook(page,html,'__sms',bindings+',phoneData,phoneScripts,withAddress,changeCoupleAddresses');
   await startNew(page,'김연화','__sms');
   const forms=await page.evaluate(()=>{
-   const a=__sms,p='서이준',v=a.v(),line=a.phoneScripts[p][0][4];
+   const a=__sms,p='서이준',v=a.v();
+   const index=a.phoneScripts[p].findIndex(row=>row[0]==='현관 앞 택배가 와 있더라고요.');
+   if(index<0)throw Error('Parcel SMS missing');
+   const script=a.phoneScripts[p][index],line=script[4];
    v.day=40;
    a.socialRecord(p).contact=true;
    Object.assign(a.memoryFor(p).address,{offerDay:35,playerSpeech:'반말',npcSpeech:'반말',playerToNpc:'오빠'});
    a.phoneData().threads[p]=[
-    {day:30,index:0,reply:2,replyDay:30},
-    {day:32,index:0,reply:2,replyDay:38},
-    {day:40,index:0,script:[...a.phoneScripts[p][0]]}
+    {day:30,index,reply:2,replyDay:30},
+    {day:32,index,reply:2,replyDay:38},
+    {day:40,index,script:[...script]}
    ];
    a.save();
    return ['오빠','선배님','이준아','자기야'].map(term=>a.withAddress(line,term,p,'player'));

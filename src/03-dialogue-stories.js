@@ -1049,7 +1049,18 @@ function renderApprovedAnswer(ev,choice,playerLine){
 }
 function openingAnswerLabel(ev,label){
  const choice=dailyChoice(ev,label);
- if(choice)return choice.action?choice.label:dailySpeech(ev,'player',choice.label,ev.options?.[0][0]===label?'after':null);
+ if(choice){
+  if(choice.action)return choice.label;
+  let spoken=choice.label;
+  // Keep the original choice key in saves and reward history. Only render the speaker's wording.
+  const variant=ev.person===JIHAN&&ev.meetingBeat.startsWith('daily:')&&jihanDailyPlayerChoices[spoken];
+  if(variant){
+   const day=ev.day??initSim().day;
+   if(!speechRegisterIndex(JIHAN,'player',day))spoken=variant.polite;
+   else if(variant.addressedCasual&&agreedAddress(JIHAN,'player',day))spoken=variant.addressedCasual;
+  }
+  return dailySpeech(ev,'player',spoken,ev.options?.[0][0]===label?'after':null);
+ }
  if(!ev.voiceMoment||ev.options?.at(-1)?.[3]!=='leave'||ev.options[0][0]!==label)return label;
  return meetingCall(ev.person,ev,'player',label,'after');
 }

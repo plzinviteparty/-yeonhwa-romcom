@@ -47,7 +47,9 @@ for entry in approved["entries"]:
 doorway_prelude=("const doorwayPoliteScenes="+json.dumps(polite_scenes,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
 phone_lines=json.loads((root/"data/approved-phone-corrections.json").read_text(encoding="utf-8"))
 phone_prelude=("const approvedPhoneLines="+json.dumps(phone_lines,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
+jihan_choices=json.loads((root/"data/approved-jihan-daily-player.json").read_text(encoding="utf-8"))
+jihan_prelude=("const jihanDailyPlayerChoices="+json.dumps(jihan_choices,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
 # All modules share a single private game scope, including the BGM controller.
-script=b"(function(){\n"+room_prelude+doorway_prelude+phone_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
+script=b"(function(){\n"+room_prelude+doorway_prelude+phone_prelude+jihan_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
 html=(src/"template.html").read_bytes().replace(b"@@STYLE@@",(src/"style.css").read_bytes()).replace(b"@@SCRIPT@@",script)
 (root/"index.html").write_bytes(html)

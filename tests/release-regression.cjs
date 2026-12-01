@@ -991,10 +991,93 @@ async function relationshipCorrectionsPlay(browser,html){
  }finally{await context.close()}
 }
 
+async function jihanDailyPlayerSpeech(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  await openHook(page,html,'__jihan',bindings+',approvedDailyBeat,openingAnswerLabel');
+  await startNew(page,'김연화','__jihan');
+  const day=143,p='백지한';
+  const labels=await page.evaluate(({day,p})=>{
+   const a=__jihan,v=a.v(),address=a.memoryFor(p).address;
+   v.day=day;v.slot=1;v.running={plan:['휴식','부동산 근무','휴식','휴식'],slot:1,notes:[],outing:false};
+   v.met[p]=true;v.affection[p]=100;v.talkCount[p]=10;v.romance[p]='dating';a.socialRecord(p).contact=true;
+   Object.assign(address,{offerDay:50,npcSpeech:'반말',playerSpeech:'존댓말',npcToPlayer:'연화야',playerToNpc:'지한 씨'});
+   const ev={day,slot:1,person:p,place:'realty',description:'유리문 너머로 지한과 눈이 마주쳤다.',answered:false};
+   function choices(id){
+    ev.meetingBeat='daily:'+id;
+    return a.approvedDailyBeat(ev).choices.map(c=>a.openingAnswerLabel(ev,c.label));
+   }
+   const polite=['16','17','18','19','20'].map(choices);
+   address.playerSpeech='반말';address.playerToNpc='';const casual=choices('17');
+   address.playerToNpc='오빠';const casualTerm=choices('19')[0];
+   address.playerSpeech='존댓말';const politeTerm=choices('17')[0];
+   address.playerToNpc='지한 씨';ev.voiceMoment=a.approvedDailyBeat(ev).opening;
+   v.activeEvent=ev;a.render();a.save();
+   return {polite,casual,casualTerm,politeTerm};
+  },{p,day});
+  assert.deepEqual(labels.polite,[
+   ['못 기다렸어요?','저도 연락하려고 했어요.'],
+   ['지한 씨한테 보여 주려고요.','그냥 제가 좋아서 꾸민 건데요?'],
+   ['매듭을 직접 묶어 준다.','혼자서도 잘 매잖아요.'],
+   ['지한 씨도 질투해요?','질투하는 모습도 보고 싶어요.'],
+   ['매일 보고 싶어요?','제가 있으면 뭐 하고 싶은데요?']
+  ]);
+  assert.deepEqual(labels.casual,['지한이 보여 주려고.','그냥 나 좋으라고 꾸민 건데?']);
+  assert.equal(labels.casualTerm,'오빠도 질투해?');
+  assert.equal(labels.politeTerm,'오빠한테 보여 주려고요.');
+  await page.reload();
+  await clickChoice(page,labels.polite[1][0]);
+  let log=await page.locator('#log').innerText();
+  assert(log.includes('누구 보여 주려고 이렇게 꾸몄어?')&&log.includes(labels.polite[1][0])&&log.includes('그래? 아주 마음에 드는 대답인데.'),log);
+  assert.equal(await page.evaluate(()=>__jihan.v().activeEvent.selected),'지한이 보여 주려고.');
+  // The legacy save stored only the original choice text, including for an answered scene.
+  await page.reload();
+  log=await page.locator('#log').innerText();
+  assert(log.includes(labels.polite[1][0])&&!log.includes('지한이 보여 주려고.'),log);
+  console.log('RELEASE JIHAN: player speech in five dating encounters, custom address, old options and answered saves passed');
+ }finally{await context.close()}
+}
+
+async function taeoPhoneSpeech(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  const api=bindings+',phoneData,nextMeetReply,dateConfirmLines,thread:()=>{phoneSelected="정태오";switchTab("phone");renderPhone()}';
+  await openHook(page,html,'__taeo',api);await startNew(page,'김연화','__taeo');
+  await page.evaluate(()=>{
+   const a=__taeo,v=a.v(),p='정태오';v.day=167;v.activeEvent=null;v.running=null;
+   a.socialRecord(p).contact=true;
+   Object.assign(a.memoryFor(p).address,{offerDay:30,playerSpeech:'존댓말',npcSpeech:'반말'});
+   a.phoneData().threads[p]=[
+    {day:164,script:['오늘 즐거웠습니다.','','저도요.','감사합니다.','또 둘이 만나고 싶어요.',a.nextMeetReply(p,164)]},
+    {day:166,booking:true,playerLine:'8월 19일 저녁에 시장 구경 같이 갈래요?',npcLine:a.dateConfirmLines[p][0],reply:1},
+    {day:166,booking:true,playerLine:'그날 봬요.',npcLine:a.dateConfirmLines[p][0],reply:1,replySpeech:{player:'존댓말',npc:'존댓말'}}
+   ];
+   a.save();a.thread();
+  });
+  const messages=page.locator('#phoneThread .phone-message-group'),first=messages.nth(0),second=messages.nth(1);
+  await first.getByRole('button',{name:'또 둘이 만나고 싶어요.',exact:true}).click();
+  assert.match(await first.textContent(),/다음 일정 확인해 볼게\./);
+  assert.match(await second.locator('.me').textContent(),/같이 갈래요\?/);
+  assert.match(await second.textContent(),/알겠어\. 시간 맞춰 갈게\./);
+  assert.match(await messages.nth(2).textContent(),/알겠습니다\. 약속 시간에 맞춰 가겠습니다\./);
+  await page.evaluate(()=>{
+   const a=__taeo,p='정태오',messages=a.phoneData().threads[p];
+   messages[0].script[5]='다음 일정을 확인해 보겠어.';
+   messages[1].npcLine='알겠어. 약속 시간에 맞춰 가겠어.';
+   a.memoryFor(p).address.npcSpeech='존댓말';a.save();
+  });
+  await page.reload();await page.evaluate(()=>__taeo.thread());
+  assert.match(await first.textContent(),/다음 일정 확인해 볼게\./);
+  assert.match(await second.textContent(),/알겠어\. 시간 맞춰 갈게\./);
+  assert.doesNotMatch(await messages.allTextContents().then(x=>x.join(' ')),/보겠어\.|가겠어\./);
+  console.log('RELEASE TAEO: dated formal and casual SMS, player invitation, legacy replies after reload passed');
+ }finally{await context.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

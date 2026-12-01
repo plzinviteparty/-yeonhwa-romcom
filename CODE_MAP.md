@@ -3,7 +3,7 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 다음 역할은 파일명 및 인수인계 기준의 탐색 시작점이며 함수 전수 확인 전임.
 - 01-archive-core-life.js: 기록/생활
 - 02-town-characters.js: 마을/인물
-- 03-approved-daily.js: 승인 일상 대사
+- 03-approved-daily.js: 승인 일상 대사. 지한 연인 일상 16–20의 플레이어 존대 원문은 data/approved-jihan-daily-player.json, 선택지와 로그 출력은 openingAnswerLabel.
 - 03-dialogue-stories.js: 대화/서사; approvedMemoryTalks, recallSharingChoices, recordRecallSharing, memoryBeatKeys, chooseMeetingBeat, approvedDailyBeat
 - 03-personal-stories-revised.js: 개인서사
 - 04-approved-sms.js: 승인 문자

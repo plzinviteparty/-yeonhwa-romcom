@@ -112,8 +112,8 @@ function casualSpeech(line,p,side){
  if(typeof line!=='string'||!line)return line;
  const end=line.indexOf('\n'),first=end<0?line:line.slice(0,end);
  const agreed=approvedPhoneLines[p];
- if(agreed)for(const [key,[polite,casual]] of Object.entries(agreed)){
-  if(first===polite&&(key==='playerReply')===(side==='player'))return casual+line.slice(first.length);
+ if(agreed)for(const [key,[polite,casual,oldCasual]] of Object.entries(agreed)){
+  if((first===polite||first===oldCasual)&&(key==='playerReply')===(side==='player'))return casual+line.slice(first.length);
  }
  const curated={"제 취향을 어떻게 보셨을지 궁금하군요.":"네가 보는 내 취향은 어떨지 궁금하네.","다 읽으면 감상을 들려드리겠습니다.":"다 읽으면 어땠는지 얘기해 줄게.","서로 읽을 책을 골라 보는 건 어떻습니까?":"서로 읽을 책을 골라 볼까?","그것도 좋겠습니다.":"그것도 괜찮겠다.","그럼 다음에 이야기할 거리가 생기겠군요.":"그럼 다음에 할 얘기가 생기겠네.","내 취향을 어떻게 보셨을지 궁금하구나.":"네가 보는 내 취향은 어떨지 궁금하네.","다 읽으면 감상을 들려드리겠어.":"다 읽으면 어땠는지 얘기해 줄게.","매일 같은 시간에 밥을 줬더니 익숙해진 모양입니다.":"매일 같은 시간에 밥을 줬더니 익숙해졌나 봐.","이렇게 가까이 오는 건 드문 일입니다.":"이렇게 가까이 오는 건 드문데.","…그렇게 생각하니 조금 뿌듯하군요.":"…그렇게 생각하니 좀 뿌듯하네.","다음에 뵙겠습니다.":"다음에 봐.","알겠습니다. 걱정해 주셔서 감사합니다.":"알겠어. 걱정해 줘서 고마워.","다행입니다.":"다행이네.","오늘은 커피를 챙겨 드리지 못할 것 같아요. 먼저 쉬려고요.":"오늘은 커피 못 챙겨 줄 것 같아. 먼저 쉴게."};if(curated[line])return curated[line];
  if(line==='이 동네에 오래 사셨어요?')return '이 동네에 오래 살았어?';

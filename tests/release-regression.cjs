@@ -1452,6 +1452,37 @@ async function phoneContextAndTrip(browser,html){
 }
 
 
+function checkCoupleMugs(a,approved){
+ const p='서이준',j='백지한',name='커플 머그컵',v=a.v(),address=a.memoryFor(p).address;
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+ v.day=100;v.running=null;v.activeEvent=null;v.finished=false;v.gifts={};v.giftHistory={};v.money=500000;
+ v.romance[p]=v.romance[j]='none';v.met[p]=v.met[j]=true;v.affection[p]=425;v.affection[j]=100;
+ Object.assign(address,{offerDay:20,playerSpeech:'존댓말',npcSpeech:'반말'});
+ function give(person,day,gain,reaction,expected){
+  v.day=day;a.renderSim();a.switchTab('relations');
+  const card=Array.from(document.querySelectorAll('#relationships .relationship-card')).find(e=>e.querySelector('b')?.textContent===person);
+  const button=Array.from(card.querySelectorAll('button')).find(b=>b.textContent==='선물하기');
+  button.click();document.getElementById('giftItem').value=name;
+  const before=v.affection[person],money=v.money;document.getElementById('gift').click();
+  const feedback=document.getElementById('giftFeedback').textContent;
+  check(v.affection[person]===before+gain&&v.money===money-24000,feedback);
+  check(v.giftHistory[person][name].reaction===reaction,feedback);
+  if(expected)check(feedback.includes(expected),feedback);
+  return feedback;
+ }
+ give(p,100,0,'보통');
+ v.romance[p]='dating';v.romance[j]='dating';
+ give(j,108,-2,'부담스러워함');
+ give(p,109,3,'좋아함',approved.casual);
+ const repeated=give(p,115,1,'좋아함');
+ check(!/요[.!?]|습니다/.test(repeated),'반말 반복 선물: '+repeated);
+ address.npcSpeech='존댓말';address.playerSpeech='반말';
+ give(p,122,3,'좋아함',approved.polite);
+ address.npcSpeech='반말';address.playerSpeech='존댓말';
+ give(p,129,3,'좋아함',approved.casual);
+ a.save();
+}
+
 async function giftPreferencesPlay(browser,html){
  const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -1493,6 +1524,8 @@ async function giftPreferencesPlay(browser,html){
   const money=await page.evaluate(()=>__gifts.v().money);await page.locator('#gift').click();assert.equal(await page.evaluate(()=>__gifts.v().money),money);
   assert((await page.locator('#giftFeedback').textContent()).includes('하루 한 번'));
   assert.deepEqual(errors,[]);
+  const mugCopy=JSON.parse(fs.readFileSync('data/approved-ijun-couple-mugs.json','utf8'));
+  await page.evaluate('('+checkCoupleMugs.toString()+')(__gifts,'+JSON.stringify(mugCopy)+')');
   console.log('RELEASE gifts: 10 bouquet recipients before and during dating, new favorites, 7-day repeat, reload and daily limit passed');
  }finally{await ctx.close()}
 }

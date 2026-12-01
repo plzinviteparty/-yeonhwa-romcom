@@ -1,6 +1,7 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치 memory-recall-phase4. 사용자 조건부 병합 승인 충족. main = c946b65d96568d937d0de7386d1ab2ba085f434c (연인 엔딩 CG 검증 및 병합 완료).
+작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `786a3c8`이다.
 ## 검증 완료
+- 2026-12-01 주민 방 배경 40장과 현관 키스 이벤트 20개를 함께 배포했다. 개발판 회귀 테스트 후 동일 커밋으로 main을 갱신했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46585876051), [main 브라우저 검증](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46585876832).
 - 2026-12-01 주민 방 배경 40장 개발 브랜치 반영 완료. 백업 ZIP 등록은 `9f4ca7d`, 자동 해제와 빌드는 `5f497cb`. 원격 WebP 40장과 매니페스트가 백업과 바이트 단위로 일치한다. 기존 승인 대사와 기존 이미지를 보존했다. 빌드 및 브라우저 검증 기록은 [Actions #34](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46584397623)에서 확인할 수 있다.
 - 연인 최종 엔딩 CG 10장 원본 등록·순차 감상·앨범·모바일·구 엔딩 저장 복구 통과(46469922732).
 - 전체 재생성 및 기존/신규 브라우저 테스트: 46465035607 모두 성공.

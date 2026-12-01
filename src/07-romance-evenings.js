@@ -3193,6 +3193,43 @@ function renderBeforeDateFarewell(ev,p,firstDessert=false){
  if((!ev.dateFarewellReady||ev.souvenirOffer)&&renderDateSouvenir(ev,p))return true;if((!ev.dateFarewellReady||ev.souvenirReaction)&&renderSouvenirReaction(ev,p))return true;
  return false;
 }
+
+function renderIjunWatchGift(ev){
+ const v=initSim(),p='서이준',day=ev.day??v.day,key='gift:watch:worn';
+ if(ev.person!==p||!ev.dateEvent||ev.groupPartners||ev.venue==='홈데이트'||!vIsDating(p))return false;
+ if(!ev.ijunWatchGift){
+  const gift=v.giftHistory?.[p]?.['손목시계'];
+  if(ev.answered||ev.dateSteps?.length||!gift||gift.reaction!=='매우 좋아함'||!Number.isInteger(gift.day)||gift.day>=day||
+     memoryFor(p).facts[key]||touchContext(p,day,true).conflicted||unresolvedOutingConflict(p)||relationshipRecall(p,day).distance)return false;
+  // Reuse approved memory dialogue; adapt its explicitly editable stage direction to the actual item.
+  const bothCasual=speechRegisterIndex(p,'npc',day)&&speechRegisterIndex(p,'player',day);
+  const b=approvedMemoryTalks[p][bothCasual?'14':'02'];
+  const prepared=(line,side)=>storyLine(side==='player'?state.name:p,line,side==='player',false,ev);
+  ev.ijunWatchGift={giftDay:gift.day,
+   opening:prepared(b.opening.replace(/^\[[^\]]+\]\s*/,''),'npc'),
+   choices:b.choices.map(c=>({label:prepared(c.label,'player'),reply:prepared(c.reply[0][1],'npc')}))};
+  save();
+ }
+ const scene=ev.ijunWatchGift;
+ add('이야기','이준이 손목을 내려다보았다. 전에 선물한 검은색 가죽 손목시계가 눈에 들어왔다.');
+ add(p,scene.opening,false,false,undefined,true);
+ if(scene.answer){
+  add(state.name,scene.answer.label,true,false,undefined,true);
+  add(p,scene.answer.reply,false,false,undefined,true);
+  if(scene.gain>0)add('시스템',p+' 호감도 +'+scene.gain);
+  return false;
+ }
+ for(const choice of scene.choices)choiceButton(choice.label,()=>{
+  if(v.activeEvent!==ev||v.day!==day||ev.ijunWatchGift!==scene||scene.answer||!vIsDating(p))return;
+  scene.answer={...choice};
+  const before=v.affection[p]||0;v.affection[p]=Math.min(999,before+2);scene.gain=v.affection[p]-before;
+  remember(p,key,'실제로 선물한 손목시계를 착용하고 데이트에서 확인함 (선물 DAY '+scene.giftDay+')');
+  writeJournal(p+' · 선물한 손목시계를 차고 만났다.');
+  save();renderChoiceEvent();renderSim();
+ },true);
+ return true;
+}
+
 function renderExtraDate(ev){
  const v=initSim(),p=ev.person,venue=ev.venue,a=extraDateScenes[venue],r=extraDateReplies[p];
  // Decide once on arrival. Ongoing dates from older saves keep their original choices.
@@ -3208,7 +3245,7 @@ function renderExtraDate(ev){
   steps.push({label,reply});
   save();
  }
- const n=steps.length;const hist=dateHistory(p);$('progress').textContent=venue+' · '+Math.min(n+1,3)+'/3';dateRecall(p,ev);const x=venueDialogues[p+'|'+venue]||[a?.[0]||venue+'에 도착했다.',a?.[1]||'어디부터 둘러볼까요?','좋아요. 같이 해요.',r[0],'오늘은 여유롭게 즐겨요.',r[1],'함께 시간을 보내다 보니 헤어질 시간이 가까워졌다.',r[2],'다음에 또 같이 와요.',nextMeetReply(p,ev.day??v.day,2)];const lines=[x[0],x[6],'슬슬 집에 돌아갈 시간이었다.'];const opts=[[[x[2],x[3],3],[x[4],x[5],1]],[[x[8],x[9],3],['오늘 함께 와서 좋았어요.',npcVoice[p][1],1]],[['다음에도 같이 나와요.',nextMeetReply(p,ev.day??v.day,3),3],['조심히 들어가세요.',npcVoice[p][0],1]]];for(let i=0;i<=Math.min(n,2);i++){if(i===0&&renderFlirtOuting(ev,p,'arrival',n===0))return;if(i===1&&renderFlirtOuting(ev,p,'middle',n===1))return;if(i===2&&renderFlirtOuting(ev,p,'departure',n===2))return;if(i===2&&ev.dateChronology&&renderBeforeDateFarewell(ev,p))return;if(i===1&&ev.workshopCup&&renderWorkshopCup(ev))return;if(i===1&&renderDateSpark(ev,venue,[p],n===1&&!ev.answered))return;
+ const n=steps.length;const hist=dateHistory(p);$('progress').textContent=venue+' · '+Math.min(n+1,3)+'/3';dateRecall(p,ev);if(renderIjunWatchGift(ev))return;const x=venueDialogues[p+'|'+venue]||[a?.[0]||venue+'에 도착했다.',a?.[1]||'어디부터 둘러볼까요?','좋아요. 같이 해요.',r[0],'오늘은 여유롭게 즐겨요.',r[1],'함께 시간을 보내다 보니 헤어질 시간이 가까워졌다.',r[2],'다음에 또 같이 와요.',nextMeetReply(p,ev.day??v.day,2)];const lines=[x[0],x[6],'슬슬 집에 돌아갈 시간이었다.'];const opts=[[[x[2],x[3],3],[x[4],x[5],1]],[[x[8],x[9],3],['오늘 함께 와서 좋았어요.',npcVoice[p][1],1]],[['다음에도 같이 나와요.',nextMeetReply(p,ev.day??v.day,3),3],['조심히 들어가세요.',npcVoice[p][0],1]]];for(let i=0;i<=Math.min(n,2);i++){if(i===0&&renderFlirtOuting(ev,p,'arrival',n===0))return;if(i===1&&renderFlirtOuting(ev,p,'middle',n===1))return;if(i===2&&renderFlirtOuting(ev,p,'departure',n===2))return;if(i===2&&ev.dateChronology&&renderBeforeDateFarewell(ev,p))return;if(i===1&&ev.workshopCup&&renderWorkshopCup(ev))return;if(i===1&&renderDateSpark(ev,venue,[p],n===1&&!ev.answered))return;
   if(i!==0||!closedStall){
    add('이야기',lines[i]);
    if(i===0)add(p,x[1]);

@@ -1343,10 +1343,74 @@ async function giftPreferencesPlay(browser,html){
  }finally{await ctx.close()}
 }
 
+
+async function ijunWatchGiftPlay(browser,html){
+ const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const p='서이준';
+ try{
+  await openHook(page,html,'__watch',bindings+',coupleRecord,dateLines,extraDatePlaces');
+  await startNew(page,'시계 선물 검사','__watch');
+  await page.evaluate(p=>{
+   const a=__watch,v=a.v();v.day=100;v.finished=false;v.activeEvent=null;v.running=null;v.money=400000;
+   v.gifts={};v.giftHistory={};v.romance={};v.met[p]=true;v.affection[p]=100;
+   v.met['백지한']=true;v.affection['백지한']=80;
+   v.romance[p]='dating';a.coupleRecord(p).since=80;
+   Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:80});
+   a.renderSim();a.save();
+  },p);
+  async function date(day,mode='dating',extra=false,steps=0,register='반말'){
+   await page.evaluate(({p,day,mode,extra,steps,register})=>{
+    const a=__watch,v=a.v();v.day=day;v.romance[p]=mode;v.running=null;
+    Object.assign(a.memoryFor(p).address,{npcSpeech:register,playerSpeech:register,offerDay:80});
+    const venue=extra?a.extraDatePlaces[p].find(x=>x!=='홈데이트'&&x!==a.dateLines[p][0]):a.dateLines[p][0];
+    v.activeEvent={person:p,day,slot:1,place:'home',venue,dateEvent:true,description:'약속 장소에서 만났다.',answered:false,dateChronology:true,dateSpark:null,dateSteps:Array.from({length:steps},()=>({label:'좋아요.',reply:'좋아요.'}))};
+    a.save();a.render();
+   },{p,day,mode,extra,steps,register});
+   await dismissNotices(page);
+  }
+  const scene=()=>page.evaluate(()=>__watch.v().activeEvent?.ijunWatchGift??null);
+  await date(100);assert.equal(await scene(),null,'Watch must not be inferred from dating');
+  async function give(person){
+   await page.evaluate(()=>{const a=__watch;a.v().activeEvent=null;a.renderSim();a.save()});
+   await page.locator('[data-tab="relations"]').click();
+   const card=page.locator('#relationships .relationship-card').filter({has:page.locator('b').filter({hasText:new RegExp('^'+person+'$')})});
+   await card.getByRole('button',{name:'선물하기',exact:true}).click();
+   await page.locator('#giftItem').selectOption('손목시계');await page.locator('#gift').click();
+  }
+  await give('백지한');await date(101);assert.equal(await scene(),null,'Other recipient must not unlock');
+  await give(p);assert.equal(await page.evaluate(p=>__watch.v().giftHistory[p]['손목시계'].reaction,p),'매우 좋아함');
+  await date(101);assert.equal(await scene(),null,'Same-day gift must not become retrospective');
+  await date(102,'ended');assert.equal(await scene(),null,'Ex-partner must not unlock');
+  await date(103,'dating',false,1);assert.equal(await scene(),null,'Existing date must not gain a new arrival scene');
+  await date(104);
+  assert((await scene())?.opening.includes('이거 회사에서 누가 어디서 샀냐고 물어보더라.'));
+  assert.equal(await page.evaluate(p=>__watch.memoryFor(p).facts['gift:watch:worn']??null,p),null,'No use record before a response');
+  await page.reload();await page.waitForFunction(()=>!!window.__watch);await dismissNotices(page);
+  assert((await scene())?.giftDay===101);
+  const before=await page.evaluate(p=>__watch.v().affection[p],p);
+  await clickChoice(page,'애인이 사 줬다고 했어?');
+  assert.equal((await scene()).answer.reply,'응. 사실이잖아.');
+  assert.equal(await page.evaluate(p=>__watch.v().affection[p],p),before+2);
+  assert.equal(await page.evaluate(p=>__watch.memoryFor(p).facts['gift:watch:worn'].day,p),104);
+  await page.reload();await page.waitForFunction(()=>!!window.__watch);await dismissNotices(page);
+  assert((await scene())?.answer);assert.equal(await page.evaluate(p=>__watch.v().affection[p],p),before+2);
+  await date(105);assert.equal(await scene(),null,'One-time scene must not repeat');
+  // Independent branch of the test: same real gift, polite extra outing, with the completion record reset only in this test.
+  await page.evaluate(p=>{const m=__watch.memoryFor(p);delete m.facts['gift:watch:worn'];m.history=m.history.filter(x=>x.id!=='gift:watch:worn')},p);
+  await date(106,'dating',true,0,'존댓말');
+  assert((await scene())?.opening.includes('지난번에 주신 거, 잘 쓰고 있어요.'));
+  await clickChoice(page,'마음에 들었다니 다행이에요.');
+  assert((await scene())?.answer.reply.includes('제 취향을 기억하고 계실 줄은 몰랐거든요.'));
+  assert.deepEqual(errors,[]);
+  console.log('RELEASE Ijun watch: actual recipient and gift day, dating guard, ongoing date guard, two venues/registers, save/reload and one-time reward passed');
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

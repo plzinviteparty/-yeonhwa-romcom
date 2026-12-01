@@ -593,6 +593,49 @@ async function householdShoppingPlay(browser,html){
 }
 
 
+async function parcelSmsPlay(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  await openHook(page,html,'__sms',bindings+',phoneData,phoneScripts,withAddress,changeCoupleAddresses');
+  await startNew(page,'김연화','__sms');
+  const forms=await page.evaluate(()=>{
+   const a=__sms,p='서이준',v=a.v(),line=a.phoneScripts[p][0][4];
+   v.day=40;
+   a.socialRecord(p).contact=true;
+   Object.assign(a.memoryFor(p).address,{offerDay:35,playerSpeech:'반말',npcSpeech:'반말',playerToNpc:'오빠'});
+   a.phoneData().threads[p]=[
+    {day:30,index:0,reply:2,replyDay:30},
+    {day:32,index:0,reply:2,replyDay:38},
+    {day:40,index:0,script:[...a.phoneScripts[p][0]]}
+   ];
+   a.save();
+   return ['오빠','선배님','이준아','자기야'].map(term=>a.withAddress(line,term,p,'player'));
+  });
+  assert.deepEqual(forms,['이웃이 오빠라 다행이에요.','이웃이 선배님이라 다행이에요.','이웃이 이준이라 다행이에요.','이웃이 자기라 다행이에요.']);
+  const thread=page.locator('#phoneThread'),group=i=>thread.locator('[data-history-index="'+i+'"]');
+  async function openThread(){
+   await dismissNotices(page);
+   await page.locator('#phoneTab').click();
+   await page.locator('#phoneContacts button').filter({hasText:'서이준'}).click();
+  }
+  await openThread();
+  const reply='이웃이 오빠라 다행이야.';
+  assert((await group(0).innerText()).includes('혹시 댁 물건인지 확인해 보세요.'));
+  assert((await group(0).locator('.me').innerText()).includes('이웃이 이준 씨라 다행이에요.'));
+  assert((await group(1).innerText()).includes('혹시 댁 물건인지 확인해 보세요.'));
+  assert((await group(1).locator('.me').innerText()).includes(reply));
+  assert((await group(2).innerText()).includes('혹시 네 물건인지 확인해 봐.'));
+  await group(2).getByRole('button',{name:reply,exact:true}).click();
+  assert((await group(2).locator('.me').innerText()).includes(reply));
+  await page.evaluate(()=>{__sms.v().day=41;__sms.changeCoupleAddresses('서이준','선배님','')});
+  await page.reload();await page.waitForFunction(()=>!!window.__sms);
+  await openThread();
+  assert((await group(2).locator('.me').innerText()).includes(reply));
+  assert((await group(2).innerText()).includes('혹시 네 물건인지 확인해 봐.'));
+  console.log('RELEASE SMS: parcel opening, reply button, saved reply, historical registers and renamed address passed');
+ }finally{await context.close()}
+}
+
 async function doorwayKissPlay(browser,html){
  const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
  const approved=JSON.parse(fs.readFileSync('data/approved-doorway-kiss.json','utf8'));
@@ -794,7 +837,7 @@ async function residentRoomPlay(browser,html){
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

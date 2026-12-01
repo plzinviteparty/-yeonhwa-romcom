@@ -399,6 +399,9 @@ function familiarDialogue(line,p,side){
  };
  if(p==='강도윤'&&side==='npc'&&Object.hasOwn(doyunOrangeLines,line))return doyunOrangeLines[line];
 
+ // The parcel text uses 댁 for the addressee; 댁 elsewhere can mean another person's home.
+ if(p==='서이준'&&side==='npc')line=line.replace('혹시 댁 물건인지','혹시 네 물건인지');
+
  // Match sentence endings before punctuation, closing quotes, or chat reactions.
  const end=String.raw`(?=[.!?…~”"’\n]|$|\s*(?:[ㅋㅎㅠㅜ]+|[.!?…~”"’]))`;
  const rules=[
@@ -502,21 +505,21 @@ function withAddress(line,name,p,side){
  const full=side==='player'?p:state.name;
  const defaults=[...new Set([full,full?.slice(1),full?.slice(-2)].filter(Boolean))];
  const stem=defaults.find(base=>vocative(base)===name)||((name==='자기야')?'자기':name);
- const final=(stem.charCodeAt(stem.length-1)-0xac00)%28;
- const hasFinal=/[가-힣]$/.test(stem)&&final!==0;
- const particles={은:hasFinal?'은':'는',는:hasFinal?'은':'는',이:hasFinal?'이':'가',가:hasFinal?'이':'가',을:hasFinal?'을':'를',를:hasFinal?'을':'를',과:hasFinal?'과':'와',와:hasFinal?'과':'와',으로:hasFinal&&final!==8?'으로':'로',로:hasFinal&&final!==8?'으로':'로'};
+ const suffixes='에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께|라(?:고|서|면|는|도|니)?|니까';
+ function inflected(suffix){
+  if(suffix.startsWith('라')||suffix==='니까')return stem+(revisedHasFinal(stem)?'이':'')+suffix;
+  return stem+revisedParticle(stem,suffix);
+ }
  return keepVocative(line,name,body=>{
   for(const base of defaults){
    const original=(base+' 씨').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-   body=body.replace(new RegExp('(?<![가-힣])'+original+'(에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께)?(?![가-힣])','g'),(_,particle)=>{
-    if(!particle)return name;
-    if(particle==='이랑'||particle==='랑')return stem+(hasFinal?'이랑':'랑');
-    return stem+(particles[particle]||particle);
+   body=body.replace(new RegExp('(?<![가-힣])'+original+'('+suffixes+')?(?![가-힣])','g'),(_,particle)=>{
+    return particle?inflected(particle):name;
    });
   }
   if(stem!==name){
    const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-   body=body.replace(new RegExp('(?<![가-힣])'+escaped+'(에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께)(?![가-힣])','g'),(_,particle)=>stem+((particle==='이랑'||particle==='랑')?(hasFinal?'이랑':'랑'):(particles[particle]||particle)));
+   body=body.replace(new RegExp('(?<![가-힣])'+escaped+'('+suffixes+')(?![가-힣])','g'),(_,particle)=>inflected(particle));
   }
   return body;
  });
@@ -539,23 +542,21 @@ function phoneChoiceText(p,m,label){
 function singleSpeechTarget(ev){return ev&&!ev.group&&!ev.groupPartners&&!ev.triangle&&!ev.crossIntro&&people.includes(ev.person)?ev.person:null}
 function phoneSpeechMode(p,m,side,responding=false){
  const a=state?.sim?.relationshipMemory?.[p]?.address||{};
- const key=side==='npc'?'npcSpeech':'playerSpeech';
- if(responding&&m.replySpeech?.npc)return m.replySpeech.npc;
- if(m.speechAtSend&&side==='npc')return m.speechAtSend.npc;
- if(m.replySpeech)return m.replySpeech[side];
- if(m.reply&&a.offerDay&&m.day<=a.offerDay)return '존댓말';
- return a[key]||'존댓말';
+ const reply=side==='player'||responding;
+ const saved=reply?m.replySpeech?.[side]:m.speechAtSend?.npc;
+ if(saved)return saved;
+ const day=phoneLineDay(m,reply?'player':'npc');
+ return a.offerDay&&day<a.offerDay?'존댓말':a[side+'Speech']||'존댓말';
 }
 function stampPhoneSpeech(){
  const v=state?.sim;if(!v?.phone?.threads)return;
  for(const [p,ms] of Object.entries(v.phone.threads)){
-  const a=v.relationshipMemory?.[p]?.address||{};
   for(const m of ms){
    m.callAtSend??=agreedAddress(p,'npc',m.day);
    m.playerCallAtSend??=agreedAddress(p,'player',m.day);
    if(m.reply){m.callAtReply??=agreedAddress(p,'player',phoneLineDay(m,'player'));m.npcCallAtReply??=agreedAddress(p,'npc',phoneLineDay(m,'player'));}
-   if(!m.speechAtSend)m.speechAtSend={npc:a.offerDay&&m.day<a.offerDay?'존댓말':a.npcSpeech||'존댓말'};
-   if(m.reply&&!m.replySpeech)m.replySpeech={npc:a.offerDay&&m.day<a.offerDay?'존댓말':a.npcSpeech||'존댓말',player:a.offerDay&&m.day<a.offerDay?'존댓말':a.playerSpeech||'존댓말'};
+   if(!m.speechAtSend)m.speechAtSend={npc:phoneSpeechMode(p,m,'npc')};
+   if(m.reply&&!m.replySpeech)m.replySpeech={npc:phoneSpeechMode(p,m,'npc',true),player:phoneSpeechMode(p,m,'player')};
   }
  }
 }

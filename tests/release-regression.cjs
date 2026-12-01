@@ -931,6 +931,16 @@ async function relationshipCorrectionsPlay(browser,html){
   await clickChoice(page,0);
   assert.doesNotMatch(await page.locator('#log').textContent(),/입 맞|입맞춤|입술/);
   assert.equal(await page.evaluate(()=>__rel.flirtRecord('서이준').touches.at(-1).type),'손잡기');
+  const resumed=await page.evaluate(()=>{
+   const a=__rel,v=a.v(),p='서이준',f=a.flirtRecord(p),e=v.activeEvent;
+   v.romance[p]='dating';e.homeAffection=a.homeAffectionScene(p,f);e.answered=false;e.homeEvening=null;a.render();
+   const datingPrompt=document.querySelector('#log').textContent;
+   v.romance[p]='none';e.answered=true;e.homeTouchText='이준의 입술이 짧게 닿았다.';
+   const before=JSON.stringify(f.touches);a.render();
+   return [datingPrompt,document.querySelector('#log').textContent,document.querySelector('#suggest').textContent,before===JSON.stringify(f.touches)];
+  });
+  assert.match(resumed[0],/입 맞추고 싶/);assert.doesNotMatch(resumed[1],/입 맞|입술/);
+  assert.equal(resumed[2],'일정 계속하기');assert.equal(resumed[3],true);
   const stories=await page.evaluate(()=>{
    const a=__rel,v=a.v(),p='오세린',s=a.revisedStoryById['08-02'];
    Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'존댓말',playerToNpc:'언니',offerDay:30});
@@ -954,7 +964,7 @@ async function relationshipCorrectionsPlay(browser,html){
    return [a.jealousPhoneScript('공재희',{source:'seen',person:'강도윤'})[0],a.jealousPhoneScript('유지안',{source:'heard',witness:'임하나',person:'한시우'})[0],a.withAddress('이준 씨와도','선배님','서이준','player')];
   });
   assert.deepEqual(seen,['지난번 강도윤과 함께 있는 모습을 봤어요.','임하나에게 한시우와 만났다는 이야기를 들었어요.','선배님과도']);
-  const thread=page.locator('#phoneThread'),body=()=>thread.textContent();
+  const thread=page.locator('#phoneThread'),body=async()=>(await thread.locator('[data-history-index]').allTextContents()).join('\n');
   assert.match(await body(),/강도윤과 만났다는/);assert.match(await body(),/……아니, 뭐/);
   await thread.getByRole('button',{name:'오빠와도 둘이 만나고 싶어.'}).click();
   await page.evaluate(()=>__rel.thread('임하나'));

@@ -18,7 +18,34 @@ if resident_ids or manifest_path.exists():
         if hashlib.sha256((root/row["file"]).read_bytes()).hexdigest()!=row["webp_sha256"]:
             raise ValueError("Resident room hash mismatch: "+row["file"])
 room_prelude=("const residentDayRoomAssetIds = new Set("+json.dumps(resident_ids)+");\n").encode("utf-8")
+# Bundle the approved paragraphs directly so the game and its dialogue archive agree.
+approved=json.loads((root/"data/approved-doorway-registers.json").read_text(encoding="utf-8"))
+polite_scenes={}
+for entry in approved["entries"]:
+    npc=entry["npc"]
+    if npc in polite_scenes:
+        raise ValueError(f"Duplicate doorway approval: {npc}")
+    polite_scenes[npc]={}
+    for phase in ("early","later"):
+        scene=entry[phase]
+        speakers=iter(scene["speakers"])
+        lines=[]
+        for paragraph in scene["text"].split("\n\n"):
+            if paragraph.startswith("“"):
+                speaker=next(speakers,None)
+                if not paragraph.endswith("”") or speaker not in ("npc","player"):
+                    raise ValueError(f"Invalid doorway dialogue: {npc} {phase}")
+                lines.append([speaker,paragraph[1:-1]])
+            else:
+                lines.append(["narration",paragraph])
+        if next(speakers,None) is not None or not any(side=="npc" for side,_ in lines):
+            raise ValueError(f"Invalid doorway speakers: {npc} {phase}")
+        variant={"lines":lines}
+        if "host" in scene:
+            variant["host"]=scene["host"]
+        polite_scenes[npc][phase]=variant
+doorway_prelude=("const doorwayPoliteScenes="+json.dumps(polite_scenes,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
 # All modules share a single private game scope, including the BGM controller.
-script=b"(function(){\n"+room_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
+script=b"(function(){\n"+room_prelude+doorway_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
 html=(src/"template.html").read_bytes().replace(b"@@STYLE@@",(src/"style.css").read_bytes()).replace(b"@@SCRIPT@@",script)
 (root/"index.html").write_bytes(html)

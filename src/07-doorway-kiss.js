@@ -1163,9 +1163,18 @@ function doorwayKissReady(p,day){
  if(!Number.isInteger(since)||day<=since)return false;
  const c=touchContext(p,day);
  if(c.conflicted||c.tired||c.security<5||relationshipBoundaryLine(p,day))return false;
- if(healthRecord().sickDays>0)return false;
- // Approved dialogue is casual. Unapproved polite counterparts must not be silently published.
- return !!speechRegisterIndex(p,'npc',day)&&!!speechRegisterIndex(p,'player',day);
+ return healthRecord().sickDays<=0;
+}
+function doorwayRegister(p,day){
+ const npc=speechRegisterIndex(p,'npc',day),player=speechRegisterIndex(p,'player',day);
+ if(npc!==player)return null;
+ return npc?'casual':'polite';
+}
+function doorwayScene(p,phase,register='casual'){
+ const original=doorwayKissScenes[p]?.[phase];
+ if(register==='casual')return original;
+ const variant=doorwayPoliteScenes[p]?.[phase];
+ return register==='polite'&&original&&variant?{...original,...variant}:null;
 }
 function doorwayCanStay(ev,p){
  const v=initSim(),day=ev.day??v.day,run=v.running;
@@ -1178,6 +1187,8 @@ function doorwayCanStay(ev,p){
 function planDoorwayKiss(ev,p,source,host,gap=0,canRevisit=false,random=Math.random){
  const v=initSim(),day=ev.day??v.day,r=doorwayKissRules;
  if(v.activeEvent!==ev||!doorwayKissReady(p,day)||!doorwayKissScenes[p])return null;
+ const register=doorwayRegister(p,day);
+ if(!register)return null;
  if(source==='visit'&&ev.doorVisit?.reason!=='miss')return null;
  const z=socialRecord(p),last=z.doorwayKissLast;
  if(last&&day-last<r.cooldown)return null;
@@ -1185,8 +1196,8 @@ function planDoorwayKiss(ev,p,source,host,gap=0,canRevisit=false,random=Math.ran
  const c=touchContext(p,day);
  const laterShare=Math.max(.15,Math.min(.85,.25+(age-31)/120+(c.growth?.15:0)));
  const phase=age<=r.earlyEnd?'early':age>=r.laterStart?'later':random()<laterShare?'later':'early';
- const scene=doorwayKissScenes[p][phase];
- if(scene.source!==source)return null;
+ const scene=doorwayScene(p,phase,register);
+ if(!scene||scene.source!==source)return null;
  if(scene.host!=='either'&&scene.host!==host){
   if(source!=='home'||scene.host!=='npc'||!canRevisit)return null;
   host='npc';
@@ -1195,7 +1206,7 @@ function planDoorwayKiss(ev,p,source,host,gap=0,canRevisit=false,random=Math.ran
  if(scene.needsStay&&!doorwayCanStay(ev,p))return null;
  const chance=gap>=r.gap||memoryFor(p).feelings.longing>=r.longing?r.miss:r.base;
  if(random()>=chance)return null;
- return {source,host,phase,day,since,gap,chance,consent:null,ending:null};
+ return {source,host,phase,register,day,since,gap,chance,consent:null,ending:null};
 }
 function doorwayKissLive(ev,p){
  const v=initSim(),o=ev.doorwayKiss;
@@ -1206,6 +1217,7 @@ function doorwayLineText(p,side,line,day){
  if(p==='강도윤'&&side==='npc'&&line==='보고 싶어서 왔어요. 들어가도 돼?')line='보고 싶어서 왔어. 들어가도 돼?';
  const term=agreedAddress(p,side,day);
  if(term&&side==='player'){
+  if(line.includes(p.slice(1)+' 씨'))return withAddress(line,term,p,side);
   const calls={서이준:'이준아',강도윤:'도윤아',정태오:'태오야'};
   const old=calls[p];
   if(old&&line.startsWith(old))line=term+line.slice(old.length);
@@ -1224,7 +1236,7 @@ function doorwayExpression(p,phase,line,i,scene){
  return '기본';
 }
 function renderDoorwayLine(ev,p,index){
- const o=ev.doorwayKiss,scene=doorwayKissScenes[p]?.[o?.phase],row=scene?.lines[index];
+ const o=ev.doorwayKiss,scene=doorwayScene(p,o?.phase,o?.register),row=scene?.lines[index];
  if(!row)return;
  const [side,raw]=row;
  if(side==='narration')return add('이야기',raw,false,false,undefined,true);
@@ -1244,21 +1256,23 @@ function recordDoorwayKiss(ev,p){
  writeJournal(p+' · 현관에서의 입맞춤');
 }
 function renderDoorwayKiss(ev,p,greetingAlready=false){
- const v=initSim(),o=ev.doorwayKiss,scene=doorwayKissScenes[p]?.[o?.phase];
+ const v=initSim(),o=ev.doorwayKiss,scene=doorwayScene(p,o?.phase,o?.register);
  if(!o||!scene||!doorwayKissLive(ev,p))return false;
+ const ready=()=>doorwayKissReady(p,o.day)&&doorwayRegister(p,o.day)===(o.register||'casual')&&(!scene.needsStay||doorwayCanStay(ev,p));
  if(!o.offered){
   // Revalidate before the first prompt; no retroactive opportunity in an older save.
-  if(!doorwayKissReady(p,o.day)||scene.needsStay&&!doorwayCanStay(ev,p))return false;
+  if(!ready())return false;
   o.offered=true;socialRecord(p).doorwayKissLast=o.day;save();
  }
  $('progress').textContent='현관에서의 입맞춤';
- if(!greetingAlready)renderDoorwayLine(ev,p,0);
+ const greetingEnd=scene.lines.findIndex(([side])=>side==='npc');
+ for(let i=greetingAlready?1:0;i<=greetingEnd;i++)renderDoorwayLine(ev,p,i);
  const refresh=()=>{save();renderChoiceEvent();renderSim()};
  const near='상대의 행동에 응한다',space='조금 거리를 유지한다';
  if(o.consent===null){
   for(const [yes,label] of [[true,near],[false,space]])choiceButton(label,()=>{
    if(!doorwayKissLive(ev,p)||o.consent!==null)return;
-   if(yes&&(!doorwayKissReady(p,o.day)||scene.needsStay&&!doorwayCanStay(ev,p)))return;
+   if(yes&&!ready())return;
    o.consent=yes;
    if(yes)recordDoorwayKiss(ev,p);
    refresh();
@@ -1271,8 +1285,10 @@ function renderDoorwayKiss(ev,p,greetingAlready=false){
   if(o.source==='visit')return false;
   choiceButton('일정 계속하기',finishEvent);return true;
  }
- for(let i=1;i<scene.lines.length;i++)renderDoorwayLine(ev,p,i);
- const stay=o.host==='npc'?'오늘 여기서 자고 가도 돼?':'오늘은 우리 집에서 자고 갈래?';
+ for(let i=greetingEnd+1;i<scene.lines.length;i++)renderDoorwayLine(ev,p,i);
+ const polite=o.register==='polite';
+ const stay=o.host==='npc'?(polite?'오늘 여기서 자고 가도 돼요?':'오늘 여기서 자고 가도 돼?'):
+  (polite?'오늘은 우리 집에서 자고 갈래요?':'오늘은 우리 집에서 자고 갈래?');
  const labels={kiss:'다시 입을 맞춘다',hug:'서로를 끌어안는다',usual:'편하게 이야기만 나눈다',stay};
  if(!o.ending){
   for(const kind of ['kiss','hug','usual','stay']){

@@ -596,9 +596,10 @@ async function householdShoppingPlay(browser,html){
 async function doorwayKissPlay(browser,html){
  const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
  const approved=JSON.parse(fs.readFileSync('data/approved-doorway-kiss.json','utf8'));
+ const polite=JSON.parse(fs.readFileSync('data/approved-doorway-registers.json','utf8'));
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
-  await openHook(page,html,'__door',bindings+',doorwayKissScenes,doorwayKissRules,planDoorwayKiss,doorwayKissReady,doorwayCanStay,touchContext,homeDateScenes,homeDateVisit,albumCapture,storyIllustration,doorwayLineText');
+  await openHook(page,html,'__door',bindings+',doorwayKissScenes,doorwayScene,doorwayKissRules,planDoorwayKiss,doorwayKissReady,doorwayCanStay,touchContext,homeDateScenes,homeDateVisit,albumCapture,storyIllustration,doorwayLineText');
   await startNew(page,'현관 이벤트 검증','__door');
   const raw=await page.evaluate(()=>__door.doorwayKissScenes);
   assert.equal(Object.keys(raw).length,10);
@@ -609,8 +610,8 @@ async function doorwayKissPlay(browser,html){
   }
   // Each fixture uses the real relationship system. Date/affection/eligibility are seeded;
   // candidate selection itself uses the actual source and chance checks.
-  const seed=async(p,phase,mode='candidate')=>page.evaluate(({p,phase,mode})=>{
-   const a=__door,v=a.v(),scene=a.doorwayKissScenes[p][phase];
+  const seed=async(p,phase,mode='candidate',register='casual')=>page.evaluate(({p,phase,mode,register})=>{
+   const a=__door,v=a.v(),scene=a.doorwayScene(p,phase,register);
    v.day=20;v.running=null;v.activeEvent=null;v.finished=false;v.weekEnd=null;
    for(const k of Object.keys(v.romance))v.romance[k]='none';
    v.conflicts={};v.datePlans={};v.overnightPending=null;a.healthRecord().sickDays=0;
@@ -618,7 +619,8 @@ async function doorwayKissPlay(browser,html){
    const z=a.socialRecord(p),m=a.memoryFor(p),f=a.flirtRecord(p);
    Object.assign(z,{contact:true,doorwayKissLast:0,lastSeen:20,lastTogether:20});
    Object.assign(m.feelings,{security:20,hurt:0,longing:20});
-   Object.assign(m.address,{npcSpeech:'반말',playerSpeech:'반말',offerDay:20,npcToPlayer:'',playerToNpc:''});
+   const speech=register==='polite'?'존댓말':'반말';
+   Object.assign(m.address,{npcSpeech:speech,playerSpeech:speech,offerDay:20,npcToPlayer:'',playerToNpc:''});
    f.interest=20;f.dates=4;f.touches=[];f.seen={};
    const host=scene.host==='npc'?'npc':'player';
    const source=scene.source;
@@ -636,6 +638,7 @@ async function doorwayKissPlay(browser,html){
     v.activeEvent=ev;
     const plan=a.planDoorwayKiss(ev,p,source,host,6,false,()=>0);
     if(!plan)continue;
+    if(plan.register!==register)throw Error('Wrong doorway speech register');
     if(mode==='candidate'){
      if(plan.phase!==phase||plan.source!==source||plan.chance!==.35)throw Error('Candidate mismatch '+p+' '+phase);
      z.doorwayKissLast=day-6;if(a.planDoorwayKiss(ev,p,source,host,6,false,()=>0))throw Error('Cooldown bypass');
@@ -644,6 +647,9 @@ async function doorwayKissPlay(browser,html){
      if(!a.planDoorwayKiss(ev,p,source,host,5,false,()=>.2))throw Error('Missing longing chance');
      if(a.planDoorwayKiss(ev,p,source==='home'?'visit':'home',host,5,false,()=>0))throw Error('Wrong approved source');
      m.address.playerSpeech='존댓말';if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Unapproved register');
+     m.address.playerSpeech='반말';m.address.npcSpeech='존댓말';
+     if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Unapproved reverse register');
+     m.address.npcSpeech='반말';
      m.address.playerSpeech='반말';m.feelings.hurt=10;if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Conflict bypass');
      m.feelings.hurt=0;v.romance[p]='none';if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Nonpartner bypass');
      v.romance[p]='dating';
@@ -653,8 +659,33 @@ async function doorwayKissPlay(browser,html){
     return {p,phase,source,host,day,stay:a.doorwayCanStay(ev,p),line:scene.lines[0][1]};
    }
    throw Error('No eligible candidate '+p+' '+phase);
-  },{p,phase,mode});
+  },{p,phase,mode,register});
   for(const p of Object.keys(raw))for(const phase of ['early','later'])await seed(p,phase);
+  for(const p of Object.keys(raw))for(const phase of ['early','later']){
+   const entry=polite.entries.find(e=>e.npc===p);
+   const scene=await page.evaluate(({p,phase})=>__door.doorwayScene(p,phase,'polite'),{p,phase});
+   if(!entry){assert.equal(scene,null,'Unapproved polite scene for '+p);continue;}
+   const expected=entry[phase],paragraphs=expected.text.split('\n\n');
+   assert.equal(scene.source,expected.setting==='홈데이트 중'?'home':'visit');
+   assert.equal(scene.lines.map(([s,t])=>s==='narration'?t:'“'+t+'”').join('\n\n'),expected.text);
+   const fixture=await seed(p,phase,'render','polite');
+   if(fixture.source==='visit')await clickChoice(page,0);
+   await clickChoice(page,'상대의 행동에 응한다');
+   if(p==='유지안'&&phase==='later'){
+    await page.reload();await page.waitForFunction(()=>!!window.__door);
+    assert.equal(await page.evaluate(()=>__door.v().activeEvent.doorwayKiss.register),'polite');
+   }
+   const bubbles=await page.locator('#log .bubble').evaluateAll(nodes=>nodes.map(el=>[el.dataset.voice,el.querySelector('.dialogue-text')?.textContent]));
+   let cursor=0,spoken=0;
+   for(const paragraph of paragraphs){
+    const quoted=paragraph.startsWith('“');
+    const speaker=quoted?expected.speakers[spoken++]:'narration',line=quoted?paragraph.slice(1,-1):paragraph;
+    const offset=bubbles.slice(cursor).findIndex(([voice,text])=>voice===speaker&&text===line);
+    assert(offset>=0,p+' '+phase+' missing '+speaker+' '+line);
+    cursor+=offset+1;
+   }
+   if(fixture.stay)assert(await page.locator('#suggest').getByText(fixture.host==='npc'?'오늘 여기서 자고 가도 돼요?':'오늘은 우리 집에서 자고 갈래요?',{exact:true}).count());
+  }
   const home=await seed('한시우','later','render');
   assert.equal(home.source,'home');assert(home.stay);
   assert((await page.locator('#log').textContent()).includes(home.line));
@@ -691,7 +722,7 @@ async function doorwayKissPlay(browser,html){
   await page.evaluate(()=>__door.albumCapture(__door.v().activeEvent));
   assert(await page.evaluate(()=>!!__door.albumData()['event:백지한|doorwayKiss:early']));
   assert.deepEqual(errors,[]);
-  console.log('RELEASE DOORWAY: exact 20 approved scenes, candidate constraints, real home/visit choices, decline, reload, stay lights-out and album capture passed');
+  console.log('RELEASE DOORWAY: 20 casual scenes and '+(polite.entries.length*2)+' approved polite scenes; exact dialogue, speakers, home/visit UI, consent, reload, stay and album passed');
  }finally{await context.close();}
 }
 

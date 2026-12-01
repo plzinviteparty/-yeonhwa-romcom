@@ -879,19 +879,22 @@ async function outingContinuityPlay(browser,html){
    ['서점','date-bookstore-indoor'],[river,'yeonhwaRiverSunset'],['오락실','arcadeRoom-evening'],['수영장','poolLobby-evening'],
    ['건축 산책','sky-evening'],['서점','date-bookstore-indoor'],['소품 공방','date-workshop-indoor'],['디저트 카페','cafeFour-evening'],['오락실','arcadeRoom-evening'],'player-home-evening'
   ]);
-  async function market(closed){
-   await page.evaluate(closed=>{
+  async function market(closed,spark=false){
+   await page.evaluate(([closed,spark])=>{
     const a=__outing,v=a.v(),p='강도윤';v.day=142;v.slot=3;v.running=null;
     v.affection[p]=65;v.met[p]=true;v.talkCount[p]=4;
     const f=a.flirtRecord(p);f.interest=closed?8:0;f.seen={outing1:100,outing2:110};
     Object.assign(a.memoryFor(p).address,{offerDay:100,playerSpeech:'존댓말',npcSpeech:'반말',playerToNpc:'사장님'});
-    v.activeEvent={person:p,day:v.day,slot:3,place:'home',venue:'시장 구경',dateEvent:true,description:''};
+    v.activeEvent={person:p,day:v.day,slot:3,place:'home',venue:'시장 구경',dateEvent:true,description:'',
+     dateSpark:spark?{venue:'시장 구경',people:[p]}:null};
     a.render();a.save();
-   },closed);
+   },[closed,spark]);
   }
   for(const answer of ['다음에 다시 와요.','우리 처음 보는 가게에 가 봐요.']){
-   await market(true);
+   const spark=answer==='우리 처음 보는 가게에 가 봐요.';
+   await market(true,spark);
    await clickChoice(page,answer);
+   if(spark)await clickChoice(page,'가볍게 웃고 넘어간다');
    const log=await page.locator('#log').textContent();
    assert(log.includes('임시 휴업')&&log.includes('작은 찻집')&&!log.includes('호떡 굽는 냄새')&&!log.includes('호떡 하나 사서'),log);
    assert.equal(await page.evaluate(()=>__outing.v().activeEvent.dateSteps[0].label),answer);

@@ -9933,7 +9933,7 @@ function captureEndingCg(p,lines,day=365,player=state.name){
 }
 function migrateEndingCgs(){
  const v=initSim(),books=yearArchiveLoad();
- if(v.yearBook)books.push(v.yearBook);
+ if((yearReady(v)||v.secondSpring===true)&&v.yearBook)books.push(v.yearBook);
  for(const book of books){
   if(!Array.isArray(book.partners))continue;
   for(const p of book.partners){

@@ -1047,17 +1047,18 @@ function renderApprovedAnswer(ev,choice,playerLine){
   else add(ev.person,dailySpeech(ev,'npc',line),false,false,undefined,true);
  }
 }
+const datingPlayerChoices={'백지한':jihanDailyPlayerChoices,'강도윤':cafeOutingRegisters.doyunDatingPlayer};
 function openingAnswerLabel(ev,label){
  const choice=dailyChoice(ev,label);
  if(choice){
   if(choice.action)return choice.label;
   let spoken=choice.label;
   // Keep the original choice key in saves and reward history. Only render the speaker's wording.
-  const variant=ev.person===JIHAN&&ev.meetingBeat.startsWith('daily:')&&jihanDailyPlayerChoices[spoken];
+  const variant=ev.meetingBeat.startsWith('daily:')&&approvedDailyTalks[ev.person]?.[ev.meetingBeat.slice(6)]?.stage==='dating'&&datingPlayerChoices[ev.person]?.[spoken];
   if(variant){
-   const day=ev.day??initSim().day;
-   if(!speechRegisterIndex(JIHAN,'player',day))spoken=variant.polite;
-   else if(variant.addressedCasual&&agreedAddress(JIHAN,'player',day))spoken=variant.addressedCasual;
+   const p=ev.person,day=ev.day??initSim().day,term=agreedAddress(p,'player',day);
+   if(!speechRegisterIndex(p,'player',day))spoken=(term&&variant.addressedPolite)||variant.polite;
+   else if(term&&variant.addressedCasual)spoken=variant.addressedCasual;
   }
   return dailySpeech(ev,'player',spoken,ev.options?.[0][0]===label?'after':null);
  }

@@ -1028,6 +1028,66 @@ async function relationshipCorrectionsPlay(browser,html){
  }finally{await context.close()}
 }
 
+async function doyunDatingPlayerSpeech(browser,html){
+ const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
+ const p='강도윤',ids=['07','12','16','17','18','19','20'];
+ const polite=[
+  ['사장님이 해 주시는 거면 다 좋아요.','같이 장 보러 갈까요?'],
+  ['카페에만 계셔서 답답하셨어요?','앞으로 자주 산책해요.'],
+  ['빨리 퇴근하고 싶으세요?','사장님이 그런 말씀 하셔도 돼요?'],
+  ['저 만나려고요?','오늘 좀 잘생기셨던데요.'],
+  ['왜요?','양손을 내민다.'],['지금처럼 웃으실 때요.','비밀이에요.'],
+  ['그런데요?','오늘은 제가 안 보내 줄 건데요?']
+ ];
+ try{
+  await openHook(page,html,'__doyunDate',bindings+',people,approvedDailyBeat,openingAnswerLabel');
+  await startNew(page,'김연화','__doyunDate');
+  const checks=await page.evaluate(({p,ids})=>{
+   const a=__doyunDate,v=a.v(),address=a.memoryFor(p).address,slot=2;
+   // Choose the turn on which Doyun uses the player's name.
+   const day=164-((164+a.people.indexOf(p)+slot)%4);
+   v.day=day;v.slot=slot;v.running={plan:['휴식','휴식','자유외출','휴식'],slot,notes:[],outing:false};
+   v.romance[p]='dating';v.met[p]=true;v.affection[p]=160;v.talkCount[p]=12;a.socialRecord(p).contact=true;
+   const ev={person:p,day,slot,place:'cafe',description:'도윤이 앞치마를 벗었다.',answered:false};
+   const rows=id=>{
+    ev.meetingBeat='daily:'+id;
+    return a.approvedDailyBeat(ev).choices.map(c=>a.openingAnswerLabel(ev,c.label));
+   };
+   const modes={};
+   for(const npc of ['반말','존댓말'])for(const player of ['반말','존댓말']){
+    Object.assign(address,{offerDay:20,npcSpeech:npc,playerSpeech:player,playerToNpc:'사장님',npcToPlayer:'연화야'});
+    modes[npc+player]=ids.map(rows);
+   }
+   address.playerToNpc='오빠';const other=rows('07')[0],owner=rows('16')[1];
+   address.playerSpeech='반말';address.playerToNpc='';const original=rows('07');
+   Object.assign(address,{npcSpeech:'반말',playerSpeech:'존댓말',playerToNpc:'사장님'});
+   ev.meetingBeat='daily:07';ev.voiceMoment=a.approvedDailyBeat(ev).opening;
+   v.activeEvent=ev;a.render();a.save();return {modes,other,owner,original};
+  },{p,ids});
+  assert.deepEqual(checks.modes['반말존댓말'],polite);assert.deepEqual(checks.modes['존댓말존댓말'],polite);
+  assert.deepEqual(checks.modes['반말반말'],checks.modes['존댓말반말']);
+  assert.deepEqual(checks.modes['반말반말'][0],['사장님이 해 주는 거라면 다 좋아.','같이 장 보러 갈래?']);
+  assert.equal(checks.other,'오빠가 해 주시는 거면 다 좋아요.');assert.equal(checks.owner,'오빠가 그런 말씀 하셔도 돼요?');
+  assert.deepEqual(checks.original,['도윤이가 해 주는 거라면 다 좋아.','같이 장 보러 갈래?']);
+  // Begin each reply from the same saved, already-offered scene.
+  const initialSave=await page.evaluate(()=>localStorage.getItem(__doyunDate.KEY));
+  for(const [i,label] of polite[0].entries()){
+   if(i)await page.evaluate(saved=>localStorage.setItem(__doyunDate.KEY,saved),initialSave);
+   await page.reload();await page.waitForFunction(()=>!!window.__doyunDate);
+   await clickChoice(page,label);
+   const selected=await page.evaluate(()=>__doyunDate.v().activeEvent.selected);
+   assert.equal(selected,checks.original[i]);
+   await page.reload();await page.waitForFunction(()=>!!window.__doyunDate);
+   const bubbles=await page.locator('#log .bubble').evaluateAll(nodes=>nodes.map(n=>[n.dataset.voice,n.querySelector('.dialogue-text')?.textContent]));
+   assert(bubbles.some(([s,t])=>s==='player'&&t===label));
+   assert(bubbles.some(([s,t])=>s==='npc'&&t?.includes('먹고 싶은 거 있어?')));
+   assert(bubbles.some(([s,t])=>s==='npc'&&t?.includes(i?'장바구니는 내가 들 테니까':'그렇게 말하면 욕심나는데.')));
+   assert(!bubbles.some(([s,t])=>s==='player'&&t===checks.original[i]));
+  }
+  console.log('RELEASE Doyun dating: seven daily encounters, both speakers’ settings, chosen addresses, unchanged action and saved old answer keys passed');
+ }finally{await context.close()}
+}
+
 async function jihanDailyPlayerSpeech(browser,html){
  const context=await browser.newContext(),page=await context.newPage();
  try{
@@ -1447,7 +1507,7 @@ async function ijunWatchGiftPlay(browser,html){
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

@@ -670,6 +670,7 @@ async function doorwayKissPlay(browser,html){
    assert.equal(scene.lines.map(([s,t])=>s==='narration'?t:'“'+t+'”').join('\n\n'),expected.text);
    const fixture=await seed(p,phase,'render','polite');
    if(fixture.source==='visit')await clickChoice(page,0);
+   if(p==='서이준'&&fixture.source==='home')await clickChoice(page,'좋아요. 뒤는 맡겨요.');
    await clickChoice(page,'상대의 행동에 응한다');
    if(p==='유지안'&&phase==='later'){
     await page.reload();await page.waitForFunction(()=>!!window.__door);

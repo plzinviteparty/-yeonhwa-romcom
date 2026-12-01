@@ -395,7 +395,7 @@ function tripControls(p,root,agreed=false){
  if(agreed&&(!partners.length||v.day-coupleRecord(p).since<20))return;
  const group=agreed?"agreed":!vIsDating(p),wrap=document.createElement('details'),title=document.createElement('summary');
  title.textContent=agreed?'다자연애 · 셋이 1박 2일 여행':group?'절친들과 1박 2일 여행':'연인과 1박 2일 여행';
- wrap.append(title);root.append(wrap);
+ wrap.dataset.travel=agreed?'agreed':'ordinary';wrap.append(title);root.append(wrap);
  const unavailable=group===true?(closeFriend(p)&&friendAvailable(p)?'':'절친 관계가 되면 함께 여행할 수 있어요.'):
   v.day-coupleRecord(p).since<20?'교제 D+20부터 갈 수 있어요.':hasBlockingCoupleIssue(p,true)?'관계 탭에서 진행 중인 갈등을 먼저 풀어 주세요.':'';
  if(unavailable){bookingAvailabilityNote(wrap,unavailable);return}
@@ -410,7 +410,7 @@ function tripControls(p,root,agreed=false){
  const chosen=()=>guest?[p,guest.value]:[p,...checks.filter(([,c])=>c.checked).map(([q])=>q)];
  const sel=document.createElement('select'),time=document.createElement('select'),b=document.createElement('button');
  sel.setAttribute('aria-label','여행 날짜');time.setAttribute('aria-label','여행 출발 시간대');
- b.textContent='계절 여행 예약 (80,000원)';const status=bookingAvailabilityNote(wrap,'');
+ b.textContent='계절 여행 예약 (80,000원)';const status=bookingAvailabilityNote(wrap,'');status.setAttribute('role','status');
  const refreshTimes=()=>{
   const previous=time.value;time.replaceChildren();
   for(const slot of tripDepartureSlots(chosen(),Number(sel.value),group)){
@@ -434,12 +434,25 @@ function tripControls(p,root,agreed=false){
  sel.onchange=refreshTimes;refresh();
  b.onclick=()=>{
   const day=Number(sel.value),slot=Number(time.value),qs=chosen();
-  if(v!==initSim()||!wrap.isConnected||v.finished||v.running||v.activeEvent||day<=v.day||!time.options.length||!tripDepartureSlots(qs,day,group).includes(slot)||v.money<80000)return;
+  if(!wrap.isConnected)return;
+  if(v!==initSim()||v.finished){renderPhone();return}
+  if(day<=v.day||!time.options.length||!tripDepartureSlots(qs,day,group).includes(slot)||v.money<80000){
+   refresh();
+   if(!b.disabled){status.textContent='선택한 시간이 더 이상 비어 있지 않아요. 다른 일정을 골라 주세요.';status.hidden=false}
+   return;
+  }
   const id='trip:'+day+':'+qs.join('|'),season=tripSeason(day);
   const plan={p,slot,venue:tripTitle(day),trip:{id,people:qs,group,stage:1,season,flexTime:true}};
   dateBook()[day]=plan;dateBook()[day+1]={p,slot:0,venue:'여행 둘째 날',trip:{id,people:qs,group,stage:2,season}};
   confirmScheduledOuting(day,plan);writeJournal(qs.join('·')+' · '+dayLabels[slot]+' 출발 · 1박 2일 여행 예약');
   save();renderPhone();renderSim();syncSchedule();
+  const panel=root.querySelector('details[data-travel="'+wrap.dataset.travel+'"]');
+  if(panel){
+   panel.open=true;
+   const note=document.createElement('p');note.setAttribute('role','status');
+   note.textContent=calendarDate(day).label+' '+dayLabels[slot]+' 출발 · '+calendarDate(day+1).label+' 귀가 · 여행 예약 완료';
+   panel.querySelector('summary').after(note);
+  }
  };
  wrap.append(sel,time,b);
 }

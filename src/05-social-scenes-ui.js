@@ -1698,7 +1698,47 @@ function triangleReport(ev,place,companion){
   }
  }
 }
-function triangleReportNight(day){relationshipDisclosureNight(day);const v=initSim();for(const p of people){if(v.romance[p]!=='dating')continue;const t=triangleRecord(p);for(const x of t.reports){if(x.done||x.day>=day)continue;x.done=true;if(bothConsented(p,x.other))continue;const loc=locations.find(l=>l.id===x.place)?.name||'동네',level=coupleJealousLevel(p,day),lines=trianglePartner[p],thread=phoneData().threads[p]||(phoneData().threads[p]=[]);const opening=x.witness+'에게 '+loc+'에서 '+x.other+'와 함께 계셨다는 이야기를 들었어요.';thread.push({day,booking:true,playerLine:'',npcLine:opening+'\n'+lines[level>=2?3:1],reply:1});remember(p,'triangle:reported:'+x.key,x.witness+'에게 '+loc+'에서 함께 있던 사실을 들음');if(level>=2)noteCoupleIssue(p,day,'jealous',x.other);else feel(p,{security:1});t.history.push({...x,source:'report',level});writeJournal(p+' · '+x.witness+'에게 우연한 만남 이야기를 들음')}}}
+function reportedOutingReply(p,level){
+ const concern=outingConcernVoices[p];
+ if(level>=2)return concern?.[1]||jealousLines[p];
+ return approvedPhoneLines[p]?.heardOuting?.[0]||concern?.[0]||jealousLines[p];
+}
+function reportedOutingOpening(witness,place,other){
+ return witness+'에게 '+place+'에서 '+nameWith(other)+' 함께 계셨다는 이야기를 들었어요.';
+}
+function reportedOutingText(p,m){
+ // Old booking-shaped messages contain the original face-to-face line as their
+ // second line. Require that full signature before interpreting an old message.
+ if(m.playerLine||!m.npcLine?.includes('\n'))return null;
+ const [opening,reply,...extra]=m.npcLine.split('\n');
+ if(extra.length)return null;
+ const heard=/^(.+)에게 (.+)에서 (.+)와 함께 계셨다는 이야기를 들었어요\.$/u.exec(opening);
+ if(!heard||!triangleTies[p]?.includes(heard[1])||!people.includes(heard[3]))return null;
+ const face=trianglePartner[p],level=reply===face[1]?0:reply===face[3]?2:null;
+ if(level===null)return null;
+ return [reportedOutingOpening(heard[1],heard[2],heard[3]),reportedOutingReply(p,level)];
+}
+function triangleReportNight(day){
+ relationshipDisclosureNight(day);
+ const v=initSim();
+ for(const p of people){
+  if(v.romance[p]!=='dating')continue;
+  const t=triangleRecord(p);
+  for(const x of t.reports){
+   if(x.done||x.day>=day)continue;
+   x.done=true;
+   if(bothConsented(p,x.other))continue;
+   const loc=locations.find(l=>l.id===x.place)?.name||'동네',level=coupleJealousLevel(p,day);
+   const thread=phoneData().threads[p]||(phoneData().threads[p]=[]);
+   thread.push({day,booking:true,reportedOuting:true,playerLine:'',
+    npcLine:reportedOutingOpening(x.witness,loc,x.other)+'\n'+reportedOutingReply(p,level),reply:1});
+   remember(p,'triangle:reported:'+x.key,x.witness+'에게 '+loc+'에서 함께 있던 사실을 들음');
+   if(level>=2)noteCoupleIssue(p,day,'jealous',x.other);else feel(p,{security:1});
+   t.history.push({...x,source:'report',level});
+   writeJournal(p+' · '+x.witness+'에게 우연한 만남 이야기를 들음');
+  }
+ }
+}
 // The introduction is addressed to the bystander. The response is addressed to the player.
 const witnessedDatingVoices={
  '강도윤':['아, 오늘은 손님 모시는 날이 아니에요. 저희 둘이 사귀거든요.','잠깐만요. 지금 들은 말, 저도 알고 있어야 했던 거죠?','잠깐만. 지금 들은 말, 나도 알고 있어야 했던 거지?'],

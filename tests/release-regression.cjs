@@ -1209,10 +1209,81 @@ async function taeoDialogueAudit(browser,html){
  }finally{await context.close()}
 }
 
+async function phoneContextAndTrip(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage();
+ try{
+  const api=bindings+',people,formatSpeech,storyLine,phoneData,friendCheckTexts,friendshipVoices,trianglePartner,triangleTies,triangleRecord,triangleReportNight,reportedOutingReply,afterFriendOutingScript,coupleRecord,show:p=>{phoneSelected=p;switchTab("phone")}';
+  await openHook(page,html,'__context',api);await startNew(page,'김연화','__context');
+  await page.evaluate(()=>{
+   const a=__context,v=a.v();v.day=140;v.slot=1;v.running=null;v.activeEvent=null;
+   const sn='오세린',hn='임하나',jn='백지한',day=138;
+   for(const p of [sn,hn,jn]){
+    v.met[p]=true;v.affection[p]=85;v.talkCount[p]=9;a.socialRecord(p).contact=true;
+    Object.assign(a.memoryFor(p).address,{offerDay:40,npcSpeech:'반말',playerSpeech:'존댓말'});
+   }
+   const samples={'소금빵이요.':'소금빵이야.','연근조림이요.':'연근조림이야.','소금빵이에요.':'소금빵이야.',
+    '라테요.':'라테야.','라테예요.':'라테야.','소금빵이야.':'소금빵이야.','생선구이요.':'생선구이야.',
+    '작은 메모지요.':'작은 메모지야.','아직이요.':'아직.','둘이요?':'둘이?','같이요?':'같이?',
+    '칼도 없이요.':'칼도 없이.','빵이 맛있어요.':'빵이 맛있어.','연근조림이 맛있어.':'연근조림이 맛있어.',
+    '담요.':'담요.','알겠어.':'알겠어.','소금빵이.':'소금빵이야.','연근조림이.':'연근조림이야.'};
+   for(const p of a.people)for(const side of ['npc','player'])for(const [raw,expected] of Object.entries(samples)){
+    if(a.formatSpeech(p,raw,side,'반말',day)!==expected||a.formatSpeech(p,raw,side,'존댓말',day)!==raw)
+     throw Error('Register: '+p+' '+side+' '+raw);
+   }
+   const ev={person:hn,day};if(a.storyLine(hn,'소금빵이요.',false,false,ev)!=='소금빵이야.'||
+     a.storyLine('김연화','소금빵이.',true,true,ev)!=='소금빵이.')throw Error('Story speech or typed text');
+   for(const p of a.people){
+    const script=a.afterFriendOutingScript(p,137,day);
+    if(script[0]===a.friendshipVoices[p][2]||script[5]===a.friendshipVoices[p][3]||!script[5])throw Error('Wrong SMS source: '+p);
+    for(const level of [0,2])if(a.trianglePartner[p].includes(a.reportedOutingReply(p,level)))throw Error('Face-to-face reply: '+p);
+   }
+   const raw=a.friendshipVoices[sn],old=[raw[2],'지난번처럼 편하게 시간 보내요.','좋았어요. 또 놀아요.',raw[4],'요즘 어떻게 지내요?',raw[3]];
+   const threads=a.phoneData().threads;
+   threads[sn]=[{day:135,smsId:'03',reply:1},{day,contextKey:'friend:after:137',friendMessage:true,script:old,reply:2,
+    calledOpening:'연화야, '+a.formatSpeech(sn,raw[2],'npc','반말',day),callAtSend:'연화야',speechAtSend:{npc:'반말'},replySpeech:{player:'존댓말',npc:'반말'}},
+    {day:139,contextKey:'friend:after:138',friendMessage:true,script:a.afterFriendOutingScript(sn,138,139),speechAtSend:{npc:'존댓말'}}];
+   threads[hn]=[{day,index:0,script:a.friendCheckTexts[hn][0],reply:1}];
+   v.romance[jn]='dating';a.coupleRecord(jn).since=45;a.memoryFor(jn).feelings.security=90;a.coupleIssueRecord(jn).resolved=2;
+   const first='정태오에게 수영장에서 오세린와 함께 계셨다는 이야기를 들었어요.\n';
+   threads[jn]=[{day:137,booking:true,playerLine:'',npcLine:first+a.trianglePartner[jn][1],reply:1,speechAtSend:{npc:'반말'}},
+    {day,booking:true,playerLine:'',npcLine:first+a.trianglePartner[jn][1],reply:1,speechAtSend:{npc:'존댓말'}}];
+   a.triangleRecord(jn).reports.push({key:'regression',day:139,place:'pool',other:'오세린',witness:'정태오'});
+   a.triangleReportNight(140);a.triangleReportNight(140);
+   if(threads[jn].filter(m=>m.reportedOuting).length!==1)throw Error('Report duplicated or absent');
+   v.running={plan:['휴식','휴식','휴식','휴식'],slot:1,notes:[],outing:false};
+   v.activeEvent={person:jn,place:'realty',day:140,slot:1,description:'근무 중',answered:false};
+   a.save();a.show(sn);
+  });
+  const thread=page.locator('#phoneThread'),text=()=>thread.innerText();
+  assert((await text()).includes('연근조림이야.'));
+  assert((await text()).includes('연화야, 지난번에 같이 간 카페, 차 맛있었지?'));
+  assert((await text()).includes('잘 지내. 요즘은 집에 오면 차 한 잔 마시면서 책 읽어.'));
+  assert((await text()).includes('지난번에 같이 간 카페, 차 맛있었죠?'));
+  await thread.getByRole('button',{name:'요즘 어떻게 지내요?',exact:true}).click();
+  assert(!(await text()).includes('마음이 복잡'));
+  await page.evaluate(()=>__context.show('임하나'));assert((await text()).includes('소금빵이야.'));
+  await page.evaluate(()=>__context.show('백지한'));
+  const rendered=await text();
+  assert(rendered.includes('수영장에서 오세린과 함께')&&rendered.includes('둘이 재밌게 놀았어? 다음엔 나랑도 가자.')&&rendered.includes('둘이 재밌게 놀았어요? 다음엔 저랑도 가요.')&&!rendered.includes('여기서 만날 줄'));
+  const travel=thread.locator('details[data-travel="ordinary"]');await travel.locator('summary').click();
+  const day=Number(await travel.locator('[aria-label="여행 날짜"]').inputValue());
+  const slot=Number(await travel.locator('[aria-label="여행 출발 시간대"]').inputValue());
+  const button=travel.getByRole('button',{name:'계절 여행 예약 (80,000원)',exact:true});
+  assert(day>140&&await button.isEnabled());await button.click();await travel.getByText(/여행 예약 완료/).waitFor();
+  const check=()=>page.evaluate(({day,slot})=>{
+   const a=__context,v=a.v(),book=a.dateBook();return book[day]?.trip.stage===1&&book[day].slot===slot&&
+    book[day+1]?.trip.stage===2&&book[day].trip.id===book[day+1].trip.id&&v.running?.slot===1&&v.activeEvent?.description==='근무 중';
+  },{day,slot});
+  assert(await check());await page.reload();await page.waitForFunction(()=>!!window.__context);assert(await check());
+  await page.evaluate(()=>__context.show('오세린'));assert(!(await text()).includes('마음이 복잡'));
+  console.log('RELEASE verified dated friend/outing texts, noun answers, and two-day reservation during an active scene after reload');
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

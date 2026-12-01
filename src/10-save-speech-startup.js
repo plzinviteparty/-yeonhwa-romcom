@@ -421,7 +421,35 @@ function familiarProposals(line){
   return proposal?leading+proposal+trailing:part;
  });
 }
+// In these replies the last syllable belongs to the noun (메모지요, 고양이요).
+// Bare 요 can also follow verbs, particles and adverbs, so it is not a general copula.
+const shortAnswerNouns=new Set((
+ '과제 구조 딸기 라테 리트리버 발라드 보리차 바다 소리 아메리카노 양파 영화 '+
+ '운동화 위치 음료 자료 저녁거리 조카 친구 칼국수 케이크 타르트 파운드케이크 '+
+ '헤어밴드 휴지 메모지 생선구이 고양이 아이 종이 어린이 오므라이스 얘기 이사 차 표'
+).split(' '));
+const casualReplyFragments={아직이요:'아직',꼭이요:'꼭',둘이요:'둘이',같이요:'같이',없이요:'없이',많이요:'많이',가까이요:'가까이'};
+function casualNounReply(word){
+ if(Object.hasOwn(casualReplyFragments,word))return casualReplyFragments[word];
+ const stem=word.slice(0,-1);
+ if(shortAnswerNouns.has(stem))return stem+'야';
+ if(stem.endsWith('이')&&revisedHasFinal(stem.slice(0,-1)))return stem+'야';
+ return word;
+}
+// Previously formatted lines have no 요 to convert. Only restore attested clipped
+// noun answers, never a subject followed by a predicate or a player's free text.
+const clippedNounAnswers=new Set((
+ '소금빵 연근조림 칼국수집 책상 게임 창문 공간 시간 일요일 타이밍 요양원 친척 '+
+ '푸딩 이불 채광 냉면 아래쪽 오른쪽 통조림 상권 연주곡 연화천 초콜릿 보라색 '+
+ '견본집 찻잔 머리핀 현관 화장실 만둣국 숟갈 어항 회색 살구색 허가증 멀티탭 골목 왼쪽 레몬'
+).split(' '));
+function restoreClippedNounAnswers(line){
+ if(typeof line!=='string')return line;
+ return line.replace(/(?<![가-힣])([가-힣]+)이(?=\.(?!\.)|[!?~”"’'」)\n]|$|\s*[ㅋㅎㅠㅜ])/gu,
+  (word,stem)=>clippedNounAnswers.has(stem)?word+'야':word);
+}
 function familiarDialogue(line,p,side){
+ line=restoreClippedNounAnswers(line);
  const doyunOrangeLines={
   '시장에서 귤을 샀는데 생각보다 많이 담아 주셨어요. 절반 가져가실래요?':'시장에서 귤을 샀는데 생각보다 많이 받았어. 반 가져갈래?',
   '시장에서 귤을 샀는데 생각보다 많이 담아 주셨어. 절반 가져가실래?':'시장에서 귤을 샀는데 생각보다 많이 받았어. 반 가져갈래?',
@@ -470,6 +498,11 @@ function familiarDialogue(line,p,side){
   .replace(new RegExp('그렇게 하(?:시죠|죠|지)'+end,'g'),'그렇게 하자')
   .replace(new RegExp('((?:편하게 |마주 보고 )?이야기|다른 기계에서 다시 )하(?:시죠|죠)'+end,'g'),'$1하자')
   .replace(new RegExp('쉬도록 하(?:겠습니다|겠어)'+end,'g'),'쉴게');
+ // Resolve noun replies before verb endings such as 지요 can consume them.
+ const nounEnd=String.raw`(?=[,.!?…~”"’'」)\n]|$|\s*[ㅋㅎㅠㅜ])`;
+ out=out.replace(new RegExp('[가-힣]+요'+nounEnd,'gu'),casualNounReply)
+  .replace(new RegExp('([가-힣]+)(?:입니다|입니까|인가요)'+nounEnd,'gu'),
+   (_,noun)=>noun+(revisedHasFinal(noun)?'이야':'야'));
  for(const [a,b] of rules)out=out.replace(new RegExp(a+end,'g'),b);
  // Past stems already contain ㅆ. Informal speech keeps the stem and adds 어.
  out=out.replace(new RegExp('([가-힣])(?:습니다|습니까)'+end,'g'),(match,stem)=>
@@ -745,7 +778,10 @@ $('storyLogOpen').addEventListener('click',()=>{
 function add(who,text,me=false,typed=false,expression,prepared=false){
  const ev=state?.sim?.activeEvent,log=$('log');
  if(!prepared)text=storyLine(who,text,me,typed,ev);
- else if(who==='정태오'&&!me&&!typed&&typeof text==='string')text=reviewedTaeoSpeech(text,taeoPreviousCasual);
+ else if(!typed&&(me||people.includes(who))){
+  text=restoreClippedNounAnswers(text);
+  if(who==='정태오'&&!me&&typeof text==='string')text=reviewedTaeoSpeech(text,taeoPreviousCasual);
+ }
  const npc=!me&&people.includes(who);
  const el=document.createElement('div');
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';

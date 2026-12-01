@@ -1395,7 +1395,32 @@ function friendCheckMessage(p,day,thread){
  }
  return {contextKey:prefix+index+':'+day,friendMessage:true,script:pool[index].slice()};
 }
-function friendPhone(p,day,t){if(!friendAvailable(p))return null;const r=friendshipRecord(p),z=socialRecord(p),a=friendshipVoices[p];if(z.friendship<2||day-(r.lastMessage||0)<8)return null;const last=r.outings[r.outings.length-1];if(last&&day-last.day<=3&&day>last.day){r.lastMessage=day;return {contextKey:'friend:after:'+last.day,friendMessage:true,script:[a[2],'지난번처럼 편하게 시간 보내요.','좋았어요. 또 놀아요.',a[4],'요즘 어떻게 지내요?',a[3]]}}if(day-(z.lastSeen||0)>=5){r.lastMessage=day;return friendCheckMessage(p,day,t)}return null}
+function afterFriendOutingScript(p,outingDay,sentDay){
+ const voice=approvedPhoneLines[p];
+ const opening=voice?.friendOutingOpening?.[0]||memoryPhoneLines[p][0].replace('어제',sentDay-outingDay===1?'어제':'지난번');
+ const topics=p==='차유리'?yuriFriendTexts:friendCheckTexts[p];
+ // The first two everyday topics for each friend start with their own news.
+ const news=voice?.friendCheckReply?.[0]||topics[outingDay%2][0];
+ return [opening,'','좋았어요. 또 놀아요.',nextMeetReply(p,sentDay),'요즘 어떻게 지내요?',news];
+}
+function legacyAfterFriendOuting(p,m,script){
+ if(!m.contextKey?.startsWith('friend:after:')||script?.[1]!=='지난번처럼 편하게 시간 보내요.'||
+    script[4]!=='요즘 어떻게 지내요?'||script[5]!==friendshipVoices[p][3])return null;
+ const outingDay=Number(m.contextKey.split(':')[2]);
+ return Number.isInteger(outingDay)&&outingDay>0&&outingDay<m.day?afterFriendOutingScript(p,outingDay,m.day):null;
+}
+function friendPhone(p,day,t){
+ if(!friendAvailable(p))return null;
+ const r=friendshipRecord(p),z=socialRecord(p);
+ if(z.friendship<2||day-(r.lastMessage||0)<8)return null;
+ const last=r.outings.at(-1);
+ if(last&&day-last.day<=3&&day>last.day){
+  r.lastMessage=day;
+  return {contextKey:'friend:after:'+last.day,friendMessage:true,script:afterFriendOutingScript(p,last.day,day)};
+ }
+ if(day-(z.lastSeen||0)>=5){r.lastMessage=day;return friendCheckMessage(p,day,t)}
+ return null;
+}
 function friendControls(p,root){const v=initSim();if(!friendAvailable(p)||v.finished)return;const r=friendshipRecord(p),a=friendshipVoices[p],d=document.createElement('div');d.className='stat-card';const h=document.createElement('p');h.textContent=(r.bond?'절친':'우정 쌓기')+' · 친구 외출 '+r.outings.length+'회 · 고민 나눔 '+r.talks.length+'회';d.append(h);
  const b=document.createElement('button');b.textContent='친구로 외출 약속 잡기';
  const pick=bookingPicker(d,v.day+1,Math.min(364,v.day+14),day=>friendBookingSlots(p,day),

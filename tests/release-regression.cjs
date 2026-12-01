@@ -874,6 +874,63 @@ async function residentRoomPlay(browser,html){
  }finally{await context.close();}
 }
 
+function checkOutingResidents(api){
+ const v=api.v(),p='서이준';
+ const check=(ok,reason)=>{if(!ok)throw Error(reason)};
+ const labels=id=>[...document.querySelectorAll('#'+id+' button')];
+ const talk=id=>labels(id).find(b=>b.textContent===p+'에게 말 걸기');
+ function prepare(outing){
+  v.day=259;v.slot=1;v.activeEvent=null;
+  v.running={slot:1,plan:['휴식','자유외출','휴식','휴식'],notes:outing?[]:['낮 · 자유외출'],outing};
+  v.affection[p]=309;v.talkCount[p]=24;v.met[p]=true;
+  v.jaeheeIntro={day:2};v.crossPastSeen={[p]:true};api.socialRecord(p).contact=true;
+  v.storyProgress[p]={step:1,day:44};
+ }
+ function oldRoom(){
+  prepare(false);
+  v.activeEvent={place:'cafe',person:null,activity:null,jobEvent:null,day:259,
+   description:'카페 안에 커피 향이 퍼진다.\n\n지금은 특별히 말을 걸 만한 사람이 보이지 않는다.',expression:'neutral',answered:false};
+  api.renderChoiceEvent();
+ }
+ oldRoom();
+ const residents=api.availablePeople('cafe','noon');
+ check(residents.includes(p)&&residents.length>1,'카페 주민 목록');
+ check(residents.every(n=>labels('suggest').some(b=>b.textContent===n+'에게 말 걸기')),'기존 방문에서 모든 주민 표시');
+ check(!document.querySelector('#log').textContent.includes('사람이 보이지 않는다'),'빈 장소 지문');
+ const button=talk('suggest');button.click();
+ check(v.activeEvent.person===p&&v.activeEvent.personalStory?.title==='오래된 게임','기존 방문에서 이준 2화');
+ const started=v.activeEvent;button.click();check(v.activeEvent===started,'중복 클릭');
+ check(v.running.notes.length===1&&v.storyProgress[p].step===1,'시간·진행도 중복');
+ prepare(true);api.drawTown();
+ document.querySelector('[aria-label="오후 네 시 장소 선택"]').click();
+ check(residents.every(n=>labels('placeDetail').some(b=>b.textContent===n+'에게 말 걸기')),'지도 주민 선택');
+ talk('placeDetail').click();
+ check(v.activeEvent.personalStory?.title==='오래된 게임'&&!v.running.outing&&v.running.notes.length===1,'지도에서 직접 말 걸기');
+ prepare(true);api.visitPlace('cafe','정태오');
+ check(!v.activeEvent&&v.running.outing,'현장에 없는 주민');
+ prepare(false);
+ v.activeEvent={day:259,place:'pc',person:null,answered:false,description:api.arrivalText('pc',null)};
+ api.renderChoiceEvent();check(!labels('suggest').some(b=>b.textContent.endsWith('말 걸기')),'빈 장소');
+ oldRoom();v.running.plan[1]='아르바이트';api.renderChoiceEvent();
+ check(!talk('suggest'),'다른 일정');
+ oldRoom();return residents;
+}
+
+async function freeOutingResidentPlay(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage();
+ try{
+  await openHook(page,html,'__freeOuting',bindings+',availablePeople,arrivalText,drawTown,visitPlace,renderChoiceEvent');
+  await startNew(page,'김연화','__freeOuting');
+  await page.addScriptTag({content:checkOutingResidents.toString()});
+  await page.evaluate(()=>checkOutingResidents(window.__freeOuting));
+  await page.evaluate(()=>window.__freeOuting.save());
+  await page.reload();
+  await page.waitForFunction(()=>window.__freeOuting?.v()?.activeEvent?.day===259);
+  await clickChoice(page,'서이준에게 말 걸기');
+  assert.equal(await page.evaluate(()=>window.__freeOuting.v().activeEvent.personalStory?.title),'오래된 게임');
+ }finally{await ctx.close()}
+}
+
 async function outingContinuityPlay(browser,html){
  const context=await browser.newContext(),page=await context.newPage();
  try{
@@ -1507,7 +1564,7 @@ async function ijunWatchGiftPlay(browser,html){
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

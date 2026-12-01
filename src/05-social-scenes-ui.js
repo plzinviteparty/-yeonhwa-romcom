@@ -432,6 +432,8 @@ if((ev.dateEvent||ev.sharedLife)&&!ev.everydayBookingChecked&&vIsDating(p)){
  }
 }
 if(!p&&/^DAY \d+ 일정 결과/.test(ev.description)&&!ev.careAnswer)intro='';
+const nearby=emptyOutingResidents(ev);
+if(nearby.length)intro=arrivalText(ev.place,null,true);
 if(!ev.everydayArgument&&!ev.contactFollowup&&!ev.coupleIssue&&intro?.trim())add('이야기',intro);
 if(ev.weatherScene)add(p,ev.weatherScene.line);switchTab('story');
 if(ev.everydayArgument){renderEverydayArgument(ev);return}if(ev.doorVisit){renderDoorVisit(ev);return}if(ev.jihanScene){renderJihanScene(ev);return}if(ev.surpriseVisit){renderSurpriseVisit(ev);return}if(ev.anniversary){renderAnniversary(ev);return}if(ev.tripScene){renderTrip(ev);return}if(ev.sharedLife){renderSharedLife(ev);return}if(ev.nicknameScene){renderNickname(ev);return}if(ev.crushMeeting){renderCrushMeeting(ev);return}if(ev.friendCrush){renderFriendCrush(ev);return}if(ev.friendScene){renderFriendScene(ev);return}if(ev.npcLifeSupport){renderNpcLifeSupport(ev);return}if(ev.contactFollowup){renderContactFollowup(ev);return}if(ev.practiceScene){renderPracticeScene(ev);return}if(ev.programmingScene){renderProgrammingScene(ev);return}if(ev.assessmentMissed){add('시스템',ev.description);choiceButton('일정 계속하기',finishEvent);return}if(ev.professionStory){renderProfessionStory(ev);return}if(ev.volunteerEvent){renderVolunteer(ev);return}if(ev.professionEvent){renderProfession(ev);return}if(ev.developmentEvent){renderDevelopment(ev);return}if(ev.exMemory){renderExMemory(ev);return}if(ev.exBelonging){renderExBelonging(ev);return}if(ev.exAddress){renderExAddress(ev);return}if(ev.npcBreakup){renderNpcBreakup(ev);return}if(ev.exAfter){renderExAfter(ev);return}if(ev.exTalk){renderExTalk(ev);return}if(ev.multiDiscussion){renderMultiDiscussion(ev);return}if(ev.newConfession){renderNewConfession(ev);return}if(ev.breakup){renderBreakup(ev);return}if(ev.groupPartners){renderGroupDate(ev);return}if(ev.aftermath){renderAftermath(ev);return}if(ev.triangle&&!ev.dateEvent){if(renderTriangle(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.coupleIssue){renderCoupleIssue(ev);return}if(ev.coupleMorning){renderCoupleMorning(ev);return}if(ev.summerNight){renderSummerNight(ev);return}if(ev.speechOffer){renderSpeechOffer(ev);return}if(ev.flirtScene){renderFlirt(ev);return}if(ev.crossIntro){renderCrossIntro(ev);return}if(ev.jaeheeGift){renderJaeheeGift(ev);return}if(ev.jaeheeIntro){renderJaeheeIntro(ev);return}if(ev.conflictStage){renderConflict(ev);return}if(ev.christmasEvent){renderChristmas(ev);return}if(ev.attachment){renderAttachment(ev);return}if(ev.careerEvent){renderCareerEvent(ev);return}if(ev.birthdayParty){renderBirthdayParty(ev);return}if(ev.festival){renderFestival(ev);return}if(ev.reunion){if(renderReunion(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.dateEvent){showMatchingOnDate(ev);renderDateEvent(ev);return}if(ev.personalStory){renderPersonalStory(ev);return}if(ev.group){const g=ev.group;$('progress').textContent='함께하는 만남 · '+g.people.join(' · ');for(const [who,line] of g.lines)add(who,line);if(ev.answered){add(state.name,ev.selected,true);for(const [who,line] of ev.groupReply)add(who,line);for(const [who,d] of Object.entries(ev.groupDelta))if(d)add('시스템',who+' 호감도 '+(d>0?'+':'')+d);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,deltas] of g.options)choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.groupReply=reply;ev.groupDelta={};g.people.forEach((who,i)=>{const before=v.affection[who]||0;v.affection[who]=Math.max(0,Math.min(999,before+deltas[i]));ev.groupDelta[who]=v.affection[who]-before;v.talkCount[who]=(v.talkCount[who]||0)+1});writeJournal(g.people.join('·')+' · '+label);renderChoiceEvent();renderSim();save()});return}
@@ -442,7 +444,11 @@ if(ev.answered){if(!ev.weatherScene)voiceMoment(ev);if(!renderDailyAnswer(ev)){c
 }if(ev.leftEncounter){choiceButton('일정 계속하기',finishEvent);return}if(p&&renderPartnerComfort(ev,p))return;if(p&&renderAfterglowMeeting(ev,p))return;if(p&&renderRelationshipTouch(ev,p))return;if(p&&renderCoupleHabit(ev,p))return;if(p&&renderPlayfulCouple(ev,p))return;if(p)coupleHabitRecall(ev,p);if(p&&renderSensoryRomance(ev,p))return;if(p&&renderSpontaneousInvite(ev,p))return;if(p&&renderSpontaneousVisit(ev,p))return;if(p&&ev.farewell){if(renderFarewell(ev,p))return;choiceButton('일정 계속하기',finishEvent);return}if(p&&renderInvitation(ev,p))return;
 if(canReactToDeparture(ev)){departureTalkEvent=ev;choiceButton('오늘은 이만 가 볼게요.',()=>beginAbruptDeparture(ev,'오늘은 이만 가 볼게요.'))}
 choiceButton('일정 계속하기',finishEvent);return}
-if(!p){if(ev.careAnswer){add('이야기',ev.carePerson+'의 배려 덕분에 마음이 한결 편해졌다.')}else if(renderCare(ev))return;choiceButton('일정 계속하기',finishEvent);return}
+if(!p){if(ev.careAnswer){add('이야기',ev.carePerson+'의 배려 덕분에 마음이 한결 편해졌다.')}else if(renderCare(ev))return;
+ for(const resident of nearby)choiceButton(resident+'에게 말 걸기',()=>{
+  if(v.activeEvent===ev&&emptyOutingResidents(ev).includes(resident))approachResident(ev.place,resident);
+ },true);
+ choiceButton('일정 계속하기',finishEvent);return}
 if(!ev.weatherScene)voiceMoment(ev);
 if(canReactToDeparture(ev))departureTalkEvent=ev;
 const options=(ev.answered||ev.optionsVersion===49)&&ev.options?ev.options:(ev.optionsVersion=49,ev.socialAdded=false,ev.options=encounterOptions(ev));if(!ev.weatherScene&&!ev.jobEvent&&relationshipTier(p)>=2&&!ev.socialAdded){ev.socialAdded=true;ev.options=[...options.slice(0,-1),['앞으로도 편하게 지내는 친구가 되고 싶어요.','“'+personalSocialVoice[p][2]+'”',1,'friend'],['다음에는 둘이서 시간을 보내고 싶어요.',{'서이준':'“둘이요? …시간 맞춰 보죠.”','강도윤':'“좋죠. 저도 그러고 싶었어요.”','한시우':'“오, 저야 좋죠. 언제가 좋아요?”','정태오':'“좋습니다. 시간 맞춰 보겠습니다.”','백지한':'“그거 좋은데요? 기대할게요.”','임하나':'“저랑요? …좋아요.”','차유리':'“좋아요! 어디 갈지 생각해 봐요.”','오세린':'“좋아요. 여유 있을 때 만나요.”','유지안':'“좋죠! 둘이서 놀러 가요.”','공재희':'“웅ㅋㅋ 둘이 놀면 더 재밌겠죠?”'}[p],2,'interest'],options[options.length-1]]}
@@ -469,7 +475,34 @@ if(hasOpening&&!ev.moreTopics){
   choiceButton(label,()=>{if(ev.answered)return;if(beginAbruptDeparture(ev,label))return;ev.answered=true;ev.leftEncounter=true;ev.selected=label;ev.response='';ev.delta=0;writeJournal(p+' · '+label);save();renderChoiceEvent();renderSim()});
 }
 }
-function visitPlace(place){const v=initSim();if(!v.running||!v.running.outing||v.activeEvent){alert('자유외출 일정이 진행 중일 때 방문할 수 있어요.');return}v.running.outing=false;if(place==='arcade'&&v.slot>0&&!v.jaeheeIntro&&v.day>1){v.running.notes.push(dayLabels[v.slot]+' · 자유외출');v.activeEvent={place:'arcade',person:'공재희',description:'인형뽑기 기계 앞에 분홍색과 검은색 옷을 입은 여자가 서 있다. 발치에는 이미 인형 세 개가 놓여 있다.',jaeheeIntro:true,answered:false};save();renderChoiceEvent();return}const person=meetAt(place,['morning','noon','afternoon','evening'][v.slot]);v.running.notes.push(dayLabels[v.slot]+' · 자유외출');showEvent(place,arrivalText(place,person),person)}
+function freeOutingResidents(place){
+ const v=initSim();
+ return availablePeople(place,['morning','noon','afternoon','evening'][v.slot]);
+}
+function approachResident(place,person){
+ const v=initSim();
+ v.met[person]=true;
+ if(v.meetMiss)v.meetMiss[place]=0;
+ showEvent(place,arrivalText(place,person),person,null,null,true);
+}
+function emptyOutingResidents(ev){
+ const v=initSim(),run=v.running;
+ if(!run||run.outing||run.plan?.[run.slot]!=='자유외출'||ev.day!==v.day||ev.person||ev.activity||ev.jobEvent||ev.answered||ev.exMemory)return [];
+ // Older saves persist the ordinary arrival text and the consumed outing, with no event type.
+ if(ev.description!==arrivalText(ev.place,null))return [];
+ return freeOutingResidents(ev.place);
+}
+function visitPlace(place,resident){
+ const v=initSim();
+ if(!v.running||!v.running.outing||v.activeEvent){alert('자유외출 일정이 진행 중일 때 방문할 수 있어요.');return}
+ if(resident&&!freeOutingResidents(place).includes(resident))return;
+ v.running.outing=false;
+ if(place==='arcade'&&v.slot>0&&!v.jaeheeIntro&&v.day>1){v.running.notes.push(dayLabels[v.slot]+' · 자유외출');v.activeEvent={place:'arcade',person:'공재희',description:'인형뽑기 기계 앞에 분홍색과 검은색 옷을 입은 여자가 서 있다. 발치에는 이미 인형 세 개가 놓여 있다.',jaeheeIntro:true,answered:false};save();renderChoiceEvent();return}
+ v.running.notes.push(dayLabels[v.slot]+' · 자유외출');
+ if(resident){approachResident(place,resident);return}
+ const person=meetAt(place,['morning','noon','afternoon','evening'][v.slot]);
+ showEvent(place,arrivalText(place,person),person);
+}
 function leaveBook(){const v=initSim();return v.leaveDays||(v.leaveDays={})}
 function dateBook(){const v=initSim();return v.datePlans||(v.datePlans={})}
 function unresolvedOutingConflict(p){return ['pending','ready'].includes(initSim().conflicts?.[p]?.status)}

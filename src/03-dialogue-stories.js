@@ -712,10 +712,10 @@ function finishEvent(){const v=initSim(),ev=v.activeEvent;if(!ev)return;
   const record=socialRecord(ev.person).doorVisits;
   if(record&&record.last===ev.day)record.outcome=ev.doorVisit.outcome;
   v.activeEvent=null;
-  if(v.running){v.running.slot=Math.min(4,v.running.slot+1);save();advanceDay()}else{save();switchTab('life');renderSim();syncSchedule()}
+  if(v.running){v.running.slot=ev.doorwayKiss?.ending==='stay'?4:Math.min(4,v.running.slot+1);save();advanceDay()}else{save();switchTab('life');renderSim();syncSchedule()}
   return;
  }
- if((ev.tripScene||ev.alleyDate?.walking||ev.coupleChapter?.night?.ending==='stay'||ev.homeEvening?.choice==='stay'||ev.homeEvening?.intimacy?.ending==='stay'||ev.sharedLife?.intimacy?.ending==='stay'||ev.overnight?.intimacy?.ending==='stay'||ev.sharedLife?.evening==='overnight'||ev.overnight?.answer===1)&&v.running){
+ if((ev.doorwayKiss?.ending==='stay'||ev.tripScene||ev.alleyDate?.walking||ev.coupleChapter?.night?.ending==='stay'||ev.homeEvening?.choice==='stay'||ev.homeEvening?.intimacy?.ending==='stay'||ev.sharedLife?.intimacy?.ending==='stay'||ev.overnight?.intimacy?.ending==='stay'||ev.sharedLife?.evening==='overnight'||ev.overnight?.answer===1)&&v.running){
  v.activeEvent=null;
  v.running.slot=4;
  save();

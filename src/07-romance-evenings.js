@@ -2670,7 +2670,13 @@ function renderIjunCoop(ev,p){
 }
 function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev.homeScene===undefined){
  ev.chapterOffered=chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0;
- ev.homeScene=homeDateSceneNumber(p,ev.day??v.day);save()}
+ ev.homeScene=homeDateSceneNumber(p,ev.day??v.day);
+ if(!ev.chapterOffered){
+  const host=ev.homeScene===3?'npc':'player';
+  ev.doorwayKiss=planDoorwayKiss(ev,p,'home',host,ev.doorwayGap||0,!!f.seen.home3&&ev.homeScene>=4);
+  if(ev.doorwayKiss?.host==='npc'&&ev.homeScene!==3){ev.homeScene=3;storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);}
+ }
+ save()}
  if(ev.homeScene!==3&&(ev.pairItemQuestion||!ev.answered&&!ev.coupleChapter)&&renderPairItemQuestion(ev,p))return;
  if(ev.chapterOffered&&!ev.answered&&(ev.coupleChapter||chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0)){
   const host=ev.homeScene===3?'npc':'player';
@@ -2693,6 +2699,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  if(renderDateSpark(ev,'홈데이트',[p],!ev.answered))return;
  add('이야기',a[1]);add(p,a[2]);if(ev.answered){add(state.name,ev.selected,true);if(ev.homeTouchText)add('이야기',ev.homeTouchText);if(ev.response)add(p,ev.response);
  if(renderIjunCoop(ev,p))return;
+ if(ev.doorwayKiss&&ev.selected===a[3]&&renderDoorwayKiss(ev,p))return;
  if(a[5]&&ev.selected===a[6]&&!romanceBonusFields.some(key=>ev[key])){choiceButton('일정 계속하기',finishEvent);return}
  if((ev.selected===a[3]||ev.homeScene===3)&&!ev.overnight&&!ev.homeEvening?.intimacy?.kiss&&renderHomeExtension(ev,p))return;
  if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');

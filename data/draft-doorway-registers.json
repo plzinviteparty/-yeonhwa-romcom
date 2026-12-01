@@ -1,0 +1,1015 @@
+{
+  "status": "draft_not_active",
+  "source": "data/approved-doorway-kiss.json",
+  "note": "원문 승인 후 새로 작성한 존댓말 어미 변환 초안. 화자별 독립 적용 예정. 사용자가 승인하기 전에는 이벤트에서 출력하지 않는다.",
+  "entries": [
+    {
+      "npc": "서이준",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "…… 오늘은 좀 더 있다 가면 안 돼?",
+          "polite": "…… 오늘은 좀 더 있다 가면 안 돼요?"
+        },
+        {
+          "index": 2,
+          "speaker": "player",
+          "original": "앗.",
+          "polite": "앗."
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "조심, 윽.",
+          "polite": "조심, 윽."
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "괜찮아?",
+          "polite": "괜찮아요?"
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "어. 괜찮…… 아, 웃지 마.",
+          "polite": "네. 괜찮…… 아, 웃지 마요."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "…… 이쪽에도.",
+          "polite": "…… 이쪽에도."
+        }
+      ]
+    },
+    {
+      "npc": "서이준",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "보고 싶었어.",
+          "polite": "보고 싶었어요."
+        },
+        {
+          "index": 2,
+          "speaker": "player",
+          "original": "이준아, 가방…….",
+          "polite": "이준 씨, 가방……."
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "아.",
+          "polite": "아."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "윽. 조심해.",
+          "polite": "윽. 조심해요."
+        },
+        {
+          "index": 8,
+          "speaker": "player",
+          "original": "…… 오늘은 안경도 안 쓰고 왔네?",
+          "polite": "…… 오늘은 안경도 안 쓰고 왔네요?"
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "응. 너랑 있을 때는 좀 걸리적거리더라.",
+          "polite": "네. 같이 있을 때는 좀 걸리적거리더라고요."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "오늘 오래 같이 있고 싶어서.",
+          "polite": "오늘 오래 같이 있고 싶어서요."
+        }
+      ]
+    },
+    {
+      "npc": "강도윤",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "보고 싶어서 왔어요. 들어가도 돼?",
+          "polite": "보고 싶어서 왔어요. 들어가도 돼요?"
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "윽.",
+          "polite": "윽."
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "아, 어떡해.",
+          "polite": "아, 어떡해."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "하하, 잠깐만. 내가 주울게.",
+          "polite": "하하, 잠깐만요. 제가 주울게요."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "…… 아~ 정말. 오늘 멋있게 보이기는 글렀네.",
+          "polite": "…… 아~ 정말. 오늘 멋있게 보이기는 글렀네요."
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "한 번만 더.",
+          "polite": "한 번만 더요."
+        }
+      ]
+    },
+    {
+      "npc": "강도윤",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "이리 좀 와 봐.",
+          "polite": "이리 좀 와 봐요."
+        },
+        {
+          "index": 2,
+          "speaker": "player",
+          "original": "오늘따라 왜 그래?",
+          "polite": "오늘따라 왜 그래요?"
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "그러게. 아까부터 계속 안고 싶더라.",
+          "polite": "그러게요. 아까부터 계속 안고 싶더라고요."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "윽.",
+          "polite": "윽."
+        },
+        {
+          "index": 6,
+          "speaker": "player",
+          "original": "도윤아, 괜찮아?",
+          "polite": "도윤 씨, 괜찮아요?"
+        },
+        {
+          "index": 7,
+          "speaker": "npc",
+          "original": "응. 괜찮아.",
+          "polite": "네. 괜찮아요."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "…… 아~ 정말.",
+          "polite": "…… 아~ 정말."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "오늘은 보내기 싫은데.",
+          "polite": "오늘은 보내기 싫은데요."
+        }
+      ]
+    },
+    {
+      "npc": "한시우",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "짜잔. 나 왔어!",
+          "polite": "짜잔. 저 왔어요!"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "악!",
+          "polite": "악!"
+        },
+        {
+          "index": 4,
+          "speaker": "npc",
+          "original": "아, 코…… 잠깐만.",
+          "polite": "아, 코…… 잠깐만요."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "아니이. 나 나름 멋있게 등장한 건데.",
+          "polite": "아니이. 저 나름 멋있게 등장한 건데요."
+        },
+        {
+          "index": 7,
+          "speaker": "player",
+          "original": "다시 해 봐.",
+          "polite": "다시 해 봐요."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "…… 진짜?",
+          "polite": "…… 진짜요?"
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "아, 좋다. 또 해도 돼?",
+          "polite": "아, 좋다. 또 해도 돼요?"
+        }
+      ]
+    },
+    {
+      "npc": "한시우",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "나 오늘 너랑 좀 더 있고 싶은데.",
+          "polite": "저 오늘 좀 더 같이 있고 싶은데요."
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "얼마나 더?",
+          "polite": "얼마나 더요?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "내일 아침까지?",
+          "polite": "내일 아침까지요?"
+        },
+        {
+          "index": 4,
+          "speaker": "npc",
+          "original": "윽, 잠깐.",
+          "polite": "윽, 잠깐."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "아, 진짜…….",
+          "polite": "아, 진짜……."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "오늘 나 엄청 보고 싶었거든.",
+          "polite": "오늘 저 엄청 보고 싶었거든요."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "…… 나 오늘 여기 있으면 안 돼?",
+          "polite": "…… 저 오늘 여기 있으면 안 돼요?"
+        }
+      ]
+    },
+    {
+      "npc": "정태오",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "…… 조금만 더 있다 가면 안 되나.",
+          "polite": "…… 조금만 더 있다 가면 안 되겠습니까."
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "얼마나?",
+          "polite": "얼마나요?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "그게…….",
+          "polite": "그게……."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "윽.",
+          "polite": "윽."
+        },
+        {
+          "index": 6,
+          "speaker": "player",
+          "original": "괜찮아?",
+          "polite": "괜찮아요?"
+        },
+        {
+          "index": 7,
+          "speaker": "npc",
+          "original": "문제없어.",
+          "polite": "문제없습니다."
+        },
+        {
+          "index": 8,
+          "speaker": "player",
+          "original": "무슨 현장 보고 하는 것 같아.",
+          "polite": "무슨 현장 보고 하는 것 같아요."
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "…… 놀리지 마.",
+          "polite": "…… 놀리지 마십시오."
+        },
+        {
+          "index": 12,
+          "speaker": "npc",
+          "original": "한 번만 더 해도 되나.",
+          "polite": "한 번만 더 해도 되겠습니까."
+        }
+      ]
+    },
+    {
+      "npc": "정태오",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "보고 싶어서 왔어.",
+          "polite": "보고 싶어서 왔습니다."
+        },
+        {
+          "index": 3,
+          "speaker": "player",
+          "original": "읏,",
+          "polite": "읏,"
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "태오야…….",
+          "polite": "태오 씨……."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "응.",
+          "polite": "예."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "…… 많이 보고 싶었어.",
+          "polite": "…… 많이 보고 싶었습니다."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "오늘 같이 있어도 되나.",
+          "polite": "오늘 같이 있어도 되겠습니까."
+        }
+      ]
+    },
+    {
+      "npc": "백지한",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "보고 싶었어.",
+          "polite": "보고 싶었어요."
+        },
+        {
+          "index": 2,
+          "speaker": "player",
+          "original": "잠깐, 문, 문 안 닫았어.",
+          "polite": "잠깐, 문, 문 안 닫았어요."
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "아, 씨. 잠깐만.",
+          "polite": "아, 씨. 잠깐만요."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "윽.",
+          "polite": "윽."
+        },
+        {
+          "index": 8,
+          "speaker": "player",
+          "original": "괜찮아?",
+          "polite": "괜찮아요?"
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "어, 어. 괜찮아.",
+          "polite": "네, 네. 괜찮아요."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "하하. 나 오늘 왜 이러냐.",
+          "polite": "하하. 저 오늘 왜 이러죠."
+        },
+        {
+          "index": 13,
+          "speaker": "npc",
+          "original": "…… 다시 해도 되지?",
+          "polite": "…… 다시 해도 되죠?"
+        }
+      ]
+    },
+    {
+      "npc": "백지한",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "벌써 가려고?",
+          "polite": "벌써 가려고요?"
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "아쉽게 왜 그래.",
+          "polite": "아쉽게 왜 그래요."
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "그럼 조금만 더 있다 가든가.",
+          "polite": "그럼 조금만 더 있다 가요."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "아, 잠깐…….",
+          "polite": "아, 잠깐……."
+        },
+        {
+          "index": 7,
+          "speaker": "npc",
+          "original": "너도 참…….",
+          "polite": "참……."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "오늘따라 보내기가 싫네.",
+          "polite": "오늘따라 보내기가 싫네요."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "그냥 자고 가지 그래.",
+          "polite": "그냥 자고 가지 그래요."
+        }
+      ]
+    },
+    {
+      "npc": "임하나",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "…… 있잖아,",
+          "polite": "…… 있잖아요,"
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "응?",
+          "polite": "네?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "잠깐만 눈 감아 봐.",
+          "polite": "잠깐만 눈 감아 봐요."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "앗!",
+          "polite": "앗!"
+        },
+        {
+          "index": 6,
+          "speaker": "player",
+          "original": "괜찮아?",
+          "polite": "괜찮아요?"
+        },
+        {
+          "index": 7,
+          "speaker": "npc",
+          "original": "으, 응. 괜찮아.",
+          "polite": "으, 네. 괜찮아요."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "나도 좀 멋있게 해 보고 싶었는데…….",
+          "polite": "저도 좀 멋있게 해 보고 싶었는데……."
+        },
+        {
+          "index": 11,
+          "speaker": "player",
+          "original": "귀여운데?",
+          "polite": "귀여운데요?"
+        },
+        {
+          "index": 12,
+          "speaker": "npc",
+          "original": "아아, 하지 마아…….",
+          "polite": "아아, 하지 마요……."
+        }
+      ]
+    },
+    {
+      "npc": "임하나",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "보고 싶었어.",
+          "polite": "보고 싶었어요."
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "앗, 잠깐…….",
+          "polite": "앗, 잠깐……."
+        },
+        {
+          "index": 4,
+          "speaker": "npc",
+          "original": "…… 있잖아,",
+          "polite": "…… 있잖아요,"
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "응.",
+          "polite": "네."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "오늘은 나 좀 많이 안아 줘.",
+          "polite": "오늘은 저 좀 많이 안아 줘요."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "…… 오늘 자고 가도 돼?",
+          "polite": "…… 오늘 자고 가도 돼요?"
+        }
+      ]
+    },
+    {
+      "npc": "차유리",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "어머, 벌써 갈 시간이야?",
+          "polite": "어머, 벌써 갈 시간이에요?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "가기 전에 뽀뽀 한 번만 해 주면 안 돼?",
+          "polite": "가기 전에 뽀뽀 한 번만 해 주면 안 돼요?"
+        },
+        {
+          "index": 4,
+          "speaker": "npc",
+          "original": "앗, 잠깐.",
+          "polite": "앗, 잠깐."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "어머, 얘가 왜 이래.",
+          "polite": "어머, 얘가 왜 이래."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "나름 분위기 잡아 본 건데. 못 본 걸로 해 줄래?",
+          "polite": "나름 분위기 잡아 본 건데. 못 본 걸로 해 줄래요?"
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "어머…….",
+          "polite": "어머……."
+        },
+        {
+          "index": 12,
+          "speaker": "npc",
+          "original": "반대쪽도 해 줘.",
+          "polite": "반대쪽도 해 줘요."
+        }
+      ]
+    },
+    {
+      "npc": "차유리",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "얼굴 좀 보자. 이게 며칠 만이야.",
+          "polite": "얼굴 좀 봐요. 이게 며칠 만이에요."
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "아, 정말…….",
+          "polite": "아, 정말……."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "오늘은 좀 오래 있어도 되지?",
+          "polite": "오늘은 좀 오래 있어도 되죠?"
+        },
+        {
+          "index": 6,
+          "speaker": "player",
+          "original": "얼마든지.",
+          "polite": "얼마든지요."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "오늘은 일도 안 가져왔어.",
+          "polite": "오늘은 일도 안 가져왔어요."
+        },
+        {
+          "index": 10,
+          "speaker": "player",
+          "original": "정말?",
+          "polite": "정말요?"
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "응. 온종일 너랑 놀려고.",
+          "polite": "네. 온종일 같이 놀려고요."
+        },
+        {
+          "index": 13,
+          "speaker": "npc",
+          "original": "내일 아침도 같이 먹을까?",
+          "polite": "내일 아침도 같이 먹을까요?"
+        }
+      ]
+    },
+    {
+      "npc": "오세린",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "으음, 얼굴 보니까 좋다.",
+          "polite": "으음, 얼굴 보니까 좋네요."
+        },
+        {
+          "index": 3,
+          "speaker": "npc",
+          "original": "앗!",
+          "polite": "앗!"
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "괜찮아?",
+          "polite": "괜찮아요?"
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "응, 응. 으음…… 조금 창피한데.",
+          "polite": "네, 네. 으음…… 조금 창피한데요."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "잠깐만. 신발부터 벗고.",
+          "polite": "잠깐만요. 신발부터 벗고."
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "자, 이제 다시 안아 줘.",
+          "polite": "자, 이제 다시 안아 줘요."
+        }
+      ]
+    },
+    {
+      "npc": "오세린",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "오늘따라 자꾸 네 옆에 있고 싶네.",
+          "polite": "오늘따라 자꾸 옆에 있고 싶네요."
+        },
+        {
+          "index": 3,
+          "speaker": "player",
+          "original": "앗, 저거…….",
+          "polite": "앗, 저거……."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "이따 치우자.",
+          "polite": "이따 치워요."
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "으음. 아무래도 오늘은 혼자 자기 싫은데.",
+          "polite": "으음. 아무래도 오늘은 혼자 자기 싫은데요."
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "같이 있을래?",
+          "polite": "같이 있을래요?"
+        }
+      ]
+    },
+    {
+      "npc": "유지안",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "보고 싶었어!",
+          "polite": "보고 싶었어요!"
+        },
+        {
+          "index": 3,
+          "speaker": "player",
+          "original": "악!",
+          "polite": "악!"
+        },
+        {
+          "index": 4,
+          "speaker": "npc",
+          "original": "어어, 미안!",
+          "polite": "어어, 미안해요!"
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "아야!",
+          "polite": "아야!"
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "아, 나 진짜 왜 이렇게 정신이 없지?",
+          "polite": "아, 저 진짜 왜 이렇게 정신이 없죠?"
+        },
+        {
+          "index": 9,
+          "speaker": "player",
+          "original": "그렇게 보고 싶었어?",
+          "polite": "그렇게 보고 싶었어요?"
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "어! 엄청!",
+          "polite": "네! 엄청!"
+        },
+        {
+          "index": 12,
+          "speaker": "npc",
+          "original": "…… 한 번 더!",
+          "polite": "…… 한 번 더요!"
+        }
+      ]
+    },
+    {
+      "npc": "유지안",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "이리 와 봐. 안아 줄게.",
+          "polite": "이리 와 봐요. 안아 줄게요."
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "지안이가 안기고 싶은 거 아니고?",
+          "polite": "지안 씨가 안기고 싶은 거 아니고요?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "들켰네.",
+          "polite": "들켰네요."
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "앗, 우산…….",
+          "polite": "앗, 우산……."
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "내가 이따 정리할게.",
+          "polite": "제가 이따 정리할게요."
+        },
+        {
+          "index": 9,
+          "speaker": "npc",
+          "original": "나 너 이렇게 좋아해도 되나?",
+          "polite": "저 이렇게 좋아해도 되나요?"
+        },
+        {
+          "index": 10,
+          "speaker": "player",
+          "original": "안 될 건 또 뭐야.",
+          "polite": "안 될 건 또 뭐예요."
+        },
+        {
+          "index": 11,
+          "speaker": "npc",
+          "original": "그치?",
+          "polite": "그쵸?"
+        },
+        {
+          "index": 13,
+          "speaker": "npc",
+          "original": "오늘 같이 자자. 내일 눈 뜨자마자 네 얼굴 보고 싶어.",
+          "polite": "오늘 같이 자요. 내일 눈 뜨자마자 얼굴 보고 싶어요."
+        }
+      ]
+    },
+    {
+      "npc": "공재희",
+      "phase": "early",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "진짜 가? 진짜아?",
+          "polite": "진짜 가요? 진짜아?"
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "왜, 가지 마?",
+          "polite": "왜, 가지 마요?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "웅. 가지 마.",
+          "polite": "웅. 가지 마요."
+        },
+        {
+          "index": 4,
+          "speaker": "npc",
+          "original": "아악, 내 폰!",
+          "polite": "아악, 내 폰!"
+        },
+        {
+          "index": 5,
+          "speaker": "player",
+          "original": "주워야지!",
+          "polite": "주워야죠!"
+        },
+        {
+          "index": 6,
+          "speaker": "npc",
+          "original": "이따가아!",
+          "polite": "이따가아!"
+        },
+        {
+          "index": 8,
+          "speaker": "npc",
+          "original": "아야!",
+          "polite": "아야!"
+        },
+        {
+          "index": 9,
+          "speaker": "player",
+          "original": "푸하하!",
+          "polite": "푸하하!"
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "아, 웃지 말라구!",
+          "polite": "아, 웃지 마요!"
+        },
+        {
+          "index": 12,
+          "speaker": "npc",
+          "original": "…… 한 번으로 될 것 같아?",
+          "polite": "…… 한 번으로 될 것 같아요?"
+        }
+      ]
+    },
+    {
+      "npc": "공재희",
+      "phase": "later",
+      "lines": [
+        {
+          "index": 0,
+          "speaker": "npc",
+          "original": "나 보고 싶었지?",
+          "polite": "나 보고 싶었죠?"
+        },
+        {
+          "index": 1,
+          "speaker": "player",
+          "original": "웬일이야?",
+          "polite": "웬일이에요?"
+        },
+        {
+          "index": 2,
+          "speaker": "npc",
+          "original": "보고 싶어서 왔지이.",
+          "polite": "보고 싶어서 왔죠오."
+        },
+        {
+          "index": 5,
+          "speaker": "npc",
+          "original": "읏, 아, 잠깐…….",
+          "polite": "읏, 아, 잠깐……."
+        },
+        {
+          "index": 7,
+          "speaker": "npc",
+          "original": "아, 진짜. 며칠을 못 본 거야.",
+          "polite": "아, 진짜. 며칠을 못 본 거예요."
+        },
+        {
+          "index": 9,
+          "speaker": "player",
+          "original": "…… 많이 보고 싶었어?",
+          "polite": "…… 많이 보고 싶었어요?"
+        },
+        {
+          "index": 10,
+          "speaker": "npc",
+          "original": "웅.",
+          "polite": "웅."
+        },
+        {
+          "index": 12,
+          "speaker": "npc",
+          "original": "그러니까 오늘은 나만 예뻐해 줘.",
+          "polite": "그러니까 오늘은 나만 예뻐해 줘요."
+        },
+        {
+          "index": 14,
+          "speaker": "npc",
+          "original": "나 자고 갈래.",
+          "polite": "나 자고 갈래요."
+        }
+      ]
+    }
+  ]
+}

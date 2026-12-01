@@ -37,3 +37,5 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - Monthly planner: 10-monthly-planner.js calendar, copy/lock, autofill, NPC recommendations; 10-save-speech-startup.js sync/editor; 09-seasonal-schedule.js records completed plans and preselects suggested map place. Optional plannerLockedDays/plannerPlanHistory/plannerOutings fields, existing weekPlans. tests/release-regression.cjs monthlyPlannerPlay.
 
 - Household shop: src/01-archive-core-life.js householdShopLocked, householdBuy, householdPanel. Purchases and display toggles are time-free during live schedules; tests/release-regression.cjs householdShoppingPlay.
+
+- Doorway kiss: src/07-doorway-kiss.js doorwayKissScenes, planDoorwayKiss, renderDoorwayKiss, doorwayCanStay, recordDoorwayKiss; src/07-romance-evenings.js renderHomeDate; src/09-seasonal-schedule.js startDoorVisit/renderDoorVisit/date creation/albumCapture/albumCatalogue; src/03-dialogue-stories.js finishEvent. Approved original data/approved-doorway-kiss.json; draft polite variants data/draft-doorway-registers.json (not active). Only actual accepted kiss creates memory/album; no old save backfill.

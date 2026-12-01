@@ -5232,7 +5232,7 @@ function revisedStoryRows(ev,s,rows){
   if(s.id==='06-07'&&line.includes('그냥 지나가면서 한 말인데')&&initSim().storyChoices?.['06-02']!=='B')line='이번에는 꼭 보고 오려고요.';
   if(s.id==='10-10'&&line.includes('키링을 보여 주었다'))line=line; // preserve original gift; no additional inventory item
   const formatted=revisedStorySpeech(ev,who,line,revisedStoryFixed(s,i,rows));
-  add(who==='플레이어'?state.name:who,formatted,who==='플레이어',false,undefined,true);
+  add(who==='플레이어'?state.name:who,formatted,who==='플레이어',false,undefined,true).storySource=rows[i];
  }
 }
 function revisedStoryDelta(s,c,index,old){
@@ -8150,7 +8150,7 @@ if((ev.dateEvent||ev.sharedLife)&&!ev.everydayBookingChecked&&vIsDating(p)){
 if(!p&&/^DAY \d+ 일정 결과/.test(ev.description)&&!ev.careAnswer)intro='';
 const nearby=emptyOutingResidents(ev);
 if(nearby.length)intro=arrivalText(ev.place,null,true);
-if(!ev.everydayArgument&&!ev.contactFollowup&&!ev.coupleIssue&&intro?.trim())add('이야기',intro);
+if(!ev.everydayArgument&&!ev.contactFollowup&&!ev.coupleIssue&&intro?.trim())add('이야기',intro).storySource=ev.personalStory||ev;
 if(ev.weatherScene)add(p,ev.weatherScene.line);switchTab('story');
 if(ev.everydayArgument){renderEverydayArgument(ev);return}if(ev.doorVisit){renderDoorVisit(ev);return}if(ev.jihanScene){renderJihanScene(ev);return}if(ev.surpriseVisit){renderSurpriseVisit(ev);return}if(ev.anniversary){renderAnniversary(ev);return}if(ev.tripScene){renderTrip(ev);return}if(ev.sharedLife){renderSharedLife(ev);return}if(ev.nicknameScene){renderNickname(ev);return}if(ev.crushMeeting){renderCrushMeeting(ev);return}if(ev.friendCrush){renderFriendCrush(ev);return}if(ev.friendScene){renderFriendScene(ev);return}if(ev.npcLifeSupport){renderNpcLifeSupport(ev);return}if(ev.contactFollowup){renderContactFollowup(ev);return}if(ev.practiceScene){renderPracticeScene(ev);return}if(ev.programmingScene){renderProgrammingScene(ev);return}if(ev.assessmentMissed){add('시스템',ev.description);choiceButton('일정 계속하기',finishEvent);return}if(ev.professionStory){renderProfessionStory(ev);return}if(ev.volunteerEvent){renderVolunteer(ev);return}if(ev.professionEvent){renderProfession(ev);return}if(ev.developmentEvent){renderDevelopment(ev);return}if(ev.exMemory){renderExMemory(ev);return}if(ev.exBelonging){renderExBelonging(ev);return}if(ev.exAddress){renderExAddress(ev);return}if(ev.npcBreakup){renderNpcBreakup(ev);return}if(ev.exAfter){renderExAfter(ev);return}if(ev.exTalk){renderExTalk(ev);return}if(ev.multiDiscussion){renderMultiDiscussion(ev);return}if(ev.newConfession){renderNewConfession(ev);return}if(ev.breakup){renderBreakup(ev);return}if(ev.groupPartners){renderGroupDate(ev);return}if(ev.aftermath){renderAftermath(ev);return}if(ev.triangle&&!ev.dateEvent){if(renderTriangle(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.coupleIssue){renderCoupleIssue(ev);return}if(ev.coupleMorning){renderCoupleMorning(ev);return}if(ev.summerNight){renderSummerNight(ev);return}if(ev.speechOffer){renderSpeechOffer(ev);return}if(ev.flirtScene){renderFlirt(ev);return}if(ev.crossIntro){renderCrossIntro(ev);return}if(ev.jaeheeGift){renderJaeheeGift(ev);return}if(ev.jaeheeIntro){renderJaeheeIntro(ev);return}if(ev.conflictStage){renderConflict(ev);return}if(ev.christmasEvent){renderChristmas(ev);return}if(ev.attachment){renderAttachment(ev);return}if(ev.careerEvent){renderCareerEvent(ev);return}if(ev.birthdayParty){renderBirthdayParty(ev);return}if(ev.festival){renderFestival(ev);return}if(ev.reunion){if(renderReunion(ev))return;choiceButton('일정 계속하기',finishEvent);return}if(ev.dateEvent){showMatchingOnDate(ev);renderDateEvent(ev);return}if(ev.personalStory){renderPersonalStory(ev);return}if(ev.group){const g=ev.group;$('progress').textContent='함께하는 만남 · '+g.people.join(' · ');for(const [who,line] of g.lines)add(who,line);if(ev.answered){add(state.name,ev.selected,true);for(const [who,line] of ev.groupReply)add(who,line);for(const [who,d] of Object.entries(ev.groupDelta))if(d)add('시스템',who+' 호감도 '+(d>0?'+':'')+d);choiceButton('일정 계속하기',finishEvent);return}for(const [label,reply,deltas] of g.options)choiceButton(label,()=>{if(ev.answered)return;ev.answered=true;ev.selected=label;ev.groupReply=reply;ev.groupDelta={};g.people.forEach((who,i)=>{const before=v.affection[who]||0;v.affection[who]=Math.max(0,Math.min(999,before+deltas[i]));ev.groupDelta[who]=v.affection[who]-before;v.talkCount[who]=(v.talkCount[who]||0)+1});writeJournal(g.people.join('·')+' · '+label);renderChoiceEvent();renderSim();save()});return}
 if(ev.abruptDeparture){renderAbruptDeparture(ev);return}
@@ -16201,7 +16201,7 @@ if(!ev.voiceMoment){const stage=relationshipVoiceStage(p);if(!['normal','friend'
  const daily=approvedDailyBeat(ev);
  if(daily){
   if(daily.beforeOpening)add('이야기',daily.beforeOpening,false,false,undefined,true);
-  add(p,dailySpeech(ev,'npc',daily.opening,'before'),false,false,'기본',true);
+  add(p,dailySpeech(ev,'npc',daily.opening,'before'),false,false,'기본',true).storySource=daily.opening;
   if(daily.afterOpening)add('이야기',daily.afterOpening,false,false,undefined,true);
   return;
  }
@@ -16213,7 +16213,7 @@ if(!ev.voiceMoment){const stage=relationshipVoiceStage(p);if(!['normal','friend'
    if(closerAnswers[0].slice(2).includes(ev.response)){ev.response=detail;save()}
   }else line=detail;
  }
- add(p,meetingCall(p,ev,'npc',line),false,false,'기본')}
+ add(p,meetingCall(p,ev,'npc',line),false,false,'기본').storySource=line}
 function nicknameReady(p){const v=initSim(),a=memoryFor(p).address;return vIsDating(p)&&v.day-coupleRecord(p).since>=10&&!coupleIssueRecord(p).active&&!a.nicknameOffered&&!a.npcToPlayer}
 function nicknameGate(){const v=initSim();if(v.day>=365||[299,300].includes(v.day))return false;const p=lovers().find(nicknameReady);if(!p)return false;v.activeEvent={person:p,place:'home',day:v.day,description:'연인이 둘만의 호칭에 관한 이야기를 꺼냈다.',nicknameScene:{}};v.weekEnd=null;save();renderChoiceEvent();return true}
 function renderNickname(ev){const p=ev.person,o=ev.nicknameScene,a=memoryFor(p).address;$('progress').textContent='둘만의 호칭';add(p,relationshipVoices[p][10]);if(o.answer){add(state.name,o.answer,true);add(p,o.reply);choiceButton('일정 계속하기',finishEvent);return}const input=document.createElement('input');input.placeholder='원하는 애칭 (선택)';$('suggest').append(input);for(const [label,k] of [['이름으로 불러 줘요.',1],['내가 정한 애칭으로 불러 줘요.',2],['지금 호칭이 좋아요.',3]])choiceButton(label,()=>{if(o.answer)return;const chosen=k===2?input.value.trim().slice(0,20):k===1?state.name:'';if(k===2&&!chosen)return;stampPhoneSpeech();if(chosen){const history=a.npcCallChanges||(a.npcCallChanges=[]);if(history.at(-1)?.day!==initSim().day)history.push({day:initSim().day,before:a.npcToPlayer||''});a.npcToPlayer=chosen;}a.nicknameOffered=initSim().day;o.answer=label;o.reply=chosen?spokenCall(p,'npc',initSim().day,relationshipVoice(p,'early')):npcVoice[p][0];remember(p,'nickname:agreement',chosen||'기존 호칭 유지');save();renderChoiceEvent();renderSim()})}
@@ -18395,6 +18395,14 @@ function nextStoryLine(line){
  return next;
 }
 
+function sameStoryLine(a,b){
+ if(a===b)return true;
+ if(a.dataset.voice!==b.dataset.voice)return false;
+ if(a.textContent===b.textContent)return true;
+ return a.storySource!==undefined&&a.storySource===b.storySource&&
+  a.querySelector('strong')?.textContent===b.querySelector('strong')?.textContent;
+}
+
 function renderStoryPlayback(){
  $('storyLocation').textContent=$('where').textContent;
  const current=$('currentLine');
@@ -18408,11 +18416,13 @@ function renderStoryPlayback(){
   const previous=storyPlaybackLines.indexOf(visibleStoryLine);
   let common=0;
   while(common<lines.length&&common<storyPlaybackLines.length&&
-        lines[common].dataset.voice===storyPlaybackLines[common].dataset.voice&&
-        lines[common].textContent===storyPlaybackLines[common].textContent)common++;
+        sameStoryLine(lines[common],storyPlaybackLines[common]))common++;
   const appended=common===storyPlaybackLines.length&&lines.length>common;
   const index=appended&&previous===common-1?common:Math.max(0,Math.min(previous,common,lines.length-1));
   visibleStoryLine=lines[index]||null;
+ }else if(lines.length>storyPlaybackLines.length&&visibleStoryLine===storyPlaybackLines.at(-1)&&
+          lines[storyPlaybackLines.length-1]===visibleStoryLine){
+  visibleStoryLine=nextStoryLine(visibleStoryLine);
  }
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
@@ -18483,7 +18493,7 @@ $('storyLogOpen').addEventListener('click',()=>{
  storyLog.scrollTop=storyLog.scrollHeight;
 });
 function add(who,text,me=false,typed=false,expression,prepared=false){
- const ev=state?.sim?.activeEvent,log=$('log');
+ const ev=state?.sim?.activeEvent,log=$('log'),source=text;
  if(!prepared)text=storyLine(who,text,me,typed,ev);
  else if(!typed&&(me||people.includes(who))){
   text=restoreClippedNounAnswers(text);
@@ -18491,6 +18501,7 @@ function add(who,text,me=false,typed=false,expression,prepared=false){
  }
  const npc=!me&&people.includes(who);
  const el=document.createElement('div');
+ el.storySource=source;
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
  const illustration=log.lastElementChild?.dataset.illustration;
  if(illustration)el.dataset.illustration=illustration;

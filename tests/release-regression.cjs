@@ -1561,10 +1561,51 @@ async function ijunWatchGiftPlay(browser,html){
  }finally{await ctx.close()}
 }
 
+async function checkStoryCursor(a){
+ const v=a.v(),p='강도윤',day=165,slot=1;
+ v.day=day;v.slot=slot;v.running={plan:['휴식','아르바이트','휴식','휴식'],slot,notes:[]};
+ v.romance[p]='dating';v.met[p]=true;v.affection[p]=160;v.talkCount[p]=12;a.socialRecord(p).contact=true;
+ const ev={person:p,day,slot,place:'cafe',activity:'아르바이트',description:'카페에서 아르바이트를 했다.\n\n일을 마치자 강도윤이 카운터에서 고개를 들었다.',answered:false,meetingBeat:'daily:15'};
+ ev.voiceMoment=a.approvedDailyBeat(ev).opening;
+ v.activeEvent=ev;a.render();
+ const tick=()=>new Promise(resolve=>setTimeout(resolve,0)),el=id=>document.getElementById(id);
+ const current=()=>el('currentLine').querySelector('.dialogue-text')?.textContent;
+ const require=(ok,why)=>{if(!ok)throw Error(why+' / 현재 '+current())};
+ await tick();
+ const advance=el('storyAdvance');
+ for(let n=0;n<20&&!advance.hidden;n++){advance.click();await tick()}
+ require(advance.hidden,'도입부 끝에 도달하지 못함');
+ const choice=el('suggest').querySelector('button'),answer=choice.textContent;
+ choice.click();await tick();
+ require(current()===answer,'선택 후 읽은 도입부가 재생됨');
+ require(!advance.hidden,'후속 대사 없음');
+ advance.click();await tick();const reply=current();
+ a.render();await tick();require(current()===reply,'같은 장면을 다시 그린 뒤 위치 변경');
+ for(let n=0;n<60&&!advance.hidden;n++){advance.click();await tick()}
+ const last=current();
+ a.add(p,last,false,false,'기본',true);
+ a.add(p,'다음 줄',false,false,'기본',true);
+ await tick();
+ require(current()===last&&!advance.hidden,'같은 문장의 새 발화 누락');
+ advance.click();await tick();
+ require(current()==='다음 줄','직접 추가된 대화가 이전 줄부터 재생됨');
+ v.activeEvent={person:null,place:'clinic',day,description:'새 장면의 첫 지문',answered:false};
+ a.render();await tick();require(current()==='새 장면의 첫 지문','새 장면 첫 줄 누락');
+}
+
+async function storyCursorPlay(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage();
+ try{
+  await openHook(page,html,'__release',bindings+',approvedDailyBeat,add');
+  await startNew(page,'김연화');
+  await page.evaluate('('+checkStoryCursor.toString()+')(__release)');
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

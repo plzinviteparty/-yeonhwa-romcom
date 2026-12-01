@@ -688,6 +688,14 @@ function nextStoryLine(line){
  return next;
 }
 
+function sameStoryLine(a,b){
+ if(a===b)return true;
+ if(a.dataset.voice!==b.dataset.voice)return false;
+ if(a.textContent===b.textContent)return true;
+ return a.storySource!==undefined&&a.storySource===b.storySource&&
+  a.querySelector('strong')?.textContent===b.querySelector('strong')?.textContent;
+}
+
 function renderStoryPlayback(){
  $('storyLocation').textContent=$('where').textContent;
  const current=$('currentLine');
@@ -701,11 +709,13 @@ function renderStoryPlayback(){
   const previous=storyPlaybackLines.indexOf(visibleStoryLine);
   let common=0;
   while(common<lines.length&&common<storyPlaybackLines.length&&
-        lines[common].dataset.voice===storyPlaybackLines[common].dataset.voice&&
-        lines[common].textContent===storyPlaybackLines[common].textContent)common++;
+        sameStoryLine(lines[common],storyPlaybackLines[common]))common++;
   const appended=common===storyPlaybackLines.length&&lines.length>common;
   const index=appended&&previous===common-1?common:Math.max(0,Math.min(previous,common,lines.length-1));
   visibleStoryLine=lines[index]||null;
+ }else if(lines.length>storyPlaybackLines.length&&visibleStoryLine===storyPlaybackLines.at(-1)&&
+          lines[storyPlaybackLines.length-1]===visibleStoryLine){
+  visibleStoryLine=nextStoryLine(visibleStoryLine);
  }
  storyPlaybackKey=key;
  storyPlaybackLines=lines;
@@ -776,7 +786,7 @@ $('storyLogOpen').addEventListener('click',()=>{
  storyLog.scrollTop=storyLog.scrollHeight;
 });
 function add(who,text,me=false,typed=false,expression,prepared=false){
- const ev=state?.sim?.activeEvent,log=$('log');
+ const ev=state?.sim?.activeEvent,log=$('log'),source=text;
  if(!prepared)text=storyLine(who,text,me,typed,ev);
  else if(!typed&&(me||people.includes(who))){
   text=restoreClippedNounAnswers(text);
@@ -784,6 +794,7 @@ function add(who,text,me=false,typed=false,expression,prepared=false){
  }
  const npc=!me&&people.includes(who);
  const el=document.createElement('div');
+ el.storySource=source;
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';
  const illustration=log.lastElementChild?.dataset.illustration;
  if(illustration)el.dataset.illustration=illustration;

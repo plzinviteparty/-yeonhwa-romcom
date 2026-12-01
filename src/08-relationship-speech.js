@@ -12,7 +12,7 @@ if(!ev.voiceMoment){const stage=relationshipVoiceStage(p);if(!['normal','friend'
  const daily=approvedDailyBeat(ev);
  if(daily){
   if(daily.beforeOpening)add('이야기',daily.beforeOpening,false,false,undefined,true);
-  add(p,dailySpeech(ev,'npc',daily.opening,'before'),false,false,'기본',true);
+  add(p,dailySpeech(ev,'npc',daily.opening,'before'),false,false,'기본',true).storySource=daily.opening;
   if(daily.afterOpening)add('이야기',daily.afterOpening,false,false,undefined,true);
   return;
  }
@@ -24,7 +24,7 @@ if(!ev.voiceMoment){const stage=relationshipVoiceStage(p);if(!['normal','friend'
    if(closerAnswers[0].slice(2).includes(ev.response)){ev.response=detail;save()}
   }else line=detail;
  }
- add(p,meetingCall(p,ev,'npc',line),false,false,'기본')}
+ add(p,meetingCall(p,ev,'npc',line),false,false,'기본').storySource=line}
 function nicknameReady(p){const v=initSim(),a=memoryFor(p).address;return vIsDating(p)&&v.day-coupleRecord(p).since>=10&&!coupleIssueRecord(p).active&&!a.nicknameOffered&&!a.npcToPlayer}
 function nicknameGate(){const v=initSim();if(v.day>=365||[299,300].includes(v.day))return false;const p=lovers().find(nicknameReady);if(!p)return false;v.activeEvent={person:p,place:'home',day:v.day,description:'연인이 둘만의 호칭에 관한 이야기를 꺼냈다.',nicknameScene:{}};v.weekEnd=null;save();renderChoiceEvent();return true}
 function renderNickname(ev){const p=ev.person,o=ev.nicknameScene,a=memoryFor(p).address;$('progress').textContent='둘만의 호칭';add(p,relationshipVoices[p][10]);if(o.answer){add(state.name,o.answer,true);add(p,o.reply);choiceButton('일정 계속하기',finishEvent);return}const input=document.createElement('input');input.placeholder='원하는 애칭 (선택)';$('suggest').append(input);for(const [label,k] of [['이름으로 불러 줘요.',1],['내가 정한 애칭으로 불러 줘요.',2],['지금 호칭이 좋아요.',3]])choiceButton(label,()=>{if(o.answer)return;const chosen=k===2?input.value.trim().slice(0,20):k===1?state.name:'';if(k===2&&!chosen)return;stampPhoneSpeech();if(chosen){const history=a.npcCallChanges||(a.npcCallChanges=[]);if(history.at(-1)?.day!==initSim().day)history.push({day:initSim().day,before:a.npcToPlayer||''});a.npcToPlayer=chosen;}a.nicknameOffered=initSim().day;o.answer=label;o.reply=chosen?spokenCall(p,'npc',initSim().day,relationshipVoice(p,'early')):npcVoice[p][0];remember(p,'nickname:agreement',chosen||'기존 호칭 유지');save();renderChoiceEvent();renderSim()})}

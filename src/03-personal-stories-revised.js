@@ -130,7 +130,7 @@ function revisedStoryRows(ev,s,rows){
   if(s.id==='06-07'&&line.includes('그냥 지나가면서 한 말인데')&&initSim().storyChoices?.['06-02']!=='B')line='이번에는 꼭 보고 오려고요.';
   if(s.id==='10-10'&&line.includes('키링을 보여 주었다'))line=line; // preserve original gift; no additional inventory item
   const formatted=revisedStorySpeech(ev,who,line,revisedStoryFixed(s,i,rows));
-  add(who==='플레이어'?state.name:who,formatted,who==='플레이어',false,undefined,true);
+  add(who==='플레이어'?state.name:who,formatted,who==='플레이어',false,undefined,true).storySource=rows[i];
  }
 }
 function revisedStoryDelta(s,c,index,old){

@@ -1,4 +1,5 @@
 # 코드 지도
+- 한 장면을 다시 그릴 때 renderStoryPlayback과 sameStoryLine이 화자와 대사 원문을 대조해 현재 줄을 유지한다. tests/release-regression.cjs의 storyCursorPlay가 선택 후 재생 순서를 검증한다.
 - 친구 외출 후 안부는 afterFriendOutingScript, 목격자 전언 문자는 reportedOutingReply에서 선택한다. 게임 당시의 말투와 이전 형식 문자는 renderPhone에서 복원한다. 명사형 짧은 답은 casualNounReply, 1박 2일 예약과 확인 표시는 tripControls에서 관리한다.
 build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@SCRIPT@@ 치환, index.html 생성.
 다음 역할은 파일명 및 인수인계 기준의 탐색 시작점이며 함수 전수 확인 전임.

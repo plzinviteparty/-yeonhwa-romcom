@@ -310,6 +310,7 @@
 <textarea id="transferText" rows="7" style="width:100%;box-sizing:border-box" aria-label="세이브 코드" placeholder="세이브 코드를 붙여넣으세요"></textarea>
 <button id="transferExport">현재 세이브 표시</button><button id="transferCopy">코드 복사</button><button id="transferImport">코드 불러오기</button></details>
 <p id="transferStatus" role="status"></p><button id="transferClose" class="secondary">닫기</button></dialog><script>(function(){
+const residentDayRoomAssetIds = new Set([]);
 'use strict';
 /* 연화동 모듈형 아우트로 + 경량 회차 보관 (v0.196) */
 const YEAR_ARCHIVE_KEY='yeonhwa-year-archive-v1';
@@ -7818,6 +7819,15 @@ const residentNightRooms={
  '서이준':'ijun','강도윤':'doyun','한시우':'siwoo','정태오':'taeo','백지한':'jihan',
  '임하나':'hana','차유리':'yuri','오세린':'serin','유지안':'jian','공재희':'jaehee'
 };
+const residentRoomSlots=['morning','day','afternoon','evening'];
+const residentRoomSlotLabels=['아침','낮','오후','저녁'];
+function residentHomeIllustration(host,slot=0){
+ slot=Number.isInteger(slot)&&slot>=0&&slot<4?slot:0;
+ if(!host)return playerRoomIllustrations[slot];
+ const id=residentNightRooms[host]+'-home-'+residentRoomSlots[slot];
+ return residentDayRoomAssetIds.has(id)?id:skyIllustrations[slot];
+}
+function residentHomeLocation(host){return host?host+'의 집':'연화빌라 · 우리 집'}
 const preloadedNightRooms=new Set();
 let storyBaseIllustration=null;
 const portraitBackdrops={
@@ -7850,6 +7860,10 @@ const portraitBackdrops={
 };
 for(const [person,room] of Object.entries(residentNightRooms)){
  portraitBackdrops[room+'-home-night']='불이 꺼진 '+person+'의 방';
+ for(let slot=0;slot<residentRoomSlots.length;slot++){
+  const id=room+'-home-'+residentRoomSlots[slot];
+  if(residentDayRoomAssetIds.has(id))portraitBackdrops[id]=person+'의 집 · '+residentRoomSlotLabels[slot];
+ }
 }
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
@@ -7893,9 +7907,14 @@ function storyIllustration(ev,day,slot){
  const roomSlot=ev.homeOriginalSlot??slot;
  const playerRoom=playerRoomIllustrations[roomSlot]||playerRoomIllustrations[0];
  if(ev.doorVisit)return indoorIllustration('villaHall',slot);
+ if(ev.coupleMorning)return residentHomeIllustration(ev.host==='npc'?ev.person:null,0);
+ if(ev.groupPartners){
+  const host=groupHomeHost(place);
+  if(host)return residentHomeIllustration(host,roomSlot);
+ }
  if(place==='홈데이트'){
   const homeScene=ev.homeScene??(ev.dateEvent&&ev.person&&!platonicOnly(ev.person)?homeDateSceneNumber(ev.person,day):null);
-  return homeScene===3?sky:playerRoom;
+  return homeScene===3?residentHomeIllustration(ev.person,roomSlot):playerRoom;
  }
  if(place==='우리 집 홈데이트')return playerRoom;
  if(place==='home'&&!ev.venue){
@@ -8038,7 +8057,7 @@ if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&
  return;
 }storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);
 renderStoryParticipants(ev);
-const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=travelSceneLocation(ev)||(ev.dateEvent&&ev.venue&&ev.venue!=='홈데이트'?ev.venue:(loc?loc.name:'연화동'));$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
+const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=ev.coupleMorning?residentHomeLocation(ev.host==='npc'?p:null):travelSceneLocation(ev)||(ev.dateEvent&&ev.venue&&ev.venue!=='홈데이트'?ev.venue:(loc?loc.name:'연화동'));$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
 let intro=ev.personalStory ? ev.personalStory.intro || personalStoryData[p]?.find(story=>story.title===ev.personalStory.title)?.intro || opening : opening;
 if(!ev.answered&&!ev.personalStory&&!ev.dateEvent&&familiarEncounter(p)&&intro){
  const prior=ev.place==='cafe'&&p==='강도윤'&&intro.endsWith('일을 마치자 강도윤이 카운터에서 고개를 들었다.')?'일을 마치자 강도윤이 카운터에서 고개를 들었다.':npcArrival[p];
@@ -10544,7 +10563,7 @@ function renderGroupDate(ev){
       오세린:'주전자가 끓기 전에 세린이 창문을 조금 열었다. 손잡이 모양이 다른 컵 세 개가 어젯밤과 같은 자리에 놓여 있었다.',
       유지안:'지안이가 음악을 틀려다 두 사람을 보고 음량부터 줄였다. 아주 작은 소리로 첫 소절이 흘러나왔다.'
      };
-     add('이야기',homeMorning[host]||'아침 햇살이 커튼 사이로 들어왔다. 부엌에서 접시 부딪치는 소리가 났다.');
+     setLineBackdrop(add('이야기',homeMorning[host]||'아침 햇살이 커튼 사이로 들어왔다. 부엌에서 접시 부딪치는 소리가 났다.'),residentHomeIllustration(host,0),residentHomeLocation(host));
      const night=o.night;
      if(night?.answer==='kiss'&&night.response==='kiss'){
       const other=partners.find(w=>w!==night.first);
@@ -11053,7 +11072,7 @@ function sensoryEligible(ev,p){const v=initSim(),a=sensoryRomanceScenes[p];if(!v
 const spontaneousVisitScenes={"강도윤":["향 좋은 차","현관에서 모카가 반겼다. 도윤은 소매를 걷어 올리고 찻잎을 꺼냈다. 물이 끓는 소리와 함께 꽃향기가 번졌다.","하하, 사실 이거 같이 마시고 싶어서 사 둔 거예요. 혼자 마시면 맛을 설명할 사람도 없잖아요.","도윤 씨가 고른 향이 좋아요.","……다행이다. 오늘은 좀 오래 기억할 것 같네요.","모카랑도 조금 놀고 싶어요.","하하, 저보다 먼저 반겨 줬으니 섭섭하지 않게 해 줘야죠.","찻잔을 내려놓은 도윤이 소파 옆자리를 바라봤다.","조금만 옆에 앉아도 될까요?","도윤이 허락을 받고 앉았다. 소매가 가볍게 스치고 따뜻한 손이 옆에 놓였다.","……오늘은 제가 먼저 붙잡고 싶네요.","하하, 그럼 편한 자리에서 더 이야기해요.","다음에 또 놀러 와요. 오늘 정말 좋았어요."],"오세린":["비가 그칠 때까지","현관을 지나자 은은한 나무 향과 따뜻한 조명이 느껴졌다. 세린은 젖은 우산을 정리하고 깨끗한 수건을 건넸다.","아아, 들어오니까 빗소리가 더 잘 들리네요. 창가에 앉을까요?","창가에서 같이 비를 보고 싶어요.","좋아요. 오늘은 서두르지 않아도 되겠어요.","집이 정말 포근하네요.","후후, 그렇게 느끼셨다니 기쁘네요.","세린이 담요를 펼쳐 당신 옆에 앉을 자리를 살폈다.","으음, 괜찮으시면 같이 덮을까요?","허락을 받은 세린이 담요 한쪽을 덮었다. 빗소리 사이로 느린 숨과 옷감이 스치는 소리가 들렸다.","……비가 조금 더 내려도 좋겠네요.","그럼 각자 따뜻하게 덮고 있어요.","비가 잦아들었네요. 조심히 돌아가요."],"서이준":["조용한 밤","이준의 집에는 책과 작은 조명, 가지런히 정리된 신발이 보였다. 그는 조명을 한 단계 낮췄다.","…별건 없어요. 그냥 오늘은 조금 더 이야기하고 싶어서.","이렇게 조용한 곳도 좋아요.","…그래요? 다행이네요.","책 구경해도 돼요?","네. 마음에 드는 거 있으면 빌려 가요.","이준이 소파 옆을 비워 두고 당신을 바라봤다.","…여기 앉을래요?","허락을 받고 나란히 앉자 어깨 사이의 거리가 좁아졌다. 이준은 잠시 책을 덮었다.","…오늘은 읽던 페이지가 기억 안 나겠네요.","그래요. 거기 앉아도 잘 들려요.","…다음에 또 와요. 조심히 가고."],"한시우":["돌려주러 온 겉옷","시우가 집에 들어서며 빌려 준 겉옷을 받아 옷걸이에 걸었다. 따뜻한 공기와 세탁물 향이 났다.","아, 오늘은 정리 좀 해 놨어요. 놀리지 마요!","편하게 있는 모습이 좋아요.","히히, 그럼 다음엔 더 편하게 있을게요.","간식 뭐 있어요?","오, 취향 맞는데요? 과자부터 꺼내 올게요.","시우가 쿠션을 끌어안고 옆자리를 톡톡 두드렸다.","여기 앉아요. 조금 더 가까이 있어도 돼요?","허락을 받고 가까이 앉은 시우가 잠시 웃음을 멈췄다. 옷깃에서 익숙한 스킨 향이 났다.","와… 갑자기 말이 안 나오네. 이상하다.","오케이! 이 정도 거리도 좋아요.","오늘 재밌었어요. 도착하면 연락해요!"],"정태오":["정돈된 저녁","현관에 들어서자 가지런한 신발과 은은한 나무 향이 느껴졌다. 태오는 물을 가져왔다.","편하게 계십시오. 평소에는 손님이 많지 않습니다.","태오 씨 집에 오니까 새로운 느낌이에요.","…저도 그렇습니다. 조금 긴장되는군요.","물 한 잔 감사해요.","필요한 것이 있으면 말씀하십시오.","태오가 당신의 손을 바라보다 조용히 물었다.","손을 잠시 잡아도 되겠습니까?","허락을 받고 태오가 손을 잡았다. 따뜻하고 안정적인 온기가 전해졌다.","…조금 더 이렇게 있고 싶습니다.","알겠습니다. 편하게 이야기하시죠.","오늘 함께해 주셔서 감사합니다. 안전하게 돌아가십시오."],"백지한":["조용한 공간","지한이 현관을 열었다. 낮은 조명 아래 오래된 의자와 책들이 보였다.","제가 좋아하는 공간이에요. 오늘은 설명보다 그냥 같이 있어 보고 싶네요.","여기 있으니까 편안해요.","좋네요. 그 말을 듣고 싶었나 봐요.","저 의자 정말 멋있어요.","오, 눈썰미 좋으시네요. 오래 쓰고 있는 물건이에요.","지한이 느슨해진 셔츠 소매를 정리하고 빈자리를 가리켰다.","조금 가까이 앉아도 될까요?","허락을 받은 지한이 옆에 앉았다. 희미한 향수 향이 가까워졌다.","…이런 시간은 계획에 넣어 두기 어렵네요. 그래서 더 좋고요.","좋아요. 마주 보고 이야기하죠.","다음에도 제가 먼저 초대하고 싶네요."],"임하나":["작은 휴식","하나가 조심스럽게 문을 열고 쿠션을 정리했다. 깨끗한 빨래 향이 방 안에 남아 있었다.","저… 별건 없지만, 편하게 쉬어 가셨으면 좋겠어요.","하나 씨도 같이 쉬어요.","……네. 오늘은 저도 조금 쉬고 싶어요.","집 구경해도 돼요?","네! 제가 좋아하는 것부터 보여 드릴게요.","하나가 쿠션을 안고 당신을 바라봤다.","저… 옆에 앉아도 괜찮을까요?","고개를 끄덕이자 하나가 조심스레 다가왔다. 맞닿은 소매에서 온기가 느껴졌다.","……이렇게 가까이 있는 거, 좋네요.","네. 여기서 이야기해도 좋아요.","오늘 와 주셔서 정말 고마워요."],"차유리":["느슨한 오후","유리가 현관에서 머리끈을 풀었다. 창가로 늦은 햇살이 들어왔다.","오, 들어와요. 오늘은 아무것도 안 하는 날로 정했거든요.","같이 아무것도 안 해요.","좋다! 이런 약속 최고인데요?","창가에 앉아도 돼요?","오케이. 거기 햇빛 진짜 좋아요.","유리가 쿠션을 옆에 놓고 가까이 와도 되는지 물었다.","조금 붙어서 앉을래요?","허락을 받고 유리가 옆에 앉았다. 가벼운 화장품 향이 가까워졌다.","오… 이런 거 생각보다 떨리네요.","오케이, 편한 거리에서 쉬죠.","오늘 좋았다. 다음에 또 놀아요."],"유지안":["아무것도 안 하는 날","지안이 편한 실내복 차림으로 간식을 꺼냈다. 방에는 막 세탁한 담요가 놓여 있었다.","와우, 집에 오니까 갑자기 기운 빠진다. 우리 오늘 그냥 뒹굴까요?","좋아요. 같이 쉬어요.","아하하, 이렇게 편한 약속도 있어야죠!","간식부터 먹어요.","좋아요! 오늘 메뉴는 제가 고른 거예요.","지안이 담요를 펼치다가 당신을 바라봤다.","저기, 옆에 앉아도 돼요? 그냥 좀 붙어 있고 싶어서.","허락을 받고 지안이 옆에 앉았다. 평소보다 조용한 목소리로 웃었다.","……아, 이상하다. 오늘은 진짜 편한데 또 떨려요.","좋아요! 각자 편하게 있어요.","오늘 진짜 좋았다. 또 와요!"],"공재희":["화면을 끈 밤","재희가 화면을 끄고 간식 봉지를 열었다. 쿠션 사이에서 달콤한 샴푸 향이 희미하게 났다.","헐ㅋㅋ 오늘 방송 생각 하나도 안 남. 그냥 같이 놀아요.","오늘은 둘이 쉬어요.","웅ㅋㅋ 진짜 좋다.","간식부터 골라요.","ㅇㅋ! 맛있는 거 많음.","재희가 쿠션을 옆에 놓고 당신을 바라봤다.","근데 나 어깨에 기대도 됨?","허락을 받고 재희가 가볍게 머리를 기댔다. 잠시 말이 없어졌다.","……이거 좀 좋네. 오늘 시간 너무 빨리 감.","웅ㅋㅋ 쿠션 여기 둘게요.","집 도착하면 톡해요. 약속."]},spontaneousInviteVoices={"서이준":["…오늘은 조금 더 이야기하고 싶은데. 제 집에 잠깐 들를래요?","좋아요. 잠깐 들를게요.","…그럼 이쪽으로 가요.","그래요. 다음에 봐요."],"한시우":["아, 집에 간식 엄청 많거든요. 잠깐 들러서 먹고 갈래요?","좋아요. 잠깐 놀다 갈게요.","오예! 그럼 가요!","오케이! 다음에 놀러 와요."],"정태오":["시간이 괜찮으시다면 제 집에서 잠시 쉬어 가시겠습니까?","좋아요. 잠깐 쉬고 갈게요.","알겠습니다. 이쪽입니다.","알겠습니다. 조심히 돌아가십시오."],"백지한":["근처에 제 집이 있는데. 잠깐 들러서 이야기하고 가실래요?","좋아요. 조금 더 같이 있어요.","좋죠. 이쪽으로 가요.","좋아요. 다음에 초대할게요."],"임하나":["저… 혹시 시간 괜찮으면 제 집에서 조금 쉬고 가실래요?","좋아요. 잠깐 들를게요.","……네! 이쪽이에요.","네. 다음에 또 봐요."],"차유리":["오, 우리 집에서 잠깐 쉬었다 갈래요? 오늘은 작업도 안 해요.","좋아요. 조금 쉬었다 갈게요.","좋다! 편하게 와요.","오케이. 다음에 놀러 와요."],"유지안":["아, 그냥 헤어지기 아쉽다. 우리 집에서 간식 먹고 갈래요?","좋아요. 잠깐 놀다 갈게요.","예쓰! 맛있는 거 많아요.","좋아요! 다음에 와요."],"공재희":["헐 벌써 감? 우리 집에서 조금 더 놀다 가면 안 됨?","좋아요. 조금 더 놀아요.","웅ㅋㅋ 가자.","ㅇㅋ. 다음에 또 봐요."],"강도윤":["시간 괜찮으시면 집에서 차 한 잔 더 마시고 가실래요?","좋아요. 같이 차 마셔요.","하하, 그럼 이쪽으로 가요.","좋아요. 다음에 마셔요."],"오세린":["으음, 괜찮으시면 저희 집에서 조금 쉬어 가실래요?","좋아요. 잠깐 들를게요.","아아, 그럼 같이 가요.","네. 조심히 돌아가요."]};
 function spontaneousVisitEligible(ev,p){const v=initSim(),z=socialRecord(p),c=touchContext(p,v.day);return !!(v.running&&ev.answered&&!platonicOnly(p)&&vIsDating(p)&&relationshipTier(p)>=3&&v.day-coupleRecord(p).since>=7&&!c.tired&&!c.conflicted&&!z.spontaneousVisitDay&&ev.venue!=='홈데이트'&&sensoryExtraTime(ev,p))}
 function renderSpontaneousInvite(ev,p){if(!romanceBonusAllowed(ev,'spontaneousInvite'))return false;if(!ev.spontaneousInvite&&(ev.sensoryRomance?.answer?.warm||ev.spontaneousVisit))return false;const v=initSim(),a=spontaneousInviteVoices[p];if(!ev.spontaneousInvite){if(!spontaneousVisitEligible(ev,p))return false;ev.spontaneousInvite={};save()}const o=ev.spontaneousInvite;add(p,a[0]);if(o.answer){add(state.name,o.answer.label,true);add(p,o.answer.reply);return false}for(const [label,reply,yes] of [[a[1],a[2],true],['오늘은 먼저 돌아갈게요.',a[3],false]])choiceButton(label,()=>{if(o.answer)return;o.answer={label,reply,yes};if(yes){ev.spontaneousVisit={source:'invite',step:0};}else socialRecord(p).spontaneousVisitDay=v.day;save();renderChoiceEvent()});return true}
-function renderSpontaneousVisit(ev,p){const v=initSim(),o=ev.spontaneousVisit;let a=spontaneousVisitScenes[p];if(!o||!a)return false;if(p==='한시우'&&o.source!=='sensory'){a=[...a];a[0]='편안한 방문';a[1]='시우가 현관에서 당신을 맞았다. 따뜻한 공기와 세탁물 향이 났다.'}if(p==='오세린'&&o.source!=='sensory'){a=[...a];a[0]='창가의 휴식';a[1]='현관을 지나자 은은한 나무 향과 따뜻한 조명이 느껴졌다.';a[2]='아아, 들어오세요. 창가에 앉을까요?';a[3]='창가에서 같이 쉬어요.';a[9]='허락을 받은 세린이 담요 한쪽을 덮었다. 가까이서 느린 숨과 옷감이 스치는 소리가 들렸다.';a[10]='……이렇게 있으니 참 편안하네요.';a[12]='오늘 와 주셔서 고마워요. 조심히 돌아가요.'}$('where').textContent=p+'의 집';$('progress').textContent='즉흥 방문 · '+a[0];add('이야기',a[1]);add(p,a[2]);if(!o.first){for(const [label,reply] of [[a[3],a[4]],[a[5],a[6]],['오늘은 이만 돌아갈게요.',a[12]]])choiceButton(label,()=>{if(o.first)return;o.first={label,reply,leave:label==='오늘은 이만 돌아갈게요.'};save();renderChoiceEvent()});return true}add(state.name,o.first.label,true);add(p,o.first.reply);if(!o.first.leave){add('이야기',a[7]);add(p,a[8]);if(!o.second){for(const [label,reply,near] of [['좋아요. 가까이 있어요.',a[10],true],['오늘은 편하게 이야기만 해요.',a[11],false],['이제 돌아갈게요.',a[12],false]])choiceButton(label,()=>{if(o.second)return;o.second={label,reply,near};save();renderChoiceEvent()});return true}add(state.name,o.second.label,true);if(o.second.near)add('이야기',a[9]);add(p,o.second.reply)}if(!o.done){o.done=true;const z=socialRecord(p);z.spontaneousVisitDay=v.day;z.lastTogether=v.day;z.lastSeen=v.day;feel(p,{security:2});if(o.second?.near)v.affection[p]=Math.min(999,v.affection[p]+2);remember(p,'spontaneousVisit',o.first.label+(o.second?' / '+o.second.label:''));writeJournal(p+' · 즉흥 방문');if(v.running)v.running.notes.push(p+'의 집에 잠시 방문');save()}add('이야기','함께 보낸 시간을 마무리하고 집으로 돌아갔다.');choiceButton('일정 계속하기',finishEvent);return true}
+function renderSpontaneousVisit(ev,p){const v=initSim(),o=ev.spontaneousVisit;let a=spontaneousVisitScenes[p];if(!o||!a)return false;if(p==='한시우'&&o.source!=='sensory'){a=[...a];a[0]='편안한 방문';a[1]='시우가 현관에서 당신을 맞았다. 따뜻한 공기와 세탁물 향이 났다.'}if(p==='오세린'&&o.source!=='sensory'){a=[...a];a[0]='창가의 휴식';a[1]='현관을 지나자 은은한 나무 향과 따뜻한 조명이 느껴졌다.';a[2]='아아, 들어오세요. 창가에 앉을까요?';a[3]='창가에서 같이 쉬어요.';a[9]='허락을 받은 세린이 담요 한쪽을 덮었다. 가까이서 느린 숨과 옷감이 스치는 소리가 들렸다.';a[10]='……이렇게 있으니 참 편안하네요.';a[12]='오늘 와 주셔서 고마워요. 조심히 돌아가요.'}const priorLocation=$('where').textContent;for(const line of $('log').children)if(!line.dataset.location)line.dataset.location=priorLocation;$('where').textContent=residentHomeLocation(p);$('progress').textContent='즉흥 방문 · '+a[0];setLineBackdrop(add('이야기',a[1]),residentHomeIllustration(p,ev.slot??v.running?.slot??v.slot??0),residentHomeLocation(p));add(p,a[2]);if(!o.first){for(const [label,reply] of [[a[3],a[4]],[a[5],a[6]],['오늘은 이만 돌아갈게요.',a[12]]])choiceButton(label,()=>{if(o.first)return;o.first={label,reply,leave:label==='오늘은 이만 돌아갈게요.'};save();renderChoiceEvent()});return true}add(state.name,o.first.label,true);add(p,o.first.reply);if(!o.first.leave){add('이야기',a[7]);add(p,a[8]);if(!o.second){for(const [label,reply,near] of [['좋아요. 가까이 있어요.',a[10],true],['오늘은 편하게 이야기만 해요.',a[11],false],['이제 돌아갈게요.',a[12],false]])choiceButton(label,()=>{if(o.second)return;o.second={label,reply,near};save();renderChoiceEvent()});return true}add(state.name,o.second.label,true);if(o.second.near)add('이야기',a[9]);add(p,o.second.reply)}if(!o.done){o.done=true;const z=socialRecord(p);z.spontaneousVisitDay=v.day;z.lastTogether=v.day;z.lastSeen=v.day;feel(p,{security:2});if(o.second?.near)v.affection[p]=Math.min(999,v.affection[p]+2);remember(p,'spontaneousVisit',o.first.label+(o.second?' / '+o.second.label:''));writeJournal(p+' · 즉흥 방문');if(v.running)v.running.notes.push(p+'의 집에 잠시 방문');save()}add('이야기','함께 보낸 시간을 마무리하고 집으로 돌아갔다.');choiceButton('일정 계속하기',finishEvent);return true}
 
 function sensoryExtraTime(ev,p){const v=initSim();return v.running&&v.running.plan.slice(v.running.slot+1).every(a=>a==='휴식')&&!npcLifeBusy(p,v.day,3)}
 function renderSensoryRomance(ev,p){if(!romanceBonusAllowed(ev,'sensoryRomance'))return false;const v=initSim(),a=sensoryRomanceScenes[p];if(!ev.sensoryRomance){if(!sensoryEligible(ev,p))return false;ev.sensoryRomance={step:0};save()}const o=ev.sensoryRomance;add('이야기',a.intro);add(p,a.line);if(o.approach===undefined){for(const [label,k] of [['상대의 행동에 응한다',1],['조금 거리를 유지한다',0]])choiceButton(label,()=>{if(o.approach!==undefined)return;o.approach=k;save();renderChoiceEvent()});return true}add(state.name,o.approach?'상대의 행동에 응한다':'조금 거리를 유지한다',true);if(o.approach){let near=a.near;if(p==='임하나'&&seasonInfo(v.day).index===1)near=near.replace('소매를 조심스레 정리하고 살짝 받쳐 들었다','손목을 조심스레 받쳐 들었다');add('이야기',near);add(p,a.ask)}else{add(p,a.neutralReply)}if(o.answer){add(state.name,o.answer.label,true);add(p,o.answer.reply);if(o.answer.warm&&['강도윤','오세린'].includes(p)){if(!ev.spontaneousVisit){ev.spontaneousVisit={source:'sensory',step:0};save()}return renderSpontaneousVisit(ev,p)}if(o.answer.end)add('이야기',o.answer.end);return false}const extend=['강도윤','오세린','백지한'].includes(p);const opts=o.approach?[[a.yes,a.reply,a.end,1],[a.neutral,a.neutralReply,'',0],[a.later,a.laterReply,'',0]]:[[a.neutral,a.neutralReply,'',0],[a.later,a.laterReply,'',0]];for(const [label,reply,end,warm] of opts){if(warm&&extend&&!sensoryExtraTime(ev,p))continue;choiceButton(label,()=>{if(o.answer)return;o.answer={label,reply,end,warm};const z=socialRecord(p);z.sensorySeen=v.day;z.lastTogether=v.day;if(warm){v.affection[p]=Math.min(999,v.affection[p]+2);if(!vIsDating(p))z.interest++;if(p==='강도윤')flirtRecord(p).touches.push({day:v.day,type:'손잡기',scene:'sensory'});if(extend&&v.running){v.running.plan=v.running.plan.map((x,i)=>i>v.running.slot?'휴식':x);v.running.notes.push(p+'와 조금 더 시간을 보냈다.')}}feel(p,{security:1});remember(p,'sensoryRomance',label+' / '+reply);writeJournal(p+' · '+a.title);save();renderChoiceEvent();renderSim()})}return true}
@@ -14849,7 +14868,7 @@ function homeDateCanContinue(ev,p){
 function renderHomeExtension(ev,p){
  const v=initSim(),casual=speechRegisterIndex(p,'player',v.day);
  if(ev.extendedEvening===true){
-  setLineBackdrop(add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
+  setLineBackdrop(add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.'),residentHomeIllustration(ev.homeScene===3?p:null,3),ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
   return false;
  }
  if(ev.extendedEvening===false||!homeDateCanContinue(ev,p))return false;
@@ -15139,6 +15158,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
   if(ev.doorwayKiss?.host==='npc'&&ev.homeScene!==3){ev.homeScene=3;storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);}
  }
  save()}
+ $('where').textContent=residentHomeLocation(ev.homeScene===3?p:null);
  if(ev.homeScene!==3&&(ev.pairItemQuestion||!ev.answered&&!ev.coupleChapter)&&renderPairItemQuestion(ev,p))return;
  if(ev.chapterOffered&&!ev.answered&&(ev.coupleChapter||chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0)){
   const host=ev.homeScene===3?'npc':'player';
@@ -15164,7 +15184,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  if(ev.doorwayKiss&&ev.selected===a[3]&&renderDoorwayKiss(ev,p))return;
  if(a[5]&&ev.selected===a[6]&&!romanceBonusFields.some(key=>ev[key])){choiceButton('일정 계속하기',finishEvent);return}
  if((ev.selected===a[3]||ev.homeScene===3)&&!ev.overnight&&!ev.homeEvening?.intimacy?.kiss&&renderHomeExtension(ev,p))return;
- if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
+ if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),residentHomeIllustration(ev.homeScene===3?p:null,3),ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
  if(!ev.homeEvening&&!ev.overnight&&vIsDating(p)&&(ev.selected===a[3]||ev.homeScene===3)){
   const blocked=privateEveningBlock(p,v.day);
   if(blocked)add('시스템',blocked);

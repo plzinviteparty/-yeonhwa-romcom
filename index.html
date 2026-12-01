@@ -4648,10 +4648,10 @@ function finishEvent(){const v=initSim(),ev=v.activeEvent;if(!ev)return;
   const record=socialRecord(ev.person).doorVisits;
   if(record&&record.last===ev.day)record.outcome=ev.doorVisit.outcome;
   v.activeEvent=null;
-  if(v.running){v.running.slot=Math.min(4,v.running.slot+1);save();advanceDay()}else{save();switchTab('life');renderSim();syncSchedule()}
+  if(v.running){v.running.slot=ev.doorwayKiss?.ending==='stay'?4:Math.min(4,v.running.slot+1);save();advanceDay()}else{save();switchTab('life');renderSim();syncSchedule()}
   return;
  }
- if((ev.tripScene||ev.alleyDate?.walking||ev.coupleChapter?.night?.ending==='stay'||ev.homeEvening?.choice==='stay'||ev.homeEvening?.intimacy?.ending==='stay'||ev.sharedLife?.intimacy?.ending==='stay'||ev.overnight?.intimacy?.ending==='stay'||ev.sharedLife?.evening==='overnight'||ev.overnight?.answer===1)&&v.running){
+ if((ev.doorwayKiss?.ending==='stay'||ev.tripScene||ev.alleyDate?.walking||ev.coupleChapter?.night?.ending==='stay'||ev.homeEvening?.choice==='stay'||ev.homeEvening?.intimacy?.ending==='stay'||ev.sharedLife?.intimacy?.ending==='stay'||ev.overnight?.intimacy?.ending==='stay'||ev.sharedLife?.evening==='overnight'||ev.overnight?.answer===1)&&v.running){
  v.activeEvent=null;
  v.running.slot=4;
  save();
@@ -11158,6 +11158,1308 @@ function disclosureMessage(p,witness,other,day){
  };
  return witness+'한테 '+other+'와 '+(lines[p]||lines['서이준'])[casual?1:0];
 }
+// Approved source: data/approved-doorway-kiss.json, blob 48669521bfcbb61e41d5907b391f69b9cb4bdc7e.
+// No experience is backfilled. Speaker indices and host requirements are presentation metadata.
+const doorwayKissScenes={
+  "서이준": {
+    "early": {
+      "source": "home",
+      "host": "npc",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "…… 오늘은 좀 더 있다 가면 안 돼?"
+        ],
+        [
+          "narration",
+          "당신이 웃으며 이준의 목에 팔을 둘렀다. 이준이 고개를 숙여 입을 맞췄다. 몇 걸음 물러서던 당신의 발에 슬리퍼가 걸렸다."
+        ],
+        [
+          "player",
+          "앗."
+        ],
+        [
+          "npc",
+          "조심, 윽."
+        ],
+        [
+          "narration",
+          "당신을 붙잡으려던 이준의 팔꿈치가 문에 부딪혔다."
+        ],
+        [
+          "player",
+          "괜찮아?"
+        ],
+        [
+          "npc",
+          "어. 괜찮…… 아, 웃지 마."
+        ],
+        [
+          "narration",
+          "이준이 멋쩍게 웃으며 팔꿈치를 문질렀다. 당신이 그의 뺨에 입을 맞추자 이준의 귀가 붉어졌다."
+        ],
+        [
+          "npc",
+          "…… 이쪽에도."
+        ],
+        [
+          "narration",
+          "이준이 제 반대쪽 뺨을 가리켰다."
+        ]
+      ]
+    },
+    "later": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "보고 싶었어."
+        ],
+        [
+          "narration",
+          "가방을 내려놓기도 전에 이준이 팔을 벌렸다. 당신이 그 품에 안기자 이준이 반갑게 입을 맞췄다. 뒤늦게 현관문이 닫히는 소리가 났다."
+        ],
+        [
+          "player",
+          "이준아, 가방……."
+        ],
+        [
+          "npc",
+          "아."
+        ],
+        [
+          "narration",
+          "이준이 어깨에서 가방을 벗어 신발장 위에 올려놓았다. 당신이 그의 옷깃을 잡아당기자 이준이 웃으며 다시 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "뒤로 물러서다 두 사람의 발이 엉켰다."
+        ],
+        [
+          "npc",
+          "윽. 조심해."
+        ],
+        [
+          "narration",
+          "이준이 당신의 허리를 받쳐 주었다. 벽에 기댄 채 서로를 바라보다가 다시 입을 맞췄다."
+        ],
+        [
+          "player",
+          "…… 오늘은 안경도 안 쓰고 왔네?"
+        ],
+        [
+          "npc",
+          "응. 너랑 있을 때는 좀 걸리적거리더라."
+        ],
+        [
+          "narration",
+          "이준이 작게 웃었다."
+        ],
+        [
+          "npc",
+          "오늘 오래 같이 있고 싶어서."
+        ]
+      ]
+    }
+  },
+  "강도윤": {
+    "early": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "보고 싶어서 왔어요. 들어가도 돼?"
+        ],
+        [
+          "narration",
+          "당신이 반갑게 팔을 벌리자 도윤이 환하게 웃으며 품에 안았다. 자연스럽게 입술이 맞닿았다."
+        ],
+        [
+          "narration",
+          "몇 걸음 물러나던 중 도윤의 팔이 현관 선반에 부딪혔다."
+        ],
+        [
+          "npc",
+          "윽."
+        ],
+        [
+          "narration",
+          "선반 위에 있던 물건이 우르르 떨어졌다."
+        ],
+        [
+          "player",
+          "아, 어떡해."
+        ],
+        [
+          "npc",
+          "하하, 잠깐만. 내가 주울게."
+        ],
+        [
+          "narration",
+          "허리를 숙이던 두 사람의 이마가 또 부딪혔다. 결국 동시에 웃음이 터졌다."
+        ],
+        [
+          "npc",
+          "…… 아~ 정말. 오늘 멋있게 보이기는 글렀네."
+        ],
+        [
+          "narration",
+          "당신이 도윤의 뺨을 감싸고 다시 입을 맞췄다. 도윤의 오른쪽 뺨에 깊은 보조개가 패었다."
+        ],
+        [
+          "npc",
+          "한 번만 더."
+        ]
+      ]
+    },
+    "later": {
+      "source": "home",
+      "host": "npc",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "이리 좀 와 봐."
+        ],
+        [
+          "narration",
+          "도윤이 팔을 벌렸다. 당신이 다가가자 기다렸다는 듯 끌어안고 입을 맞췄다."
+        ],
+        [
+          "player",
+          "오늘따라 왜 그래?"
+        ],
+        [
+          "npc",
+          "그러게. 아까부터 계속 안고 싶더라."
+        ],
+        [
+          "narration",
+          "당신이 도윤의 목에 팔을 두르자 그가 다시 고개를 숙였다. 몇 걸음 물러나다 문에 등이 닿았다."
+        ],
+        [
+          "npc",
+          "윽."
+        ],
+        [
+          "player",
+          "도윤아, 괜찮아?"
+        ],
+        [
+          "npc",
+          "응. 괜찮아."
+        ],
+        [
+          "narration",
+          "도윤은 발치에 걸리던 슬리퍼를 옆으로 밀어 놓았다. 당신이 그의 얼굴을 감싸자 다시 입을 맞췄다. 한참 뒤에야 서로 떨어졌지만, 여전히 두 사람은 서로를 꼭 끌어안고 있었다."
+        ],
+        [
+          "npc",
+          "…… 아~ 정말."
+        ],
+        [
+          "narration",
+          "도윤이 당신의 이마에 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "오늘은 보내기 싫은데."
+        ]
+      ]
+    }
+  },
+  "한시우": {
+    "early": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "짜잔. 나 왔어!"
+        ],
+        [
+          "narration",
+          "시우가 양팔을 벌렸다. 당신이 웃으며 안기자 시우가 고개를 숙여 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "악!"
+        ],
+        [
+          "narration",
+          "두 사람의 코가 부딪혔다."
+        ],
+        [
+          "npc",
+          "아, 코…… 잠깐만."
+        ],
+        [
+          "narration",
+          "당신이 웃음을 터뜨리자 시우가 억울하다는 듯 눈썹을 늘어뜨렸다."
+        ],
+        [
+          "npc",
+          "아니이. 나 나름 멋있게 등장한 건데."
+        ],
+        [
+          "player",
+          "다시 해 봐."
+        ],
+        [
+          "npc",
+          "…… 진짜?"
+        ],
+        [
+          "narration",
+          "시우가 활짝 웃으며 다시 다가왔다. 이번에는 당신이 먼저 고개를 기울였다. 입술이 떨어지자 시우가 쑥스러운 듯 웃었다."
+        ],
+        [
+          "npc",
+          "아, 좋다. 또 해도 돼?"
+        ]
+      ]
+    },
+    "later": {
+      "source": "home",
+      "host": "player",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "나 오늘 너랑 좀 더 있고 싶은데."
+        ],
+        [
+          "player",
+          "얼마나 더?"
+        ],
+        [
+          "npc",
+          "내일 아침까지?"
+        ],
+        [
+          "narration",
+          "당신이 웃으며 시우의 목에 팔을 둘렀다. 시우가 당신을 끌어안고 입을 맞췄다. 뒷걸음질 치던 중 발치에 놓인 쿠션에 걸려 둘 다 휘청거렸다."
+        ],
+        [
+          "npc",
+          "윽, 잠깐."
+        ],
+        [
+          "narration",
+          "시우가 발로 쿠션을 밀어 놓았다. 당신이 그의 옷깃을 잡아당겼다."
+        ],
+        [
+          "npc",
+          "아, 진짜……."
+        ],
+        [
+          "narration",
+          "시우가 웃으며 다시 입을 맞췄다. 몇 걸음 더 물러나자 당신의 등이 문에 닿았다. 시우는 잠시 입술을 떼고 당신의 얼굴을 바라보았다."
+        ],
+        [
+          "npc",
+          "오늘 나 엄청 보고 싶었거든."
+        ],
+        [
+          "narration",
+          "평소와 달리 장난기 없는 목소리였다. 당신이 그의 뺨을 감싸자 시우가 다시 고개를 숙였다."
+        ],
+        [
+          "narration",
+          "한참 뒤 시우가 당신의 어깨에 얼굴을 묻었다."
+        ],
+        [
+          "npc",
+          "…… 나 오늘 여기 있으면 안 돼?"
+        ]
+      ]
+    }
+  },
+  "정태오": {
+    "early": {
+      "source": "home",
+      "host": "npc",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "…… 조금만 더 있다 가면 안 되나."
+        ],
+        [
+          "player",
+          "얼마나?"
+        ],
+        [
+          "npc",
+          "그게……."
+        ],
+        [
+          "narration",
+          "당신이 웃으며 태오의 목에 팔을 둘렀다. 태오가 흠칫하더니 조심스럽게 고개를 숙였다."
+        ],
+        [
+          "narration",
+          "입을 맞추며 물러서던 태오의 등이 문에 부딪혔다."
+        ],
+        [
+          "npc",
+          "윽."
+        ],
+        [
+          "player",
+          "괜찮아?"
+        ],
+        [
+          "npc",
+          "문제없어."
+        ],
+        [
+          "player",
+          "무슨 현장 보고 하는 것 같아."
+        ],
+        [
+          "narration",
+          "당신이 웃음을 터뜨리자 태오도 결국 피식 웃었다. 귀가 새빨갰다."
+        ],
+        [
+          "npc",
+          "…… 놀리지 마."
+        ],
+        [
+          "narration",
+          "태오가 잠시 머뭇거리다가 당신을 다시 끌어안았다."
+        ],
+        [
+          "npc",
+          "한 번만 더 해도 되나."
+        ]
+      ]
+    },
+    "later": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "보고 싶어서 왔어."
+        ],
+        [
+          "narration",
+          "당신이 현관문을 닫고 태오에게 안겼다. 태오가 허리를 감싸 안으며 깊게 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "몇 걸음 물러서던 중 발이 엉켰다."
+        ],
+        [
+          "player",
+          "읏,"
+        ],
+        [
+          "narration",
+          "태오가 당신을 받쳐 주었다. 발치에 걸리던 신발을 옆으로 밀어 놓고 다시 다가왔다."
+        ],
+        [
+          "player",
+          "태오야……."
+        ],
+        [
+          "npc",
+          "응."
+        ],
+        [
+          "narration",
+          "태오가 당신의 뺨을 감싸고 입을 맞췄다. 당신도 그의 목에 팔을 둘러 끌어당겼다."
+        ],
+        [
+          "narration",
+          "입맞춤이 끝나고도 태오는 한동안 당신을 놓아주지 않았다."
+        ],
+        [
+          "npc",
+          "…… 많이 보고 싶었어."
+        ],
+        [
+          "narration",
+          "태오가 당신의 머리카락을 쓸어 넘겼다."
+        ],
+        [
+          "npc",
+          "오늘 같이 있어도 되나."
+        ]
+      ]
+    }
+  },
+  "백지한": {
+    "early": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "보고 싶었어."
+        ],
+        [
+          "narration",
+          "당신이 반갑게 팔을 벌리자 지한이 곧장 입을 맞춰 왔다. 그의 어깨에 걸쳐 있던 가방이 툭 떨어졌다."
+        ],
+        [
+          "player",
+          "잠깐, 문, 문 안 닫았어."
+        ],
+        [
+          "npc",
+          "아, 씨. 잠깐만."
+        ],
+        [
+          "narration",
+          "지한이 황급히 뒤로 손을 뻗어 문을 닫았다. 당신이 웃으며 그의 넥타이를 잡아당기자 다시 입술이 맞닿았다."
+        ],
+        [
+          "narration",
+          "서로 발이 엉켜 몇 걸음이나 비틀거렸다."
+        ],
+        [
+          "npc",
+          "윽."
+        ],
+        [
+          "narration",
+          "지한의 팔꿈치가 신발장에 부딪혔다."
+        ],
+        [
+          "player",
+          "괜찮아?"
+        ],
+        [
+          "npc",
+          "어, 어. 괜찮아."
+        ],
+        [
+          "narration",
+          "눈이 마주치자 결국 둘 다 웃음을 터뜨렸다."
+        ],
+        [
+          "npc",
+          "하하. 나 오늘 왜 이러냐."
+        ],
+        [
+          "narration",
+          "지한이 민망한 듯 웃으며 당신의 뺨을 감쌌다."
+        ],
+        [
+          "npc",
+          "…… 다시 해도 되지?"
+        ]
+      ]
+    },
+    "later": {
+      "source": "home",
+      "host": "npc",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "벌써 가려고?"
+        ],
+        [
+          "player",
+          "아쉽게 왜 그래."
+        ],
+        [
+          "npc",
+          "그럼 조금만 더 있다 가든가."
+        ],
+        [
+          "narration",
+          "지한이 당신의 손을 잡았다. 당신이 그의 품에 안기자 기다렸다는 듯 입을 맞춰 왔다."
+        ],
+        [
+          "narration",
+          "서로를 끌어안고 몇 걸음 물러서다가 문고리에 지한의 셔츠가 걸렸다."
+        ],
+        [
+          "npc",
+          "아, 잠깐……."
+        ],
+        [
+          "narration",
+          "지한이 셔츠를 빼내고는 당신을 다시 끌어안았다. 당신도 웃으며 그의 옷깃을 잡아당겼다."
+        ],
+        [
+          "npc",
+          "너도 참……."
+        ],
+        [
+          "narration",
+          "지한은 말을 마치지 않고 다시 입을 맞췄다. 한참 뒤 당신이 그의 뺨을 어루만지자 지한이 고개를 기울여 손바닥에 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "오늘따라 보내기가 싫네."
+        ],
+        [
+          "narration",
+          "지한이 당신의 손을 꼭 쥐었다."
+        ],
+        [
+          "npc",
+          "그냥 자고 가지 그래."
+        ]
+      ]
+    }
+  },
+  "임하나": {
+    "early": {
+      "source": "home",
+      "host": "either",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "…… 있잖아,"
+        ],
+        [
+          "player",
+          "응?"
+        ],
+        [
+          "npc",
+          "잠깐만 눈 감아 봐."
+        ],
+        [
+          "narration",
+          "당신이 눈을 감자 하나가 살며시 입을 맞췄다. 당신도 하나의 허리를 감싸 안았다."
+        ],
+        [
+          "narration",
+          "놀란 하나가 뒷걸음질 치다가 문에 등을 부딪혔다."
+        ],
+        [
+          "npc",
+          "앗!"
+        ],
+        [
+          "player",
+          "괜찮아?"
+        ],
+        [
+          "npc",
+          "으, 응. 괜찮아."
+        ],
+        [
+          "narration",
+          "하나가 새빨개진 얼굴로 당신을 올려다보았다."
+        ],
+        [
+          "npc",
+          "나도 좀 멋있게 해 보고 싶었는데……."
+        ],
+        [
+          "narration",
+          "당신이 웃으며 하나의 뺨에 입을 맞췄다."
+        ],
+        [
+          "player",
+          "귀여운데?"
+        ],
+        [
+          "npc",
+          "아아, 하지 마아……."
+        ],
+        [
+          "narration",
+          "하나가 당신의 어깨에 얼굴을 묻었다. 그러고는 슬그머니 고개를 들어 당신에게 다시 입을 맞췄다."
+        ]
+      ]
+    },
+    "later": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "보고 싶었어."
+        ],
+        [
+          "narration",
+          "하나가 현관문이 닫히자마자 당신을 끌어안았다. 당신이 반갑게 입을 맞추자 하나도 두 팔로 당신의 목을 감싸 안았다."
+        ],
+        [
+          "npc",
+          "앗, 잠깐……."
+        ],
+        [
+          "narration",
+          "하나의 어깨에서 가방이 미끄러졌다. 하나는 가방을 신발장 옆에 내려놓고 다시 당신에게 다가왔다."
+        ],
+        [
+          "npc",
+          "…… 있잖아,"
+        ],
+        [
+          "player",
+          "응."
+        ],
+        [
+          "npc",
+          "오늘은 나 좀 많이 안아 줘."
+        ],
+        [
+          "narration",
+          "당신이 하나를 끌어안았다. 하나는 한참 동안 당신의 품에 머물다가 고개를 들었다."
+        ],
+        [
+          "narration",
+          "이번에는 하나가 먼저 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "…… 오늘 자고 가도 돼?"
+        ]
+      ]
+    }
+  },
+  "차유리": {
+    "early": {
+      "source": "home",
+      "host": "npc",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "어머, 벌써 갈 시간이야?"
+        ],
+        [
+          "narration",
+          "유리가 아쉬운 듯 당신의 손을 잡았다."
+        ],
+        [
+          "npc",
+          "가기 전에 뽀뽀 한 번만 해 주면 안 돼?"
+        ],
+        [
+          "narration",
+          "당신이 웃으며 입을 맞췄다. 유리가 당신의 허리를 감싸 안으며 한 걸음 다가왔다."
+        ],
+        [
+          "npc",
+          "앗, 잠깐."
+        ],
+        [
+          "narration",
+          "유리의 카디건이 문고리에 걸렸다."
+        ],
+        [
+          "npc",
+          "어머, 얘가 왜 이래."
+        ],
+        [
+          "narration",
+          "당신이 옷자락을 빼 주자 유리가 민망한 듯 웃었다."
+        ],
+        [
+          "npc",
+          "나름 분위기 잡아 본 건데. 못 본 걸로 해 줄래?"
+        ],
+        [
+          "narration",
+          "당신이 대답 대신 유리의 뺨에 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "어머……."
+        ],
+        [
+          "narration",
+          "유리가 눈을 동그랗게 뜨더니 환하게 웃었다."
+        ],
+        [
+          "npc",
+          "반대쪽도 해 줘."
+        ]
+      ]
+    },
+    "later": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "얼굴 좀 보자. 이게 며칠 만이야."
+        ],
+        [
+          "narration",
+          "유리가 당신의 양 뺨을 감싸고 입을 맞췄다. 당신도 유리의 허리를 끌어안았다."
+        ],
+        [
+          "narration",
+          "몇 걸음 물러나던 중 유리의 가방이 문고리에 걸렸다."
+        ],
+        [
+          "npc",
+          "아, 정말……."
+        ],
+        [
+          "narration",
+          "유리가 가방을 벗어 신발장 위에 올려놓았다. 당신이 유리의 손을 잡아당기자 금세 다시 입술이 맞닿았다."
+        ],
+        [
+          "npc",
+          "오늘은 좀 오래 있어도 되지?"
+        ],
+        [
+          "player",
+          "얼마든지."
+        ],
+        [
+          "narration",
+          "유리가 만족스러운 듯 웃었다. 당신의 머리카락을 귀 뒤로 넘겨 주고 다시 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "한참 뒤 유리가 당신의 이마에 제 이마를 맞댔다."
+        ],
+        [
+          "npc",
+          "오늘은 일도 안 가져왔어."
+        ],
+        [
+          "player",
+          "정말?"
+        ],
+        [
+          "npc",
+          "응. 온종일 너랑 놀려고."
+        ],
+        [
+          "narration",
+          "유리가 웃으며 당신의 손에 깍지를 꼈다."
+        ],
+        [
+          "npc",
+          "내일 아침도 같이 먹을까?"
+        ]
+      ]
+    }
+  },
+  "오세린": {
+    "early": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "으음, 얼굴 보니까 좋다."
+        ],
+        [
+          "narration",
+          "세린이 웃으며 당신을 끌어안았다. 당신이 고개를 숙여 입을 맞추자 세린도 발뒤꿈치를 살짝 들었다."
+        ],
+        [
+          "narration",
+          "그러다 발치에 놓인 신발에 걸려 휘청거렸다."
+        ],
+        [
+          "npc",
+          "앗!"
+        ],
+        [
+          "narration",
+          "당신이 황급히 세린을 붙잡았다."
+        ],
+        [
+          "player",
+          "괜찮아?"
+        ],
+        [
+          "npc",
+          "응, 응. 으음…… 조금 창피한데."
+        ],
+        [
+          "narration",
+          "세린이 양손으로 붉어진 뺨을 감쌌다. 당신이 웃자 세린도 결국 웃음을 터뜨렸다."
+        ],
+        [
+          "npc",
+          "잠깐만. 신발부터 벗고."
+        ],
+        [
+          "narration",
+          "신발을 가지런히 벗어 놓은 세린이 다시 당신 앞에 섰다."
+        ],
+        [
+          "npc",
+          "자, 이제 다시 안아 줘."
+        ]
+      ]
+    },
+    "later": {
+      "source": "home",
+      "host": "either",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "오늘따라 자꾸 네 옆에 있고 싶네."
+        ],
+        [
+          "narration",
+          "세린이 당신에게 다가와 허리를 감싸 안았다. 당신이 고개를 숙이자 세린이 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "서로를 끌어안고 물러나다가 현관에 놓인 종이 가방을 넘어뜨렸다."
+        ],
+        [
+          "player",
+          "앗, 저거……."
+        ],
+        [
+          "narration",
+          "세린이 흘끗 바닥을 내려다보았다."
+        ],
+        [
+          "npc",
+          "이따 치우자."
+        ],
+        [
+          "narration",
+          "세린은 가방을 옆으로 옮기고 다시 당신에게 다가왔다. 당신이 두 팔로 세린을 끌어안자 세린도 웃으며 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "한참 뒤 세린이 당신의 얼굴을 가만히 올려다보았다."
+        ],
+        [
+          "npc",
+          "으음. 아무래도 오늘은 혼자 자기 싫은데."
+        ],
+        [
+          "narration",
+          "세린이 당신의 손을 잡았다."
+        ],
+        [
+          "npc",
+          "같이 있을래?"
+        ]
+      ]
+    }
+  },
+  "유지안": {
+    "early": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "보고 싶었어!"
+        ],
+        [
+          "narration",
+          "지안이 활짝 웃으며 당신을 끌어안았다. 당신도 반갑게 지안의 목에 팔을 둘렀다."
+        ],
+        [
+          "narration",
+          "지안이 고개를 숙여 입을 맞추다가 그만 당신의 발을 밟았다."
+        ],
+        [
+          "player",
+          "악!"
+        ],
+        [
+          "npc",
+          "어어, 미안!"
+        ],
+        [
+          "narration",
+          "지안이 황급히 발을 뗐다. 그러다 신발장에 팔을 부딪혔다."
+        ],
+        [
+          "npc",
+          "아야!"
+        ],
+        [
+          "narration",
+          "당신이 웃음을 터뜨리자 지안도 배를 잡고 웃었다."
+        ],
+        [
+          "npc",
+          "아, 나 진짜 왜 이렇게 정신이 없지?"
+        ],
+        [
+          "player",
+          "그렇게 보고 싶었어?"
+        ],
+        [
+          "npc",
+          "어! 엄청!"
+        ],
+        [
+          "narration",
+          "지안이 웃으며 당신을 다시 끌어안았다. 이번에는 당신이 먼저 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "…… 한 번 더!"
+        ]
+      ]
+    },
+    "later": {
+      "source": "home",
+      "host": "either",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "이리 와 봐. 안아 줄게."
+        ],
+        [
+          "player",
+          "지안이가 안기고 싶은 거 아니고?"
+        ],
+        [
+          "npc",
+          "들켰네."
+        ],
+        [
+          "narration",
+          "지안이 웃으며 당신을 끌어안았다. 당신이 지안의 뺨을 감싸고 입을 맞추자 지안도 허리를 감싸 안았다."
+        ],
+        [
+          "narration",
+          "몇 걸음 물러나다 문 옆에 세워 둔 우산이 쓰러졌다."
+        ],
+        [
+          "player",
+          "앗, 우산……."
+        ],
+        [
+          "npc",
+          "내가 이따 정리할게."
+        ],
+        [
+          "narration",
+          "지안이 우산을 벽 쪽으로 밀어 놓았다. 당신이 지안의 목에 팔을 두르자 지안이 다시 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "한참 뒤 지안이 이마를 맞대고 웃었다."
+        ],
+        [
+          "npc",
+          "나 너 이렇게 좋아해도 되나?"
+        ],
+        [
+          "player",
+          "안 될 건 또 뭐야."
+        ],
+        [
+          "npc",
+          "그치?"
+        ],
+        [
+          "narration",
+          "지안이 당신의 뺨에 연달아 입을 맞췄다."
+        ],
+        [
+          "npc",
+          "오늘 같이 자자. 내일 눈 뜨자마자 네 얼굴 보고 싶어."
+        ]
+      ]
+    }
+  },
+  "공재희": {
+    "early": {
+      "source": "home",
+      "host": "npc",
+      "needsStay": false,
+      "lines": [
+        [
+          "npc",
+          "진짜 가? 진짜아?"
+        ],
+        [
+          "player",
+          "왜, 가지 마?"
+        ],
+        [
+          "npc",
+          "웅. 가지 마."
+        ],
+        [
+          "narration",
+          "재희가 당신의 팔을 잡아당겼다. 당신도 몸을 돌려 재희를 끌어안았다. 입을 맞추다가 손에 들고 있던 휴대폰을 떨어뜨렸다."
+        ],
+        [
+          "npc",
+          "아악, 내 폰!"
+        ],
+        [
+          "player",
+          "주워야지!"
+        ],
+        [
+          "npc",
+          "이따가아!"
+        ],
+        [
+          "narration",
+          "재희가 웃으며 다시 입을 맞추려다가 당신과 이마를 부딪쳤다."
+        ],
+        [
+          "npc",
+          "아야!"
+        ],
+        [
+          "player",
+          "푸하하!"
+        ],
+        [
+          "npc",
+          "아, 웃지 말라구!"
+        ],
+        [
+          "narration",
+          "재희가 입술을 삐죽 내밀었다. 당신이 그 입술에 가볍게 입을 맞추자 재희의 입꼬리가 슬그머니 올라갔다."
+        ],
+        [
+          "npc",
+          "…… 한 번으로 될 것 같아?"
+        ],
+        [
+          "narration",
+          "재희가 다시 양팔을 벌렸다."
+        ]
+      ]
+    },
+    "later": {
+      "source": "visit",
+      "host": "player",
+      "needsStay": true,
+      "lines": [
+        [
+          "npc",
+          "나 보고 싶었지?"
+        ],
+        [
+          "player",
+          "웬일이야?"
+        ],
+        [
+          "npc",
+          "보고 싶어서 왔지이."
+        ],
+        [
+          "narration",
+          "재희가 현관문을 닫고 당신의 목에 팔을 둘렀다. 당신이 재희의 허리를 끌어안으며 입을 맞췄다."
+        ],
+        [
+          "narration",
+          "몇 걸음 물러나던 중 재희의 가방 끈이 문고리에 걸렸다."
+        ],
+        [
+          "npc",
+          "읏, 아, 잠깐……."
+        ],
+        [
+          "narration",
+          "재희가 얼른 가방을 벗어 바닥에 내려놓았다. 당신이 다시 팔을 벌리자 재희가 냉큼 품에 안겼다."
+        ],
+        [
+          "npc",
+          "아, 진짜. 며칠을 못 본 거야."
+        ],
+        [
+          "narration",
+          "당신이 재희의 뺨을 감싸고 입을 맞췄다. 재희도 당신을 꼭 끌어안았다."
+        ],
+        [
+          "player",
+          "…… 많이 보고 싶었어?"
+        ],
+        [
+          "npc",
+          "웅."
+        ],
+        [
+          "narration",
+          "재희가 잠시 입술을 떼고 당신을 올려다보았다."
+        ],
+        [
+          "npc",
+          "그러니까 오늘은 나만 예뻐해 줘."
+        ],
+        [
+          "narration",
+          "재희가 웃으며 당신의 손을 잡았다."
+        ],
+        [
+          "npc",
+          "나 자고 갈래."
+        ]
+      ]
+    }
+  }
+};
+
+const doorwayKissRules=Object.freeze({base:.15,miss:.35,gap:5,longing:10,cooldown:7,earlyEnd:30,laterStart:91});
+function doorwayKissReady(p,day){
+ const v=initSim();
+ if(v.finished||!v.running||day!==v.day||!vIsDating(p)||platonicOnly(p)||relationshipTier(p)<3)return false;
+ const since=v.couple?.[p]?.since;
+ if(!Number.isInteger(since)||day<=since)return false;
+ const c=touchContext(p,day);
+ if(c.conflicted||c.tired||c.security<5||relationshipBoundaryLine(p,day))return false;
+ if(healthRecord().sickDays>0)return false;
+ // Approved dialogue is casual. Unapproved polite counterparts must not be silently published.
+ return !!speechRegisterIndex(p,'npc',day)&&!!speechRegisterIndex(p,'player',day);
+}
+function doorwayCanStay(ev,p){
+ const v=initSim(),day=ev.day??v.day,run=v.running;
+ if(!run||v.activeEvent!==ev||v.day!==day||!overnightReady(p,day,true))return false;
+ for(let slot=run.slot+1;slot<=3;slot++){
+  if(run.plan[slot]!=='휴식'||fixedActivity(day,slot)||!npcMeetingTime(p,day,slot))return false;
+ }
+ return true;
+}
+function planDoorwayKiss(ev,p,source,host,gap=0,canRevisit=false,random=Math.random){
+ const v=initSim(),day=ev.day??v.day,r=doorwayKissRules;
+ if(v.activeEvent!==ev||!doorwayKissReady(p,day)||!doorwayKissScenes[p])return null;
+ if(source==='visit'&&ev.doorVisit?.reason!=='miss')return null;
+ const z=socialRecord(p),last=z.doorwayKissLast;
+ if(last&&day-last<r.cooldown)return null;
+ const since=coupleRecord(p).since,age=day-since;
+ const c=touchContext(p,day);
+ const laterShare=Math.max(.15,Math.min(.85,.25+(age-31)/120+(c.growth?.15:0)));
+ const phase=age<=r.earlyEnd?'early':age>=r.laterStart?'later':random()<laterShare?'later':'early';
+ const scene=doorwayKissScenes[p][phase];
+ if(scene.source!==source)return null;
+ if(scene.host!=='either'&&scene.host!==host){
+  if(source!=='home'||scene.host!=='npc'||!canRevisit)return null;
+  host='npc';
+ }
+ if(source==='home'&&ev.homeScene===4&&host!=='npc')return null;
+ if(scene.needsStay&&!doorwayCanStay(ev,p))return null;
+ const chance=gap>=r.gap||memoryFor(p).feelings.longing>=r.longing?r.miss:r.base;
+ if(random()>=chance)return null;
+ return {source,host,phase,day,since,gap,chance,consent:null,ending:null};
+}
+function doorwayKissLive(ev,p){
+ const v=initSim(),o=ev.doorwayKiss;
+ return !!o&&v.activeEvent===ev&&v.day===o.day&&vIsDating(p)&&coupleRecord(p).since===o.since;
+}
+function doorwayLineText(p,side,line,day){
+ // The Doyun opening mixes registers in the approved draft. Normalize its ending only.
+ if(p==='강도윤'&&side==='npc'&&line==='보고 싶어서 왔어요. 들어가도 돼?')line='보고 싶어서 왔어. 들어가도 돼?';
+ const term=agreedAddress(p,side,day);
+ if(term&&side==='player'){
+  const calls={서이준:'이준아',강도윤:'도윤아',정태오:'태오야'};
+  const old=calls[p];
+  if(old&&line.startsWith(old))line=term+line.slice(old.length);
+  if(p==='유지안'&&line.startsWith('지안이가')&&term!=='지안아')line=withAddress(line.replace(/^지안이가/,'지안 씨가'),term,p,side);
+ }
+ return line;
+}
+function doorwayExpression(p,phase,line,i,scene){
+ const frames=dialoguePortraits[p]?.frames||[];
+ if(/^(?:앗|악|아야|아악|윽|읏|흡|아, 잠깐|아, 씨|아, 코|조심, 윽|어, 어|으, 응)/.test(line))return frames.includes('당황')?'당황':'기본';
+ if(i===scene.lines.length-1||i>=scene.lines.length-2){
+  if(phase==='later'&&frames.includes('진지'))return '진지';
+  if(p==='임하나'&&frames.includes('부끄러움'))return '부끄러움';
+ }
+ if(phase==='early'&&i>0)return frames[1]||'기본';
+ return '기본';
+}
+function renderDoorwayLine(ev,p,index){
+ const o=ev.doorwayKiss,scene=doorwayKissScenes[p]?.[o?.phase],row=scene?.lines[index];
+ if(!row)return;
+ const [side,raw]=row;
+ if(side==='narration')return add('이야기',raw,false,false,undefined,true);
+ const player=side==='player',line=doorwayLineText(p,side,raw,o.day);
+ return add(player?state.name:p,line,player,false,player?undefined:doorwayExpression(p,o.phase,line,index,scene),true);
+}
+function recordDoorwayKiss(ev,p){
+ const o=ev.doorwayKiss,v=initSim();
+ if(!doorwayKissLive(ev,p)||o.consent!==true||o.recorded)return;
+ o.recorded=true;
+ const f=flirtRecord(p);
+ f.touches.push({day:o.day,type:'입맞춤',scene:'doorway:'+o.phase});
+ f.interest+=1;
+ v.affection[p]=Math.min(999,(v.affection[p]||0)+2);
+ feel(p,{security:1,longing:-2});
+ remember(p,'doorway:kiss:'+o.day,'현관에서 서로 입을 맞췄다.');
+ writeJournal(p+' · 현관에서의 입맞춤');
+}
+function renderDoorwayKiss(ev,p,greetingAlready=false){
+ const v=initSim(),o=ev.doorwayKiss,scene=doorwayKissScenes[p]?.[o?.phase];
+ if(!o||!scene||!doorwayKissLive(ev,p))return false;
+ if(!o.offered){
+  // Revalidate before the first prompt; no retroactive opportunity in an older save.
+  if(!doorwayKissReady(p,o.day)||scene.needsStay&&!doorwayCanStay(ev,p))return false;
+  o.offered=true;socialRecord(p).doorwayKissLast=o.day;save();
+ }
+ $('progress').textContent='현관에서의 입맞춤';
+ if(!greetingAlready)renderDoorwayLine(ev,p,0);
+ const refresh=()=>{save();renderChoiceEvent();renderSim()};
+ const near='상대의 행동에 응한다',space='조금 거리를 유지한다';
+ if(o.consent===null){
+  for(const [yes,label] of [[true,near],[false,space]])choiceButton(label,()=>{
+   if(!doorwayKissLive(ev,p)||o.consent!==null)return;
+   if(yes&&(!doorwayKissReady(p,o.day)||scene.needsStay&&!doorwayCanStay(ev,p)))return;
+   o.consent=yes;
+   if(yes)recordDoorwayKiss(ev,p);
+   refresh();
+  });
+  return true;
+ }
+ if(!o.consent){
+  add('이야기',space,false,false,undefined,true);
+  // The visitor can still talk normally. A date finishes without another kiss prompt.
+  if(o.source==='visit')return false;
+  choiceButton('일정 계속하기',finishEvent);return true;
+ }
+ for(let i=1;i<scene.lines.length;i++)renderDoorwayLine(ev,p,i);
+ const stay=o.host==='npc'?'오늘 여기서 자고 가도 돼?':'오늘은 우리 집에서 자고 갈래?';
+ const labels={kiss:'다시 입을 맞춘다',hug:'서로를 끌어안는다',usual:'편하게 이야기만 나눈다',stay};
+ if(!o.ending){
+  for(const kind of ['kiss','hug','usual','stay']){
+   if(kind==='stay'&&!doorwayCanStay(ev,p))continue;
+   choiceButton(labels[kind],()=>{
+    if(!doorwayKissLive(ev,p)||o.ending||!o.consent)return;
+    if(kind==='stay'&&!doorwayCanStay(ev,p))return;
+    o.ending=kind;
+    if(kind==='stay'){
+     recordOvernightStay(p,o.day);
+     if(v.overnightPending?.p===p&&v.overnightPending.day===o.day)v.overnightPending.host=o.host;
+    }
+    refresh();
+   });
+  }
+  return true;
+ }
+ if(o.ending==='stay'){
+  add(state.name,labels.stay,true,false,undefined,true);
+  // Continue with the existing shared-night record and the matching room's lights-out
+  // scene, without replaying the introductory kiss or automatically selecting further intimacy.
+  add('이야기','두 사람은 오늘 밤을 함께 보내기로 했다.');
+  addHomeLightsOut(o.host==='npc'?p:null);
+ }else add('이야기',labels[o.ending],false,false,undefined,true);
+ choiceButton('일정 계속하기',()=>{if(doorwayKissLive(ev,p)&&o.ending)finishEvent()});
+ return true;
+}
 const stayEveningScenes = {
   '서이준': [
     '좋아요. 아침에 눈뜨면 제일 먼저 보고 싶어요.',
@@ -13830,7 +15132,13 @@ function renderIjunCoop(ev,p){
 }
 function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev.homeScene===undefined){
  ev.chapterOffered=chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0;
- ev.homeScene=homeDateSceneNumber(p,ev.day??v.day);save()}
+ ev.homeScene=homeDateSceneNumber(p,ev.day??v.day);
+ if(!ev.chapterOffered){
+  const host=ev.homeScene===3?'npc':'player';
+  ev.doorwayKiss=planDoorwayKiss(ev,p,'home',host,ev.doorwayGap||0,!!f.seen.home3&&ev.homeScene>=4);
+  if(ev.doorwayKiss?.host==='npc'&&ev.homeScene!==3){ev.homeScene=3;storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);}
+ }
+ save()}
  if(ev.homeScene!==3&&(ev.pairItemQuestion||!ev.answered&&!ev.coupleChapter)&&renderPairItemQuestion(ev,p))return;
  if(ev.chapterOffered&&!ev.answered&&(ev.coupleChapter||chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0)){
   const host=ev.homeScene===3?'npc':'player';
@@ -13853,6 +15161,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  if(renderDateSpark(ev,'홈데이트',[p],!ev.answered))return;
  add('이야기',a[1]);add(p,a[2]);if(ev.answered){add(state.name,ev.selected,true);if(ev.homeTouchText)add('이야기',ev.homeTouchText);if(ev.response)add(p,ev.response);
  if(renderIjunCoop(ev,p))return;
+ if(ev.doorwayKiss&&ev.selected===a[3]&&renderDoorwayKiss(ev,p))return;
  if(a[5]&&ev.selected===a[6]&&!romanceBonusFields.some(key=>ev[key])){choiceButton('일정 계속하기',finishEvent);return}
  if((ev.selected===a[3]||ev.homeScene===3)&&!ev.overnight&&!ev.homeEvening?.intimacy?.kiss&&renderHomeExtension(ev,p))return;
  if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
@@ -15386,6 +16695,7 @@ function startDoorVisit(arrival,activityNote=''){
   '집 안에서 현관 초인종 소리가 들렸다.';
  v.activeEvent={person:p,place:'home',day,slot,description:(activityNote?activityNote+'\n\n':'')+knock,
   doorVisit:{reason,gap,arrival,variant,...(repair?{repair}:{}),...(distanceDay!=null?{distanceDay}:{})}};
+ if(reason==='miss')v.activeEvent.doorwayKiss=planDoorwayKiss(v.activeEvent,p,'visit','player',gap);
  save();renderChoiceEvent();return true;
 }
 
@@ -15639,7 +16949,8 @@ function renderDoorVisit(ev){
  }
  $('where').textContent='연화빌라 · 복도';
  $('progress').textContent=repair?'문 앞에서 꺼낸 이야기':worry?'안부를 물으러 온 손님':'보고 싶어서 온 손님';
- add(p,turn%3!==2?spokenCall(p,'npc',day,opening):opening);
+ if(ev.doorwayKiss&&!repair&&!worry)renderDoorwayLine(ev,p,0);
+ else add(p,turn%3!==2?spokenCall(p,'npc',day,opening):opening);
  if(!repair&&!worry&&spoke){
   add(state.name,choices.waited,true);
   add(p,doorstepMeetingReplies[p][npc]);
@@ -15661,7 +16972,7 @@ function renderDoorVisit(ev){
   add(p,o.finalReply);
   add('이야기','짧은 인사 뒤에 복도를 따라 발소리가 멀어졌다.');
  }else{
-  const entry=add('이야기',approach==='inside'?'현관문을 활짝 열고 안으로 안내했다. 마주 앉으니 복도의 소음이 한결 멀게 들렸다.':'문을 열었다. 우리는 현관 앞에 잠시 마주 섰다.');
+  const entry=add('이야기',approach==='inside'?(ev.doorwayKiss?'현관문을 활짝 열고 안으로 안내했다.':'현관문을 활짝 열고 안으로 안내했다. 마주 앉으니 복도의 소음이 한결 멀게 들렸다.'):'문을 열었다. 우리는 현관 앞에 잠시 마주 섰다.');
   if(approach==='inside')setLineBackdrop(entry,playerRoomIllustrations[ev.slot??v.slot??0],'연화빌라 · 우리 집');
   if(repair){
    add(p,admission);
@@ -15698,6 +17009,7 @@ function renderDoorVisit(ev){
    add(p,o.finalReply);
    add('이야기','짧게 안부를 나누고 손을 흔들었다. 오늘은 그걸로 인사가 됐다.');
   }else{
+   if(approach==='inside'&&ev.doorwayKiss&&renderDoorwayKiss(ev,p,true))return;
    add('이야기',voice.visit);add(p,o.finalReply);
   }
  }
@@ -15751,7 +17063,7 @@ function advanceDay(){const v=initSim(),run=v.running;if(!run)return;repairPendi
   invitedVia:d.invitedVia||null,day:v.day,slot:run.slot,
   description:d.group.includes(d.invitedVia)?'먼저 연락했던 '+d.invitedVia+' 옆에 서서 손을 흔들었다. 멀리서 다른 한 사람도 우리를 알아보고 다가왔다.':'모두의 동의로 잡은 약속 날이다.'};
  save();renderChoiceEvent();return
-}if(v.money<20000||v.energy<10){run.notes.push('외출 약속 취소 · 비용 또는 체력 부족');delete dateBook()[v.day];run.slot++;continue}v.money-=20000;v.energy-=10;run.notes.push(d.p+' · '+dateVenue(d.p,d.venue)+' 외출 (-20,000원)');v.activeEvent={person:d.p,place:'home',description:dayLabels[run.slot]+' 약속 시간에 맞춰 도착했다.',venue:dateVenue(d.p,d.venue),day:v.day,slot:run.slot,dateEvent:true,dateDisclosed:!!d.disclosed,answered:false};socialRecord(d.p).lastSeen=v.day;delete dateBook()[v.day];save();renderChoiceEvent();return}if(a==='자유외출'){const h=healthRecord();h.fatigue=Math.min(100,h.fatigue+4);run.outing=true;selectMonthOuting(v);save();drawTown();switchTab('map');return}const result=runActivity(a);run.notes.push(dayLabels[run.slot]+' · '+result.note);const practice=practiceSceneFor(a,result);if(practice){v.activeEvent=practice;save();renderChoiceEvent();return}if(result.programmingScene){v.activeEvent={person:'서이준',place:result.place,day:v.day,slot:v.slot,description:result.note,programmingScene:result.programmingScene};save();renderChoiceEvent();return}if(result.volunteer){v.activeEvent={place:'park',day:v.day,description:'봉사활동에 참여했다.',volunteerEvent:{guests:volunteerGuests()}};save();renderChoiceEvent();return}if(a==='대학 수업'&&state.job==='대학생'&&v.jaeheeIntro&&v.slot===1&&!npcLifeBusy('공재희',v.day,v.slot)&&!result.jobEvent&&!result.person&&Math.random()<.22){showEvent('campus','수업을 마치고 나오다가 모자와 마스크를 쓴 공재희를 발견했다.','공재희',a);return}if(result.jobEvent){const e=result.jobEvent;showEvent(a==='대학 수업'&&e[0]==='임하나'?'campus':'work',result.note+'\n\n'+(relationshipTier(e[0])>=1?(a==='대학 수업'?'수업을 마치고 대학 근처에서 '+e[0]+'과 다시 마주쳤다.':e[0]+'과 업무 중 다시 마주쳤다.'):e[2]),e[0],a,e);return}if(result.person){showEvent(result.place,result.note+'\n\n'+(['아르바이트','카페 실습'].includes(a)&&result.person==='강도윤'?(familiarEncounter('강도윤')?familiarEncounterLine('cafe','강도윤',v.day,v.slot||0):'일을 마치자 강도윤이 카운터에서 고개를 들었다.'):' '+arrivalText(result.place,result.person)),result.person,a);return}if(doorHomeActivities.has(a)&&result.place==='home'&&startDoorVisit('home',result.note))return;
+}if(v.money<20000||v.energy<10){run.notes.push('외출 약속 취소 · 비용 또는 체력 부족');delete dateBook()[v.day];run.slot++;continue}v.money-=20000;v.energy-=10;run.notes.push(d.p+' · '+dateVenue(d.p,d.venue)+' 외출 (-20,000원)');v.activeEvent={person:d.p,place:'home',description:dayLabels[run.slot]+' 약속 시간에 맞춰 도착했다.',venue:dateVenue(d.p,d.venue),day:v.day,slot:run.slot,dateEvent:true,dateDisclosed:!!d.disclosed,answered:false};if(v.activeEvent.venue==='홈데이트')v.activeEvent.doorwayGap=Math.max(0,v.day-doorLastMeeting(v,d.p,socialRecord(d.p),vIsDating(d.p)));socialRecord(d.p).lastSeen=v.day;delete dateBook()[v.day];save();renderChoiceEvent();return}if(a==='자유외출'){const h=healthRecord();h.fatigue=Math.min(100,h.fatigue+4);run.outing=true;selectMonthOuting(v);save();drawTown();switchTab('map');return}const result=runActivity(a);run.notes.push(dayLabels[run.slot]+' · '+result.note);const practice=practiceSceneFor(a,result);if(practice){v.activeEvent=practice;save();renderChoiceEvent();return}if(result.programmingScene){v.activeEvent={person:'서이준',place:result.place,day:v.day,slot:v.slot,description:result.note,programmingScene:result.programmingScene};save();renderChoiceEvent();return}if(result.volunteer){v.activeEvent={place:'park',day:v.day,description:'봉사활동에 참여했다.',volunteerEvent:{guests:volunteerGuests()}};save();renderChoiceEvent();return}if(a==='대학 수업'&&state.job==='대학생'&&v.jaeheeIntro&&v.slot===1&&!npcLifeBusy('공재희',v.day,v.slot)&&!result.jobEvent&&!result.person&&Math.random()<.22){showEvent('campus','수업을 마치고 나오다가 모자와 마스크를 쓴 공재희를 발견했다.','공재희',a);return}if(result.jobEvent){const e=result.jobEvent;showEvent(a==='대학 수업'&&e[0]==='임하나'?'campus':'work',result.note+'\n\n'+(relationshipTier(e[0])>=1?(a==='대학 수업'?'수업을 마치고 대학 근처에서 '+e[0]+'과 다시 마주쳤다.':e[0]+'과 업무 중 다시 마주쳤다.'):e[2]),e[0],a,e);return}if(result.person){showEvent(result.place,result.note+'\n\n'+(['아르바이트','카페 실습'].includes(a)&&result.person==='강도윤'?(familiarEncounter('강도윤')?familiarEncounterLine('cafe','강도윤',v.day,v.slot||0):'일을 마치자 강도윤이 카운터에서 고개를 들었다.'):' '+arrivalText(result.place,result.person)),result.person,a);return}if(doorHomeActivities.has(a)&&result.place==='home'&&startDoorVisit('home',result.note))return;
 if(startSurpriseVisit(a,result)||meetNeighborAfterActivity(a,result))return;run.slot++}
 if(startDoorVisit(doorHomeActivities.has(run.plan[3])?'home':'return'))return;
 const completed=v.day,notes=run.notes.slice();npcLifeTick(completed);crushNight(completed);emotionNight(completed);coupleIssueNight(completed);triangleReportNight(completed);aftermathNight(completed);exNight(completed);breakupNight(completed);if(healthRecord().fatigue>=65)developmentRecord().fatigueDays[completed]=true;healthNight(completed,run,notes);if(deliverPhone(completed))notes.push('휴대전화 · 새 메시지가 도착했다.');const beforeSleep=v.energy;v.energy=Math.min(100,v.energy+(healthRecord().sickDays?35:60));notes.push('수면 · 체력 +'+(v.energy-beforeSleep)+' ('+v.energy+'/100)');v.money-=10000;notes.push('기본 생활비 -10,000원');householdNight(completed,notes);if(state.job==='회사원'&&calendarDate(completed).last){v.money+=2400000;notes.push('월급 입금 +2,400,000원')}if(calendarDate(completed).last){v.money-=550000;notes.push('월세 및 관리비 -550,000원')}if(v.money<0)notes.push('생활비 부족 · 미납액 '+(-v.money).toLocaleString()+'원 (다음 수입에서 충당)');recordMonthPlan(v,completed);delete v.weekPlans[completed];v.running=null;v.slot=0;if(completed>=365)v.finished=true;else v.day++;writeJournal('DAY '+completed+' 일정 결과\n'+notes.join('\n'));if(completed>=365){v.activeEvent={place:'home',description:'2월 28일, 마지막 하루.',christmasEvent:'ending',day:v.day};save();renderChoiceEvent()}else if(v.overnightPending?.day===completed){const {p,loveNight,loveRoute,host}=v.overnightPending;delete v.overnightPending;v.activeEvent={place:'home',person:p,day:v.day,description:'다음 날 아침.',coupleMorning:true,loveNight,loveRoute,host};v.weekEnd=null;save();renderChoiceEvent()}else{
@@ -15845,6 +17157,7 @@ function albumCapture(ev){if(!ev)return;const v=initSim(),p=ev.person,day=ev.day
   capture(p+'|couple:everyday:'+(end?'repair':'argument'),p,end?'그날 못 한 말':'참다 꺼낸 말',log);
  }
  if(ev.doorVisit?.outcome)capture(p+'|doorVisit:'+ev.doorVisit.reason,p,doorVisitTitles[ev.doorVisit.reason],log);
+ if(ev.doorwayKiss?.recorded&&ev.doorwayKiss.ending)capture(p+'|doorwayKiss:'+ev.doorwayKiss.phase,p,ev.doorwayKiss.phase==='early'?'현관에서의 입맞춤 · 연애 초반':'현관에서의 입맞춤 · 익숙해진 연인',log);
  const homeBeat=ev.homeEvening?.intimacy||ev.sharedLife?.intimacy||ev.overnight?.intimacy;
  const night=ev.coupleChapter?.night||ev.tripScene?.night||ev.alleyDate?.night||homeBeat;
  if(ev.alleyDate?.kiss==='yes')capture(p+'|date:alleyKiss',p,'집에 가는 길, 골목에서',log);
@@ -15889,7 +17202,7 @@ if(ev.dateEvent&&p){
  if(ev.homeScene&&ev.answered)capture(p+'|home:'+ev.homeScene,p,'홈데이트 '+ev.homeScene,log);
 }}
 function albumMigrate(){const v=initSim(),a=albumData();migrateEndingCgs();for(const p of people){const m=memoryFor(p);for(const h of m.preferences.seasonHistory||[]){if(!albumSeasonNames[h.id]||!h.reply||a['event:'+p+'|'+h.id])continue;albumUnlock('event',p+'|'+h.id,p,albumSeasonNames[h.id],[[p,h.reply]],h.day||v.day)}for(const h of m.history||[]){const match=/^story:(-?\d+)$/.exec(h.id||'');if(match&&h.detail&&!a['event:'+p+'|story:'+match[1]])albumUnlock('event',p+'|story:'+match[1],p,String(h.detail),[['이야기','이전 진행에서 감상한 이야기 · '+h.detail]],h.day||v.day)}}}
-function albumCatalogue(){const list=Object.keys(lifeEndingText).map(k=>({key:'ending:life:'+k,person:'',category:'ending'}));for(const p of people)if(endingCgAssets[p])list.push({key:'ending:cg:'+p,person:p,category:'ending'});for(const p of people){for(const phase of ['argument','repair'])list.push({key:'event:'+p+'|couple:everyday:'+phase,person:p,category:'event'});for(const reason of Object.keys(doorVisitTitles))list.push({key:'event:'+p+'|doorVisit:'+reason,person:p,category:'event'});list.push({key:'event:'+p+'|date:alleyKiss',person:p,category:'event'},{key:'event:'+p+'|couple:loveNight',person:p,category:'event'});coupleChapters[p].forEach((_,i)=>list.push({key:'event:'+p+'|couple:chapter:'+i,person:p,category:'event'}));list.push({key:'ending:couple:chapter:'+p,person:p,category:'ending'})}for(const k of Object.keys(careerEndingText))list.push({key:'ending:career:'+k,person:'',category:'ending'});for(const [k,p] of Object.entries(developmentProjects))p.stages.forEach((_,i)=>list.push({key:'event:development:'+k+':'+i,person:'',category:'event'}));for(const name of Object.keys(professionRoutes)){for(let i=0;i<2;i++)list.push({key:'event:profession:story:'+name+':'+i,person:'',category:'event'});list.push({key:'ending:profession:'+name,person:'',category:'ending'},{key:'event:profession:prepare:'+name,person:'',category:'event'})}for(const [name,p] of professionCombos)list.push({key:'ending:profession:'+name+'|'+p,person:p,category:'ending'});for(const field of Object.keys(startupFields))list.push({key:'ending:profession:창업가:'+field,person:'',category:'ending'});for(const [field,p] of approvedStartupCombos)list.push({key:'ending:profession:창업가:'+field+'|'+p,person:p,category:'ending'});for(let i=1;i<=3;i++)list.push({key:'event:volunteer:'+i,person:'',category:'event'});for(const [id] of lifeAchievementList)list.push({key:'event:achievement:'+id,person:'',category:'event'});for(const p of people){list.push({key:'ending:friend:'+p,person:p,category:'ending'});for(const k of ['outing','talk','bond','awaken','crush'])list.push({key:'event:'+p+'|friend:'+k,person:p,category:'event'});(npcLifeEvents[p]||[]).forEach((a,i)=>{if(a[5])list.push({key:'event:'+p+'|npcLife:'+i,person:p,category:'event'})});list.push({key:'ending:'+p,person:p,category:'ending'});for(let i=0;i<(personalStoryData[p]||[]).length;i++)list.push({key:'event:'+p+'|story:'+i,person:p,category:'event'});for(const id of Object.keys(albumSeasonNames))list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(let season=0;season<4;season++)for(let stage=1;stage<=2;stage++)list.push({key:'event:'+p+'|trip:'+season+':'+stage,person:p,category:'event'});for(const id of ['coupleHabit:0','coupleHabit:1','relationshipTouch:0','relationshipTouch:1','relationshipTouch:2','playfulCouple','partnerComfort','surpriseVisit','afterglow','spontaneousVisit','sensoryRomance','loverAffection:0','loverAffection:1','heartMoment:0','heartMoment:1','dateDepth','anniversary','shared:shopping','shared:cooking','shared:home','nickname','crushMeeting','contact','attachment','playerTouch','confession','couple:early','couple:steady','couple:morning','couple:conflict','couple:repair','couple:triangle','aftermath:friend','multi:discussion','ex:talk','ex:reunited','ex:breakup','ex:encounter','ex:warning','ex:npcBreakup','ex:memory','ex:belonging','ex:address'])list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(const id of Object.keys(albumFlirtNames))list.push({key:'event:'+p+'|flirt:'+id,person:p,category:'event'});for(let i=1;i<=5;i++)list.push({key:'event:'+p+'|home:'+i,person:p,category:'event'})}list.push({key:'ending:solo',person:'',category:'ending'});for(const [id,p] of [['crossIntro','서이준·한시우'],['bear','공재희'],['jaeheeIntro','공재희'],['birthday',''],['solo|festival',''],['solo|christmasEve','']])list.push({key:'event:'+id,person:p,category:'event'});return list}
+function albumCatalogue(){const list=Object.keys(lifeEndingText).map(k=>({key:'ending:life:'+k,person:'',category:'ending'}));for(const p of people)if(endingCgAssets[p])list.push({key:'ending:cg:'+p,person:p,category:'ending'});for(const p of people){for(const phase of ['argument','repair'])list.push({key:'event:'+p+'|couple:everyday:'+phase,person:p,category:'event'});for(const reason of Object.keys(doorVisitTitles))list.push({key:'event:'+p+'|doorVisit:'+reason,person:p,category:'event'});for(const phase of ['early','later'])list.push({key:'event:'+p+'|doorwayKiss:'+phase,person:p,category:'event'});list.push({key:'event:'+p+'|date:alleyKiss',person:p,category:'event'},{key:'event:'+p+'|couple:loveNight',person:p,category:'event'});coupleChapters[p].forEach((_,i)=>list.push({key:'event:'+p+'|couple:chapter:'+i,person:p,category:'event'}));list.push({key:'ending:couple:chapter:'+p,person:p,category:'ending'})}for(const k of Object.keys(careerEndingText))list.push({key:'ending:career:'+k,person:'',category:'ending'});for(const [k,p] of Object.entries(developmentProjects))p.stages.forEach((_,i)=>list.push({key:'event:development:'+k+':'+i,person:'',category:'event'}));for(const name of Object.keys(professionRoutes)){for(let i=0;i<2;i++)list.push({key:'event:profession:story:'+name+':'+i,person:'',category:'event'});list.push({key:'ending:profession:'+name,person:'',category:'ending'},{key:'event:profession:prepare:'+name,person:'',category:'event'})}for(const [name,p] of professionCombos)list.push({key:'ending:profession:'+name+'|'+p,person:p,category:'ending'});for(const field of Object.keys(startupFields))list.push({key:'ending:profession:창업가:'+field,person:'',category:'ending'});for(const [field,p] of approvedStartupCombos)list.push({key:'ending:profession:창업가:'+field+'|'+p,person:p,category:'ending'});for(let i=1;i<=3;i++)list.push({key:'event:volunteer:'+i,person:'',category:'event'});for(const [id] of lifeAchievementList)list.push({key:'event:achievement:'+id,person:'',category:'event'});for(const p of people){list.push({key:'ending:friend:'+p,person:p,category:'ending'});for(const k of ['outing','talk','bond','awaken','crush'])list.push({key:'event:'+p+'|friend:'+k,person:p,category:'event'});(npcLifeEvents[p]||[]).forEach((a,i)=>{if(a[5])list.push({key:'event:'+p+'|npcLife:'+i,person:p,category:'event'})});list.push({key:'ending:'+p,person:p,category:'ending'});for(let i=0;i<(personalStoryData[p]||[]).length;i++)list.push({key:'event:'+p+'|story:'+i,person:p,category:'event'});for(const id of Object.keys(albumSeasonNames))list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(let season=0;season<4;season++)for(let stage=1;stage<=2;stage++)list.push({key:'event:'+p+'|trip:'+season+':'+stage,person:p,category:'event'});for(const id of ['coupleHabit:0','coupleHabit:1','relationshipTouch:0','relationshipTouch:1','relationshipTouch:2','playfulCouple','partnerComfort','surpriseVisit','afterglow','spontaneousVisit','sensoryRomance','loverAffection:0','loverAffection:1','heartMoment:0','heartMoment:1','dateDepth','anniversary','shared:shopping','shared:cooking','shared:home','nickname','crushMeeting','contact','attachment','playerTouch','confession','couple:early','couple:steady','couple:morning','couple:conflict','couple:repair','couple:triangle','aftermath:friend','multi:discussion','ex:talk','ex:reunited','ex:breakup','ex:encounter','ex:warning','ex:npcBreakup','ex:memory','ex:belonging','ex:address'])list.push({key:'event:'+p+'|'+id,person:p,category:'event'});for(const id of Object.keys(albumFlirtNames))list.push({key:'event:'+p+'|flirt:'+id,person:p,category:'event'});for(let i=1;i<=5;i++)list.push({key:'event:'+p+'|home:'+i,person:p,category:'event'})}list.push({key:'ending:solo',person:'',category:'ending'});for(const [id,p] of [['crossIntro','서이준·한시우'],['bear','공재희'],['jaeheeIntro','공재희'],['birthday',''],['solo|festival',''],['solo|christmasEve','']])list.push({key:'event:'+id,person:p,category:'event'});return list}
 function renderAlbum(){const a=albumData(),catalog=albumCatalogue(),known=new Set(catalog.map(x=>x.key));for(const [key,r] of Object.entries(a))if(!known.has(key))catalog.push({key,person:r.person,category:r.category});const root=$('albumList');root.replaceChildren();$('albumEvents').classList.toggle('active',albumMode==='event');$('albumEndings').classList.toggle('active',albumMode==='ending');$('albumFilter').value=albumPerson;const rows=catalog.filter(x=>x.category===albumMode&&(albumPerson==='all'||(albumPerson==='solo'?!x.person:x.person.split('·').includes(albumPerson))));const unlocked=rows.filter(x=>a[x.key]);$('albumCount').textContent=(albumMode==='ending'?'엔딩 ':'이벤트 ')+unlocked.length+' / '+rows.length+' 수집 · 이 기기의 모든 회차';for(const x of [...unlocked,...rows.filter(x=>!a[x.key])]){const rec=a[x.key],b=document.createElement('button');b.type='button';b.className='album-card'+(rec?'':' locked');const icon=document.createElement('span');icon.className='album-icon';icon.textContent=rec?(albumMode==='ending'?'✦':'❀'):'🔒';const name=document.createElement('strong');name.textContent=rec?rec.title:'???';const meta=document.createElement('small');meta.textContent=rec?((rec.person||'나의 이야기')+' · '+rec.pages.length+'개 기록'):'아직 발견하지 못한 이야기';b.append(icon,name,meta);if(rec)b.onclick=()=>openAlbumEntry(rec,x.key);else b.disabled=true;root.append(b)}}
 function friendAlbumLines(key,p,page){
  const match=/^event:([^|]+)\|friend:(outing|talk|bond|awaken)$/.exec(key||'');

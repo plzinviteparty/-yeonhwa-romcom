@@ -695,10 +695,64 @@ async function doorwayKissPlay(browser,html){
  }finally{await context.close();}
 }
 
+
+async function residentRoomPlay(browser,html){
+ const names={'서이준':'ijun','강도윤':'doyun','한시우':'siwoo','정태오':'taeo','백지한':'jihan','임하나':'hana','차유리':'yuri','오세린':'serin','유지안':'jian','공재희':'jaehee'};
+ const slots=['morning','day','afternoon','evening'];
+ const expected=Object.values(names).flatMap(id=>slots.map(slot=>id+'-home-'+slot));
+ const present=expected.filter(id=>fs.existsSync('assets/'+id+'.webp'));
+ assert([0,40].includes(present.length),'No partially enabled room pack');
+ const enabled=present.length===40;
+ if(enabled){
+  const manifest=JSON.parse(fs.readFileSync('data/resident-room-assets-manifest.json','utf8'));
+  assert.equal(manifest.count,40);
+  assert.deepEqual(new Set(manifest.files.map(row=>row.file)),new Set(expected.map(id=>'assets/'+id+'.webp')));
+  for(const row of manifest.files)assert.equal(crypto.createHash('sha256').update(fs.readFileSync(row.file)).digest('hex'),row.webp_sha256,row.file);
+ }
+ const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage();
+ try{
+  await openHook(page,html,'__rooms',bindings+',residentHomeIllustration,residentHomeLocation,residentDayRoomAssetIds,sceneIllustrations,storyIllustration,homeDateVisit');
+  await startNew(page,'집 배경 검사','__rooms');
+  const checked=await page.evaluate(async({names,slots,enabled})=>{
+   const a=__rooms,v=a.v(),rows=[];
+   if(a.residentDayRoomAssetIds.size!==(enabled?40:0))throw Error('Build asset manifest mismatch');
+   for(const [p,prefix] of Object.entries(names)){
+    for(let slot=0;slot<4;slot++){
+     const id=enabled?prefix+'-home-'+slots[slot]:['sky-morning','sky-noon','sky-afternoon','sky-evening'][slot];
+     if(a.residentHomeIllustration(p,slot)!==id)throw Error('Wrong resident room '+p+' '+slot);
+     if(a.storyIllustration({person:p,place:'home',venue:'홈데이트',dateEvent:true,homeScene:3,slot},50,slot)!==id)throw Error('Wrong booked home backdrop '+p);
+     if(a.storyIllustration({person:p,place:'home',venue:'홈데이트',dateEvent:true,homeScene:1,slot},50,slot)!=='player-home-'+slots[slot])throw Error('Player room changed');
+     if(enabled){
+      const asset=a.sceneIllustrations[id],img=new Image();img.src=asset.file;await img.decode();
+      if(img.naturalWidth!==936||img.naturalHeight!==1664)throw Error('Bad asset dimensions '+id);
+     }
+     rows.push(id);
+    }
+    if(a.storyIllustration({person:p,place:'home',coupleMorning:true,host:'npc'},51,3)!==a.residentHomeIllustration(p,0))throw Error('Wrong morning backdrop '+p);
+    if(!a.sceneIllustrations[prefix+'-home-night'])throw Error('Night asset removed '+p);
+   }
+   if(a.storyIllustration({person:'서이준',place:'home',doorVisit:{reason:'miss'},slot:1},50,1)!=='villaHall-noon')throw Error('Door corridor changed');
+   if(a.storyIllustration({person:'한시우',groupPartners:['한시우','강도윤'],place:'home',venue:'한시우 집 홈데이트',slot:2},50,2)!==a.residentHomeIllustration('한시우',2))throw Error('Wrong group host');
+   const p='서이준';v.day=50;v.slot=1;v.running={plan:['휴식','휴식','휴식','휴식'],slot:1,notes:[],outing:false};
+   v.activeEvent={person:p,place:'home',venue:'홈데이트',day:50,slot:1,homeScene:3,dateEvent:true,answered:false,description:'약속 시간에 맞춰 도착했다.'};
+   a.beginDating(p);v.affection[p]=150;v.talkCount[p]=30;v.met[p]=true;a.socialRecord(p).contact=true;
+   a.render();
+   return {count:rows.length,home:a.residentHomeIllustration(p,1)};
+  },{names,slots,enabled});
+  assert.equal(checked.count,40);
+  await page.waitForFunction(id=>document.querySelector('#storyArt')?.dataset.illustration===id,checked.home);
+  assert.equal(await page.locator('#where').textContent(),'서이준의 집');
+  await page.evaluate(()=>{const a=__rooms,v=a.v();v.day=51;v.slot=0;v.running=null;v.activeEvent={person:'서이준',place:'home',day:51,description:'다음 날 아침.',coupleMorning:true,host:'npc'};a.save();a.render()});
+  await page.waitForFunction(id=>document.querySelector('#storyArt')?.dataset.illustration===id,enabled?'ijun-home-morning':'sky-morning');
+  assert.equal(await page.locator('#where').textContent(),'서이준의 집');
+  console.log('RELEASE ROOMS: 40 time/host routes, player/corridor/night preservation, group and morning mapping, actual UI passed; '+(enabled?'all 40 WebPs decoded and verified':'asset ZIP pending; fallback verified only'));
+ }finally{await context.close();}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['doorway-kiss',doorwayKissPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

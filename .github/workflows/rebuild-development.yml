@@ -2,7 +2,7 @@ name: Rebuild development HTML
 on:
   push:
     branches: [memory-recall-phase4]
-    paths: ['src/**', 'assets/ending_cg/**', 'data/approved-ending-cg.json', 'tests/**', 'build.py', '.github/workflows/regression.yml', '.github/workflows/rebuild-development.yml']
+    paths: ['src/**', 'assets/ending_cg/**', 'data/approved-ending-cg.json', 'yeonhwa_room_assets.zip', 'scripts/import_resident_rooms.py', 'tests/**', 'build.py', '.github/workflows/regression.yml', '.github/workflows/rebuild-development.yml']
 permissions:
   contents: write
 concurrency:
@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: memory-recall-phase4
+      - name: Import verified resident rooms when the ZIP is present
+        run: python3 scripts/import_resident_rooms.py
       - run: python3 build.py
       - name: Validate generated script
         run: |
@@ -32,13 +34,17 @@ jobs:
           cp index.html /tmp/generated.html
           python3 build.py
           cmp index.html /tmp/generated.html
-      - name: Commit generated HTML only
+      - name: Commit generated HTML and verified room pack if imported
         run: |
-          git diff --quiet -- index.html && exit 0
+          git add -- index.html
+          if git ls-files --error-unmatch yeonhwa_room_assets.zip >/dev/null 2>&1 && [ ! -f yeonhwa_room_assets.zip ]; then
+            git add -- assets/*-home-morning.webp assets/*-home-day.webp assets/*-home-afternoon.webp assets/*-home-evening.webp data/resident-room-assets-manifest.json
+            git add -u -- yeonhwa_room_assets.zip
+          fi
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- index.html
-          git commit -m "build: regenerate development HTML"
+          git commit -m "build: regenerate development HTML and import verified room assets if present"
           git push origin HEAD:memory-recall-phase4
       - name: Record built commit
         id: result

@@ -2387,7 +2387,7 @@ function homeDateCanContinue(ev,p){
 function renderHomeExtension(ev,p){
  const v=initSim(),casual=speechRegisterIndex(p,'player',v.day);
  if(ev.extendedEvening===true){
-  setLineBackdrop(add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
+  setLineBackdrop(add('이야기','저녁까지 같이 있기로 했다. 밥을 먹고 다시 나란히 앉으니 창밖은 벌써 어두웠다.'),residentHomeIllustration(ev.homeScene===3?p:null,3),ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
   return false;
  }
  if(ev.extendedEvening===false||!homeDateCanContinue(ev,p))return false;
@@ -2677,6 +2677,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
   if(ev.doorwayKiss?.host==='npc'&&ev.homeScene!==3){ev.homeScene=3;storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);}
  }
  save()}
+ $('where').textContent=residentHomeLocation(ev.homeScene===3?p:null);
  if(ev.homeScene!==3&&(ev.pairItemQuestion||!ev.answered&&!ev.coupleChapter)&&renderPairItemQuestion(ev,p))return;
  if(ev.chapterOffered&&!ev.answered&&(ev.coupleChapter||chapterEveningSlot(ev)&&nextCoupleChapter(p,v.day)>=0)){
   const host=ev.homeScene===3?'npc':'player';
@@ -2702,7 +2703,7 @@ function renderHomeDate(ev){const v=initSim(),p=ev.person,f=flirtRecord(p);if(ev
  if(ev.doorwayKiss&&ev.selected===a[3]&&renderDoorwayKiss(ev,p))return;
  if(a[5]&&ev.selected===a[6]&&!romanceBonusFields.some(key=>ev[key])){choiceButton('일정 계속하기',finishEvent);return}
  if((ev.selected===a[3]||ev.homeScene===3)&&!ev.overnight&&!ev.homeEvening?.intimacy?.kiss&&renderHomeExtension(ev,p))return;
- if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),ev.homeScene===3?'sky-evening':'player-home-evening',ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
+ if(ev.extendedEvening===true&&ev.homeEvening?.intimacy?.kiss)setLineBackdrop(add('이야기','함께 저녁을 먹고 난 뒤, 둘이 다시 나란히 앉았다.'),residentHomeIllustration(ev.homeScene===3?p:null,3),ev.homeScene===3?p+'의 집':'연화빌라 · 우리 집');
  if(!ev.homeEvening&&!ev.overnight&&vIsDating(p)&&(ev.selected===a[3]||ev.homeScene===3)){
   const blocked=privateEveningBlock(p,v.day);
   if(blocked)add('시스템',blocked);

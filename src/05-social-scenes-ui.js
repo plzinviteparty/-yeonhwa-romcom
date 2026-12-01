@@ -178,6 +178,15 @@ const residentNightRooms={
  '서이준':'ijun','강도윤':'doyun','한시우':'siwoo','정태오':'taeo','백지한':'jihan',
  '임하나':'hana','차유리':'yuri','오세린':'serin','유지안':'jian','공재희':'jaehee'
 };
+const residentRoomSlots=['morning','day','afternoon','evening'];
+const residentRoomSlotLabels=['아침','낮','오후','저녁'];
+function residentHomeIllustration(host,slot=0){
+ slot=Number.isInteger(slot)&&slot>=0&&slot<4?slot:0;
+ if(!host)return playerRoomIllustrations[slot];
+ const id=residentNightRooms[host]+'-home-'+residentRoomSlots[slot];
+ return residentDayRoomAssetIds.has(id)?id:skyIllustrations[slot];
+}
+function residentHomeLocation(host){return host?host+'의 집':'연화빌라 · 우리 집'}
 const preloadedNightRooms=new Set();
 let storyBaseIllustration=null;
 const portraitBackdrops={
@@ -210,6 +219,10 @@ const portraitBackdrops={
 };
 for(const [person,room] of Object.entries(residentNightRooms)){
  portraitBackdrops[room+'-home-night']='불이 꺼진 '+person+'의 방';
+ for(let slot=0;slot<residentRoomSlots.length;slot++){
+  const id=room+'-home-'+residentRoomSlots[slot];
+  if(residentDayRoomAssetIds.has(id))portraitBackdrops[id]=person+'의 집 · '+residentRoomSlotLabels[slot];
+ }
 }
 for(const [id,alt] of Object.entries(portraitBackdrops)){
  sceneIllustrations[id]={file:'assets/'+id+'.webp',alt,width:936,height:1664};
@@ -253,9 +266,14 @@ function storyIllustration(ev,day,slot){
  const roomSlot=ev.homeOriginalSlot??slot;
  const playerRoom=playerRoomIllustrations[roomSlot]||playerRoomIllustrations[0];
  if(ev.doorVisit)return indoorIllustration('villaHall',slot);
+ if(ev.coupleMorning)return residentHomeIllustration(ev.host==='npc'?ev.person:null,0);
+ if(ev.groupPartners){
+  const host=groupHomeHost(place);
+  if(host)return residentHomeIllustration(host,roomSlot);
+ }
  if(place==='홈데이트'){
   const homeScene=ev.homeScene??(ev.dateEvent&&ev.person&&!platonicOnly(ev.person)?homeDateSceneNumber(ev.person,day):null);
-  return homeScene===3?sky:playerRoom;
+  return homeScene===3?residentHomeIllustration(ev.person,roomSlot):playerRoom;
  }
  if(place==='우리 집 홈데이트')return playerRoom;
  if(place==='home'&&!ev.venue){
@@ -398,7 +416,7 @@ if(ev.newConfession&&(!ev.offerState||ev.offerState.stage==='ask')&&!v.running&&
  return;
 }storyBaseIllustration=storyIllustration(ev,ev.day??v.day,v.slot);
 renderStoryParticipants(ev);
-const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=travelSceneLocation(ev)||(ev.dateEvent&&ev.venue&&ev.venue!=='홈데이트'?ev.venue:(loc?loc.name:'연화동'));$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
+const p=ev.person,loc=locations.find(x=>x.id===ev.place);$('where').textContent=ev.coupleMorning?residentHomeLocation(ev.host==='npc'?p:null):travelSceneLocation(ev)||(ev.dateEvent&&ev.venue&&ev.venue!=='홈데이트'?ev.venue:(loc?loc.name:'연화동'));$('clock').textContent='DAY '+v.day+' · '+dayLabels[v.slot||0]+(ev.tripScene?' · 여행 중':' · '+weatherFor(v.day).icon+' '+weatherFor(v.day).name);$('progress').textContent=p?'만남 · '+p:'생활 이벤트';$('log').innerHTML='';$('suggest').innerHTML='';$('next').classList.add('hide');const opening=ev.person&&['park','river'].includes(ev.place)&&!ev.dateEvent&&!ev.summerNight&&!ev.personalStory&&!ev.group&&!ev.groupPartners&&!ev.weatherScene&&!ev.careerEvent&&!ev.birthdayParty?arrivalText(ev.place,ev.person):ev.description;
 let intro=ev.personalStory ? ev.personalStory.intro || personalStoryData[p]?.find(story=>story.title===ev.personalStory.title)?.intro || opening : opening;
 if(!ev.answered&&!ev.personalStory&&!ev.dateEvent&&familiarEncounter(p)&&intro){
  const prior=ev.place==='cafe'&&p==='강도윤'&&intro.endsWith('일을 마치자 강도윤이 카운터에서 고개를 들었다.')?'일을 마치자 강도윤이 카운터에서 고개를 들었다.':npcArrival[p];

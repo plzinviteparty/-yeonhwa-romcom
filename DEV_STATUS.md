@@ -1,7 +1,7 @@
 # 개발 상태 (2026-12-01)
-작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `b767066`이다.
+작업 브랜치는 `memory-recall-phase4`이며, 공개 버전은 `main`의 `f0db941`이다.
 ## 검증 완료
-- 이준 택배 문자는 수신 당시 말투로 ‘댁 물건’/‘네 물건’을 표시하고, 답장 당시 약속한 호칭과 받침에 맞춰 ‘오빠라’/‘선배님이라’를 표시한다. 보내고 나서 호칭을 바꿔도 당시 합의는 보존한다.
+- 이준 택배 문자는 수신 당시 말투로 ‘댁 물건’/‘네 물건’을 표시하고, 답장 당시 약속한 호칭과 받침에 맞춰 ‘오빠라’/‘선배님이라’를 표시한다. 보내고 나서 호칭을 바꿔도 당시 합의는 보존한다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46622468387) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46622471074).
 - 현관 키스 존댓말 20/20 승인. 임하나 중후반 수정과 공재희 초반·중후반을 포함한 10명 전문과 화자를 `data/approved-doorway-registers.json`에 보관했다. 공개판은 양쪽 모두 존댓말일 때 이 승인본을 읽는다. 방문 장면에서 현관 안으로 들어간 뒤에는 상단과 대화창에 모두 우리 집을 표시한다. 공개 HTML·대사 원문·방 배경 40장을 배포본과 대조했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46620118176) · [main 브라우저 테스트](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46620119972).
 - 2026-12-01 주민 방 배경 40장과 현관 키스 이벤트 20개를 함께 배포했다. 개발판 회귀 테스트 후 동일 커밋으로 main을 갱신했다. [Pages 배포](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46585876051), [main 브라우저 검증](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46585876832).
 - 2026-12-01 주민 방 배경 40장 개발 브랜치 반영 완료. 백업 ZIP 등록은 `9f4ca7d`, 자동 해제와 빌드는 `5f497cb`. 원격 WebP 40장과 매니페스트가 백업과 바이트 단위로 일치한다. 기존 승인 대사와 기존 이미지를 보존했다. 빌드 및 브라우저 검증 기록은 [Actions #34](https://github.com/plzinviteparty/-yeonhwa-romcom/actions/runs/46584397623)에서 확인할 수 있다.

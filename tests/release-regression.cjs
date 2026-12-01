@@ -671,8 +671,9 @@ async function doorwayKissPlay(browser,html){
    const z=a.socialRecord(p),m=a.memoryFor(p),f=a.flirtRecord(p);
    Object.assign(z,{contact:true,doorwayKissLast:0,lastSeen:20,lastTogether:20});
    Object.assign(m.feelings,{security:20,hurt:0,longing:20});
-   const speech=register==='polite'?'존댓말':'반말';
-   Object.assign(m.address,{npcSpeech:speech,playerSpeech:speech,offerDay:20,npcToPlayer:'',playerToNpc:''});
+   const npcSpeech=['polite','playerCasual'].includes(register)?'존댓말':'반말';
+   const playerSpeech=['polite','npcCasual'].includes(register)?'존댓말':'반말';
+   Object.assign(m.address,{npcSpeech,playerSpeech,offerDay:20,npcToPlayer:'',playerToNpc:p==='백지한'&&playerSpeech==='존댓말'?'지한 씨':''});
    f.interest=20;f.dates=4;f.touches=[];f.seen={};
    const host=scene.host==='npc'?'npc':'player';
    const source=scene.source;
@@ -698,9 +699,13 @@ async function doorwayKissPlay(browser,html){
      if(a.planDoorwayKiss(ev,p,source,host,0,false,()=>.2))throw Error('Base chance bypass');
      if(!a.planDoorwayKiss(ev,p,source,host,5,false,()=>.2))throw Error('Missing longing chance');
      if(a.planDoorwayKiss(ev,p,source==='home'?'visit':'home',host,5,false,()=>0))throw Error('Wrong approved source');
-     m.address.playerSpeech='존댓말';if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Unapproved register');
-     m.address.playerSpeech='반말';m.address.npcSpeech='존댓말';
-     if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Unapproved reverse register');
+     for(const [npc,player,expected] of [['반말','존댓말','npcCasual'],['존댓말','반말','playerCasual'],['존댓말','존댓말','polite']]){
+      Object.assign(m.address,{npcSpeech:npc,playerSpeech:player});
+      const other=a.planDoorwayKiss(ev,p,source,host,5,false,()=>0);
+      if(!other||other.register!==expected||other.host!==plan.host||other.chance!==plan.chance)throw Error('Speech changed eligibility: '+p+' '+phase+' '+expected);
+      const mixed=a.doorwayScene(p,phase,expected,host);
+      if(mixed.lines.some(([side,text])=>typeof text!=='string'||!text.trim()))throw Error('Missing '+expected+' line: '+p+' '+phase);
+     }
      m.address.npcSpeech='반말';
      m.address.playerSpeech='반말';m.feelings.hurt=10;if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Conflict bypass');
      m.feelings.hurt=0;v.romance[p]='none';if(a.planDoorwayKiss(ev,p,source,host,5,false,()=>0))throw Error('Nonpartner bypass');
@@ -743,6 +748,38 @@ async function doorwayKissPlay(browser,html){
     assert.deepEqual(await page.locator('#where,#storyLocation').allTextContents(),['연화빌라 · 우리 집','연화빌라 · 우리 집']);
    }
   }
+  for(const p of Object.keys(raw))for(const phase of ['early','later']){
+   for(const register of ['npcCasual','playerCasual']){
+    const npcCasual=register==='npcCasual',fixture=await seed(p,phase,'render',register);
+    if(fixture.source==='visit')await clickChoice(page,0);
+    if(p==='서이준'&&fixture.source==='home')await clickChoice(page,/뒤는 맡겨/);
+    if(p==='백지한'){
+     await page.reload();await page.waitForFunction(()=>!!window.__door);
+     assert.equal(await page.evaluate(()=>__door.v().activeEvent.doorwayKiss.register),register);
+    }
+    await clickChoice(page,'상대의 행동에 응한다');
+    const lines=await page.locator('#log .bubble').evaluateAll(nodes=>nodes.map(el=>[el.dataset.voice,el.querySelector('.dialogue-text')?.textContent]));
+    const expected=await page.evaluate(({p,phase,register,host,day})=>{
+     const a=__door;
+     return a.doorwayScene(p,phase,register,host).lines.map(([side,text])=>[side,side==='narration'?text:a.doorwayLineText(p,side,text,day)]);
+    },{p,phase,register,...fixture});
+    let cursor=0;
+    for(const [speaker,line] of expected){
+     const next=lines.slice(cursor).findIndex(([side,text])=>speaker===side&&line===text);
+     assert(next>=0,p+' '+phase+' '+register+' missing '+speaker+' '+line);
+     cursor+=next+1;
+    }
+    if(p==='백지한'){
+     const pair=phase==='early'?(npcCasual?['보고 싶었어.','잠깐, 문. 문 안 닫았어요.']:['보고 싶었어요.','잠깐, 문, 문 안 닫았어.']):
+      (npcCasual?['벌써 가려고?','그렇게 보면 가기 아쉽잖아요.']:['벌써 가려고요?','아쉽게 왜 그래.']);
+     for(const [i,side] of ['npc','player'].entries())assert(lines.some(([s,t])=>s===side&&t===pair[i]));
+    }
+    if(fixture.stay){
+     const choice=fixture.host==='npc'?'오늘 여기서 자고 가도 돼':'오늘은 우리 집에서 자고 갈래';
+     assert(await page.locator('#suggest').getByText(choice+(npcCasual?'요?':'?'),{exact:true}).count());
+    }
+   }
+  }
   const home=await seed('한시우','later','render');
   assert.equal(home.source,'home');assert(home.stay);
   assert((await page.locator('#log').textContent()).includes(home.line));
@@ -779,7 +816,7 @@ async function doorwayKissPlay(browser,html){
   await page.evaluate(()=>__door.albumCapture(__door.v().activeEvent));
   assert(await page.evaluate(()=>!!__door.albumData()['event:백지한|doorwayKiss:early']));
   assert.deepEqual(errors,[]);
-  console.log('RELEASE DOORWAY: 20 casual scenes and '+(polite.entries.length*2)+' approved polite scenes; exact dialogue, speakers, home/visit UI, consent, reload, stay and album passed');
+  console.log('RELEASE DOORWAY: 20 casual scenes and '+(polite.entries.length*2)+' approved polite scenes and 40 mixed-register playthroughs; exact dialogue, speakers, home/visit UI, consent, reload, stay and album passed');
  }finally{await context.close();}
 }
 

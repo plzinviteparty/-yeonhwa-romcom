@@ -46,3 +46,5 @@ build.py: src/*.js 이름순 결합, 단일 IIFE, template.html의 @@STYLE@@/@@S
 - Resident rooms: 40 recovered day images + existing 10 night images. build.py validates all-or-none and manifest SHA, 05 residentHomeIllustration/Location/storyIllustration, 07 home-date extensions, 06 spontaneous visit/group morning. Import verified root yeonhwa_room_assets.zip via scripts/import_resident_rooms.py and development rebuild. The pack was registered in 9f4ca7d and imported in 5f497cb. The development build uses all 40 resident/time-of-day backgrounds. tests/release-regression.cjs residentRoomPlay.
 
 - 선물 선호 확장: 01-archive-core-life.js items/giftPrefs, 10-save-speech-startup.js gift 클릭 처리. 꽃다발은 교제 전 +3, 연인 +6, 7일 이내 반복 +1; giftHistory에는 반복 감점 전 취향 기록. tests/release-regression.cjs giftPreferencesPlay.
+
+- 이준 선물: 개인용 3종 최선호 추가, 케이블 정리 키트 가격 및 선호 등급 조정; giftPreferencesPlay에서 실제 가격과 +6/+3 검증.

@@ -1301,7 +1301,7 @@ async function phoneContextAndTrip(browser,html){
 async function giftPreferencesPlay(browser,html){
  const ctx=await browser.newContext({viewport:{width:390,height:844}}),page=await ctx.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- const added=[["고양이 츄르",3000,"서이준"],["케이블 정리 키트",8000,"서이준"],["LP 클리닝 브러시",8000,"백지한"],["와인 오프너",12000,"백지한"],["LP 레코드",22000,"백지한"],["수영용 안티포그",6000,"정태오"],["수면 안대",6000,"임하나"],["온열 찜질팩",8000,"임하나"],["동물 자수 파우치",8000,"오세린"],["동물 에세이",10000,"오세린"],["스포츠 양말",7000,"정태오"]];
+ const added=[["고양이 츄르",3000,"서이준"],["LP 클리닝 브러시",8000,"백지한"],["와인 오프너",12000,"백지한"],["LP 레코드",22000,"백지한"],["수영용 안티포그",6000,"정태오"],["수면 안대",6000,"임하나"],["온열 찜질팩",8000,"임하나"],["동물 자수 파우치",8000,"오세린"],["동물 에세이",10000,"오세린"],["스포츠 양말",7000,"정태오"],["가죽 안경집",22000,"서이준"],["손목시계",68000,"서이준"],["금속 볼펜",24000,"서이준"]];
  const people=["공재희","서이준","강도윤","한시우","정태오","백지한","임하나","차유리","오세린","유지안"];
  try{
   await openHook(page,html,'__gifts',bindings+',items,giftPrefs');
@@ -1325,6 +1325,7 @@ async function giftPreferencesPlay(browser,html){
   await day(21);await give('백지한','꽃다발',25000,1,'좋아함');
   await day(28);await give('백지한','꽃다발',25000,3,'좋아함');
   for(let i=0;i<added.length;i++){const [name,cost,p]=added[i];await day(40+i);await give(p,name,cost,6,'매우 좋아함')}
+  await day(57);await give('서이준','케이블 정리 키트',15000,3,'좋아함');
   await day(60);
   for(const p of people){
    await page.evaluate(p=>{const a=__gifts,v=a.v();v.romance={};v.romance[p]='dating';a.renderSim();a.save()},p);

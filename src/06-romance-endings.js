@@ -1573,11 +1573,14 @@ const friendSceneChoices={
 function friendOpening(p,kind){
  return friendshipVoices[p][{outing:2,talk:3,bond:4}[kind]];
 }
+function friendOutingVenue(ev){
+ if(ev.friendScene?.kind==='outing')return ev.venue||friendshipVoices[ev.person]?.[0];
+}
 function renderFriendScene(ev){
  const v=initSim(),p=ev.person,o=ev.friendScene,kind=o.kind,a=friendshipVoices[p];
  const labels=friendSceneChoices[kind],opening=friendOpening(p,kind);
  const register=speechRegisterIndex(p,'npc',ev.day??v.day);
- $('progress').textContent=kind==='outing'?'친구와 외출 · '+a[0]:kind==='talk'?'친구와 고민 나누기':'소중한 친구';
+ $('progress').textContent=kind==='outing'?'친구와 외출 · '+friendOutingVenue(ev):kind==='talk'?'친구와 고민 나누기':'소중한 친구';
  if(kind==='outing')add('이야기',a[1]);
  add(p,opening);
  if(o.answer){
@@ -1600,7 +1603,7 @@ function renderFriendScene(ev){
    o.answer=label;
    o.reply=friendSceneReplies[p][kind][i][register];
    if(kind==='outing'){
-    r.outings.push({day:v.day,venue:a[0],choice:label});
+    r.outings.push({day:v.day,venue:friendOutingVenue(ev),choice:label});
     z.friendship+=2;z.lastTogether=v.day;z.lastSeen=v.day;
     v.affection[p]=Math.min(999,v.affection[p]+3);
    }else if(kind==='talk'){

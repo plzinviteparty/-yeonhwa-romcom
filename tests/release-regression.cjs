@@ -837,10 +837,83 @@ async function residentRoomPlay(browser,html){
  }finally{await context.close();}
 }
 
+async function outingContinuityPlay(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  await openHook(page,html,'__outing',bindings+',bookFriend,friendBookingSlots,friendshipRecord,storyIllustration,dateHistory');
+  await startNew(page,'김연화','__outing');
+  const river='연화천 산책',teaChoice='사장님만의 가게도 보고 싶어요.';
+  const newBooking=await page.evaluate(()=>{
+   const a=__outing,v=a.v(),p='유지안';
+   v.day=141;v.slot=0;v.activeEvent=null;v.running=null;v.met[p]=true;v.affection[p]=60;v.talkCount[p]=5;
+   a.socialRecord(p).contact=true;
+   const day=Array.from({length:14},(_,i)=>142+i).find(d=>a.friendBookingSlots(p,d).includes(3));
+   if(!day||!a.bookFriend(p,day,3))throw Error('Evening friend booking failed');
+   v.day=day;v.energy=90;v.money=50000;v.running={plan:['휴식','휴식','휴식','약속'],slot:3,notes:[]};
+   a.advanceDay();
+   return [v.activeEvent?.venue,v.activeEvent?.slot,v.activeEvent?.friendScene?.kind,v.money];
+  });
+  assert.deepEqual(newBooking,[river,3,'outing',40000]);
+  async function where(venue,art){
+   await page.waitForFunction(([venue,art])=>document.querySelector('#where').textContent===venue&&
+    document.querySelector('#storyLocation').textContent===venue&&document.querySelector('#storyArt').dataset.illustration===art&&
+    document.querySelector('#storyArt img')?.naturalWidth>0,[venue,art]);
+  }
+  await where(river,'yeonhwaRiverSunset');
+  // Older saves only kept place:home, including when a friend outing was already in progress.
+  await page.evaluate(()=>{
+   const a=__outing,v=a.v(),e=v.activeEvent;
+   v.day=e.day=142;v.slot=3;e.place='home';delete e.venue;delete e.slot;a.save();
+  });
+  await page.reload();await where(river,'yeonhwaRiverSunset');
+  assert.equal(await page.locator('#progress').textContent(),'친구와 외출 · '+river);
+  await clickChoice(page,1);await where(river,'yeonhwaRiverSunset');
+  assert.equal(await page.evaluate(()=>__outing.friendshipRecord('유지안').outings.at(-1).venue),river);
+  const otherPlaces=await page.evaluate(()=>{
+   const a=__outing,v=a.v(),ev={place:'home',friendScene:{kind:'outing'}};
+   return ['서이준','강도윤','한시우','정태오','백지한','임하나','차유리','오세린','공재희'].map(person=>{
+    v.activeEvent={...ev,person,day:142,slot:3};a.render();return [document.querySelector('#where').textContent,a.storyIllustration(v.activeEvent,142,3)];
+   }).concat([a.storyIllustration({person:'유지안',place:'home',friendScene:{kind:'talk'}},142,3)]);
+  });
+  assert.deepEqual(otherPlaces,[
+   ['서점','date-bookstore-indoor'],[river,'yeonhwaRiverSunset'],['오락실','arcadeRoom-evening'],['수영장','poolLobby-evening'],
+   ['건축 산책','sky-evening'],['서점','date-bookstore-indoor'],['소품 공방','date-workshop-indoor'],['디저트 카페','cafeFour-evening'],['오락실','arcadeRoom-evening'],'player-home-evening'
+  ]);
+  async function market(closed){
+   await page.evaluate(closed=>{
+    const a=__outing,v=a.v(),p='강도윤';v.day=142;v.slot=3;v.running=null;
+    v.affection[p]=65;v.met[p]=true;v.talkCount[p]=4;
+    const f=a.flirtRecord(p);f.interest=closed?8:0;f.seen={outing1:100,outing2:110};
+    Object.assign(a.memoryFor(p).address,{offerDay:100,playerSpeech:'존댓말',npcSpeech:'반말',playerToNpc:'사장님'});
+    v.activeEvent={person:p,day:v.day,slot:3,place:'home',venue:'시장 구경',dateEvent:true,description:''};
+    a.render();a.save();
+   },closed);
+  }
+  for(const answer of ['다음에 다시 와요.','우리 처음 보는 가게에 가 봐요.']){
+   await market(true);
+   await clickChoice(page,answer);
+   const log=await page.locator('#log').textContent();
+   assert(log.includes('임시 휴업')&&log.includes('작은 찻집')&&!log.includes('호떡 굽는 냄새')&&!log.includes('호떡 하나 사서'),log);
+   assert.equal(await page.evaluate(()=>__outing.v().activeEvent.dateSteps[0].label),answer);
+   await page.reload();
+   assert.equal(await page.locator('#suggest').getByText(teaChoice,{exact:true}).count(),1);
+   await clickChoice(page,teaChoice);
+   assert((await page.locator('#log').textContent()).includes(teaChoice));
+   assert(!(await page.locator('#log').textContent()).includes('도윤 씨만의'));
+  }
+  await market(false);
+  assert((await page.locator('#log').textContent()).includes('호떡 하나 사서'));
+  await clickChoice(page,'좋아요. 반씩 나눠 먹어요.');
+  await clickChoice(page,teaChoice);
+  assert((await page.locator('#log').textContent()).includes(teaChoice));
+  console.log('RELEASE OUTINGS: booked and restored friend venues, both closed-stall branches, normal market and agreed address passed');
+ }finally{await context.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

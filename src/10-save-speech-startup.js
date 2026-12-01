@@ -505,7 +505,7 @@ function withAddress(line,name,p,side){
  const full=side==='player'?p:state.name;
  const defaults=[...new Set([full,full?.slice(1),full?.slice(-2)].filter(Boolean))];
  const stem=defaults.find(base=>vocative(base)===name)||((name==='자기야')?'자기':name);
- const suffixes='에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만|께|라(?:고|서|면|는|도|니)?|니까';
+ const suffixes='에게서|한테서|에게|한테|부터|까지|처럼|보다|하고|이랑|랑|으로|로|은|는|이|가|을|를|과|와|의|도|만의|만을|만|께|라(?:고|서|면|는|도|니)?|니까';
  function inflected(suffix){
   if(suffix.startsWith('라')||suffix==='니까')return stem+(revisedHasFinal(stem)?'이':'')+suffix;
   return stem+revisedParticle(stem,suffix);

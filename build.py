@@ -51,7 +51,9 @@ jihan_choices=json.loads((root/"data/approved-jihan-daily-player.json").read_tex
 jihan_prelude=("const jihanDailyPlayerChoices="+json.dumps(jihan_choices,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
 cafe_outings=json.loads((root/"data/approved-cafe-outing-registers.json").read_text(encoding="utf-8"))
 cafe_prelude=("const cafeOutingRegisters="+json.dumps(cafe_outings,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
+taeo_lines=json.loads((root/"data/approved-taeo-casual.json").read_text(encoding="utf-8"))
+taeo_prelude=("const approvedTaeoCasual="+json.dumps(taeo_lines,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
 # All modules share a single private game scope, including the BGM controller.
-script=b"(function(){\n"+room_prelude+doorway_prelude+phone_prelude+jihan_prelude+cafe_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
+script=b"(function(){\n"+room_prelude+doorway_prelude+phone_prelude+jihan_prelude+cafe_prelude+taeo_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
 html=(src/"template.html").read_bytes().replace(b"@@STYLE@@",(src/"style.css").read_bytes()).replace(b"@@SCRIPT@@",script)
 (root/"index.html").write_bytes(html)

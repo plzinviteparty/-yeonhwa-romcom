@@ -110,8 +110,32 @@ function familiarGiving(line,p,side){
   return prefix+ending[form];
  });
 }
+// Whole utterances distinguish a promise, an invitation and a guess with the same ending.
+const taeoCasualLookup={npc:new Map(),player:new Map()},taeoPreviousCasual=new Map();
+for(const row of approvedTaeoCasual){
+ const side=row.side||'npc',table=taeoCasualLookup[side];
+ table.set(row.source,row.casual);
+ for(const old of [row.previous,...(row.alsoSeen||[])]){
+  if(!old)continue;
+  table.set(old,row.casual);
+  if(side==='npc')taeoPreviousCasual.set(old,row.casual);
+ }
+}
+function reviewedTaeoSpeech(line,variants){
+ const end=line.indexOf('\n'),first=end<0?line:line.slice(0,end);
+ let revised=variants.get(first);
+ if(!revised&&first.startsWith('“')&&first.endsWith('”')){
+  const inner=variants.get(first.slice(1,-1));
+  if(inner)revised='“'+inner+'”';
+ }
+ return revised===undefined?line:revised+line.slice(first.length);
+}
 function casualSpeech(line,p,side){
  if(typeof line!=='string'||!line)return line;
+ if(p==='정태오'&&taeoCasualLookup[side]){
+  const reviewed=reviewedTaeoSpeech(line,taeoCasualLookup[side]);
+  if(reviewed!==line)return reviewed;
+ }
  const end=line.indexOf('\n'),first=end<0?line:line.slice(0,end);
  const agreed=approvedPhoneLines[p];
  if(agreed)for(const [key,[polite,casual,oldCasual]] of Object.entries(agreed)){
@@ -413,7 +437,7 @@ function familiarDialogue(line,p,side){
  const end=String.raw`(?=[.!?…~”"’\n]|$|\s*(?:[ㅋㅎㅠㅜ]+|[.!?…~”"’]))`;
  const rules=[
  ['더라고요','더라'],['안녕하세요','안녕'],['다녀오십시오','다녀와'],['기다리십시오','기다려'],
- ['뵙겠습니다','볼게'],['뵙고 싶어요','보고 싶어'],['주셨군요','줬네'],['주셨네요','줬네'],['주셨어요','줬어'],['하셨군요','했네'],['하셨네요','했네'],['하시는군요','하네'],['하는군요','하네'],['겠군요','겠네'],['궁금하군요','궁금하네'],['좋겠군요','좋겠네'],['다행이군요','다행이네'],['안녕하십니까','안녕'],['감사드립니다','고마워'],['감사합니다','고마워'],['죄송합니다','미안해'],['알겠습니다','알겠어'],
+ ['뵙겠습니다','볼게'],['뵙고 싶어요','보고 싶어'],['주셨군요','줬네'],['주셨네요','줬네'],['주셨어요','줬어'],['하셨군요','했네'],['하셨네요','했네'],['하시는군요','하네'],['하는군요','하네'],['는군요','네'],['겠군요','겠네'],['궁금하군요','궁금하네'],['좋겠군요','좋겠네'],['다행이군요','다행이네'],['안녕하십니까','안녕'],['감사드립니다','고마워'],['감사합니다','고마워'],['죄송합니다','미안해'],['알겠습니다','알겠어'],
  ['수고하셨습니다','수고했어'],['고생하셨습니다','고생했어'],['말씀하세요','말해'],['말씀해 주세요','말해 줘'],
  ['괜찮으십니까','괜찮아'],['어떠십니까','어때'],['어떻습니까','어때'],['그렇습니까','그래'],['있습니까','있어'],['없습니까','없어'],
  ['겠습니까','겠어'],['입니까','이야'],['입니다','이야'],['아닙니다','아니야'],['있습니다','있어'],['없습니다','없어'],['했습니다','했어'],['됐습니다','됐어'],['좋습니다','좋아'],['같습니다','같아'],['됩니다','돼'],['겠습니다','겠어'],
@@ -721,6 +745,7 @@ $('storyLogOpen').addEventListener('click',()=>{
 function add(who,text,me=false,typed=false,expression,prepared=false){
  const ev=state?.sim?.activeEvent,log=$('log');
  if(!prepared)text=storyLine(who,text,me,typed,ev);
+ else if(who==='정태오'&&!me&&!typed&&typeof text==='string')text=reviewedTaeoSpeech(text,taeoPreviousCasual);
  const npc=!me&&people.includes(who);
  const el=document.createElement('div');
  el.dataset.voice=me?'player':npc?'npc':who==='이야기'?'narration':'system';

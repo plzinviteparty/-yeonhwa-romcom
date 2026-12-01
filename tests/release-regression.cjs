@@ -1152,10 +1152,67 @@ async function conversationalOutingChoices(browser,html){
  }finally{await context.close()}
 }
 
+async function taeoDialogueAudit(browser,html){
+ const context=await browser.newContext(),page=await context.newPage();
+ try{
+  const api=bindings+',approvedTaeoCasual,formatSpeech,personalSocialVoice,reunionLines,phoneData,thread:()=>{phoneSelected="정태오";switchTab("phone");renderPhone()}';
+  await openHook(page,html,'__audit',api);await startNew(page,'김연화','__audit');
+  const checked=await page.evaluate(()=>{
+   const a=__audit,p='정태오',v=a.v();v.day=100;v.slot=1;v.running=null;v.activeEvent=null;
+   v.met[p]=true;v.affection[p]=65;a.socialRecord(p).contact=true;
+   Object.assign(a.memoryFor(p).address,{npcSpeech:'반말',playerSpeech:'존댓말',offerDay:40});
+   for(const row of a.approvedTaeoCasual){
+    const side=row.side||'npc';
+    for(const raw of [row.source,row.previous,...(row.alsoSeen||[]),row.casual].filter(Boolean)){
+     if(a.formatSpeech(p,raw,side,'반말',100)!==row.casual)throw Error('Incorrect Taeo speech: '+raw);
+    }
+    if(a.formatSpeech(p,row.source,side,'존댓말',100)!==row.source)throw Error('Formal manuscript changed: '+row.source);
+   }
+   for(const text of ['알겠어.','잘 모르겠어.','이런 날이 많으면 좋겠어.','조카가 올려다보기 힘들겠어.']){
+    if(a.formatSpeech(p,text,'npc','반말',100)!==text)throw Error('Natural ending changed: '+text);
+   }
+   if(a.formatSpeech('한시우','못 하겠어.','npc','반말',100)!=='못 하겠어.')throw Error('Other character changed');
+   if(a.formatSpeech(p,'긴장이 풀리는군요.','npc','반말',100)!=='긴장이 풀리네.')throw Error('Conjugation of 풀리는군요');
+   v.activeEvent={day:100,slot:1,person:p,place:'police',description:'순찰을 마친 태오와 눈이 마주쳤다.',reunion:true};
+   a.render();a.save();return a.approvedTaeoCasual.length;
+  });
+  assert(checked>0);
+  const log=page.locator('#log');
+  assert((await log.textContent()).includes('지난번에 보낸 문자 기억하고 있어. 다시 보니까 좋네.'));
+  await clickChoice(page,'저도 오늘 만나서 좋아요.');
+  assert((await log.textContent()).includes('나도 반가워. 다음에 또 봐.'));
+  await page.evaluate(()=>{
+   const a=__audit,ev=a.v().activeEvent;
+   ev.reunionOpening='지난번에 보내신 문자 기억하고 있어. 다시 보게 되어 좋아.';
+   ev.reunionAnswer.reply='나도 반가워. 다음에 또 보겠어.';a.save();
+  });
+  await page.reload();await page.waitForFunction(()=>window.__audit&&__audit.v().activeEvent?.reunionAnswer);
+  assert((await log.textContent()).includes('다시 보니까 좋네.'));
+  assert((await log.textContent()).includes('다음에 또 봐.'));
+  await page.evaluate(()=>{
+   const a=__audit,v=a.v(),p='정태오';v.activeEvent={day:100,slot:1,person:p,place:'home',venue:'근교 나들이',dateEvent:true,answered:true,
+    description:'',dateSpark:null,dateSteps:[{label:'같이 걸어요.',reply:'좋아요.'},{label:'좋아요.',reply:'좋아요.'},{label:'다음에 또 봐요.',reply:'좋아요.'}],
+    heartMoment:{i:0,answer:{label:'네. 저도 잡고 싶어요.',reply:'…고마워. 조금 긴장되는네.',warm:true,accepted:true}}};
+   a.render();a.save();
+  });
+  assert((await log.textContent()).includes('…고마워. 조금 긴장되네.'));
+  assert.doesNotMatch(await log.textContent(),/긴장되는네/);
+  await page.evaluate(()=>{
+   const a=__audit,p='정태오';a.v().activeEvent=null;
+   a.phoneData().threads[p]=[{day:97,booking:true,playerLine:'다음에 봬요.',npcLine:'다음에 또 보겠어.',reply:1,replySpeech:{player:'존댓말',npc:'반말'}},
+    {day:98,booking:true,playerLine:'다음에 봬요.',npcLine:'예. 다음에 뵙겠습니다.',reply:1,replySpeech:{player:'존댓말',npc:'존댓말'}}];
+   a.save();a.thread();
+  });
+  const texts=await page.locator('#phoneThread .phone-message-group').allTextContents();
+  assert(texts[0].includes('다음에 또 봐.')&&texts[1].includes('예. 다음에 뵙겠습니다.'),JSON.stringify(texts));
+  console.log('RELEASE TAEO AUDIT: '+checked+' reviewed lines, original formal speech, saved reunion, handholding typo and dated SMS passed');
+ }finally{await context.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

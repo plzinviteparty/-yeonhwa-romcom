@@ -1212,7 +1212,7 @@ async function taeoDialogueAudit(browser,html){
 async function phoneContextAndTrip(browser,html){
  const ctx=await browser.newContext(),page=await ctx.newPage();
  try{
-  const api=bindings+',people,formatSpeech,storyLine,phoneData,friendCheckTexts,friendshipVoices,trianglePartner,triangleTies,triangleRecord,triangleReportNight,reportedOutingReply,afterFriendOutingScript,coupleRecord,show:p=>{phoneSelected=p;switchTab("phone")}';
+  const api=bindings+',people,formatSpeech,storyLine,phoneData,friendCheckTexts,friendshipVoices,trianglePartner,triangleTies,triangleRecord,triangleReportNight,reportedOutingReply,afterFriendOutingScript,coupleRecord,friendshipRecord,show:p=>{phoneSelected=p;switchTab("phone")}';
   await openHook(page,html,'__context',api);await startNew(page,'김연화','__context');
   await page.evaluate(()=>{
    const a=__context,v=a.v();v.day=140;v.slot=1;v.running=null;v.activeEvent=null;
@@ -1237,6 +1237,7 @@ async function phoneContextAndTrip(browser,html){
     if(script[0]===a.friendshipVoices[p][2]||script[5]===a.friendshipVoices[p][3]||!script[5])throw Error('Wrong SMS source: '+p);
     for(const level of [0,2])if(a.trianglePartner[p].includes(a.reportedOutingReply(p,level)))throw Error('Face-to-face reply: '+p);
    }
+   if(!a.afterFriendOutingScript(jn,135,138)[0].startsWith('지난번엔'))throw Error('Wrong time reference after several days');
    const raw=a.friendshipVoices[sn],old=[raw[2],'지난번처럼 편하게 시간 보내요.','좋았어요. 또 놀아요.',raw[4],'요즘 어떻게 지내요?',raw[3]];
    const threads=a.phoneData().threads;
    threads[sn]=[{day:135,smsId:'03',reply:1},{day,contextKey:'friend:after:137',friendMessage:true,script:old,reply:2,
@@ -1276,6 +1277,22 @@ async function phoneContextAndTrip(browser,html){
   },{day,slot});
   assert(await check());await page.reload();await page.waitForFunction(()=>!!window.__context);assert(await check());
   await page.evaluate(()=>__context.show('오세린'));assert(!(await text()).includes('마음이 복잡'));
+  await page.evaluate(()=>{
+   const a=__context;a.friendshipRecord('오세린').bond=true;a.socialRecord('오세린').friendship=6;
+   a.v().money=79999;a.show('오세린');
+  });
+  await travel.locator('summary').click();
+  assert(await travel.getByText('여행에 80,000원이 필요해요.').isVisible());
+  assert(!(await button.isEnabled()));
+  await page.evaluate(()=>{__context.v().money=80000;__context.show('오세린')});
+  await travel.locator('summary').click();
+  const friendDay=Number(await travel.locator('[aria-label="여행 날짜"]').inputValue());
+  assert(friendDay>140);await button.click();await travel.getByText(/여행 예약 완료/).waitFor();
+  const booked=await page.evaluate(day=>{
+   const plans=__context.dateBook(),trip=plans[day].trip;
+   return trip.group===true&&trip.people.includes('오세린')&&plans[day+1].trip.id===trip.id;
+  },friendDay);
+  assert(booked&&await check());
   console.log('RELEASE verified dated friend/outing texts, noun answers, and two-day reservation during an active scene after reload');
  }finally{await ctx.close()}
 }

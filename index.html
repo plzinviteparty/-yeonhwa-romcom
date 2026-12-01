@@ -10930,7 +10930,8 @@ function friendCheckMessage(p,day,thread){
 }
 function afterFriendOutingScript(p,outingDay,sentDay){
  const voice=approvedPhoneLines[p];
- const opening=voice?.friendOutingOpening?.[0]||memoryPhoneLines[p][0].replace('어제',sentDay-outingDay===1?'어제':'지난번');
+ const memory=memoryPhoneLines[p][0];
+ const opening=voice?.friendOutingOpening?.[0]||(sentDay-outingDay===1?memory:memory.replace(/어제는|어제/u,when=>when==='어제는'?'지난번엔':'지난번에'));
  const topics=p==='차유리'?yuriFriendTexts:friendCheckTexts[p];
  // The first two everyday topics for each friend start with their own news.
  const news=voice?.friendCheckReply?.[0]||topics[outingDay%2][0];

@@ -9551,7 +9551,7 @@ function renderWitnessedDating(o){
  }
  else add('이야기',p+' 쪽을 봤다. 인사할까 싶어 입을 뗐다가 그만뒀다.');
  if(o.answer){
-  add('이야기',o.answer.narration);
+  add('이야기',o.answer.narration).dataset.triangleAnswer='1';
   if(o.answer.otherReply)add(q,o.answer.otherReply);
   return false;
  }
@@ -9576,7 +9576,7 @@ function renderWitnessedDating(o){
  choiceButton(later,()=>answer(later,false));
  return true;
 }
-function renderTriangle(ev){const v=initSim(),o=ev.triangle,p=o.lover,q=o.other;if(v.romance[q]==='ended'&&exRecord(q))return renderExTriangle(ev);const a=trianglePartner[p],b=triangleOther[q],tense=o.level>=2,loc=locations.find(l=>l.id===o.place)?.name||'동네';$('progress').textContent='뜻밖의 삼자대면';add('이야기',o.approach||loc+'에서 세 사람이 서로 마주쳤다.');if(o.discovery||(!o.answer&&o.fromDate&&o.companion===q&&lovers().includes(q)&&lovers().includes(p)&&!bothConsented(p,q)&&(secretUnknown(p,q)||secretUnknown(q,p))))return renderWitnessedDating(o);add('이야기',a[tense?2:0]);add(p,a[tense?3:1]);add('이야기',b[0]);add(q,b[1]);if(o.answer){add(state.name,o.answer.label,true);add(p,o.answer.reply);add(q,o.answer.otherReply===b[1]?b[3]:o.answer.otherReply);return false}const opts=[['두 사람에게 자연스럽게 인사하고 함께 이야기를 나눈다',0],['먼저 나누던 이야기를 마저 하고 나중에 만나기로 한다',1],['연인과 따로 이야기할 시간을 잡는다',2]];for(const [label,i] of opts)choiceButton(label,()=>{if(o.answer)return;const reply=a[4+i];o.answer={label,reply,otherReply:b[i===0?3:2]};const t=triangleRecord(p);t.last=o.day;t.history.push({day:o.day,other:q,place:o.place,level:o.level,choice:i,source:'witness',reply});for(const who of [p,q])socialRecord(who).lastSeen=o.day;remember(p,'triangle:'+o.day,q+'와 '+loc+'에서 마주침 / '+label);remember(q,'triangle:'+o.day,p+'와 '+loc+'에서 마주침');if(bothConsented(p,q)){if(o.fromDate&&o.companion===q)multiKnownDate(p,q,o.day);const d=multiState(p,q);if(i===0)d.affinity=Math.min(12,d.affinity+1)}else if(tense){const started=noteCoupleIssue(p,o.day,'jealous',q);if(started)coupleIssueRecord(p).active.source='witness'}else feel(p,{security:1});writeJournal(p+' · '+q+'와 뜻밖의 삼자대면');save();renderChoiceEvent();renderSim()});return true}
+function renderTriangle(ev){const v=initSim(),o=ev.triangle,p=o.lover,q=o.other;if(v.romance[q]==='ended'&&exRecord(q))return renderExTriangle(ev);const a=trianglePartner[p],b=triangleOther[q],tense=o.level>=2,loc=locations.find(l=>l.id===o.place)?.name||'동네';$('progress').textContent='뜻밖의 삼자대면';add('이야기',o.approach||loc+'에서 세 사람이 서로 마주쳤다.');if(o.discovery||(!o.answer&&o.fromDate&&o.companion===q&&lovers().includes(q)&&lovers().includes(p)&&!bothConsented(p,q)&&(secretUnknown(p,q)||secretUnknown(q,p))))return renderWitnessedDating(o);add('이야기',a[tense?2:0]);add(p,a[tense?3:1]);add('이야기',b[0]);add(q,b[1]);if(o.answer){add(state.name,o.answer.label,true).dataset.triangleAnswer='1';add(p,o.answer.reply);add(q,o.answer.otherReply===b[1]?b[3]:o.answer.otherReply);return false}const opts=[['두 사람에게 자연스럽게 인사하고 함께 이야기를 나눈다',0],['먼저 나누던 이야기를 마저 하고 나중에 만나기로 한다',1],['연인과 따로 이야기할 시간을 잡는다',2]];for(const [label,i] of opts)choiceButton(label,()=>{if(o.answer)return;const reply=a[4+i];o.answer={label,reply,otherReply:b[i===0?3:2]};const t=triangleRecord(p);t.last=o.day;t.history.push({day:o.day,other:q,place:o.place,level:o.level,choice:i,source:'witness',reply});for(const who of [p,q])socialRecord(who).lastSeen=o.day;remember(p,'triangle:'+o.day,q+'와 '+loc+'에서 마주침 / '+label);remember(q,'triangle:'+o.day,p+'와 '+loc+'에서 마주침');if(bothConsented(p,q)){if(o.fromDate&&o.companion===q)multiKnownDate(p,q,o.day);const d=multiState(p,q);if(i===0)d.affinity=Math.min(12,d.affinity+1)}else if(tense){const started=noteCoupleIssue(p,o.day,'jealous',q);if(started)coupleIssueRecord(p).active.source='witness'}else feel(p,{security:1});writeJournal(p+' · '+q+'와 뜻밖의 삼자대면');save();renderChoiceEvent();renderSim()});return true}
 function renderDateTriangle(ev,p){
  if(!ev.triangleChecked){
   ev.triangleChecked=true;
@@ -10183,7 +10183,7 @@ function renderExTriangle(ev){
   add(p,spokenCall(p,'npc',v.day,current[0]));
   if(x.remaining>=3)add(q,spokenCall(q,'npc',v.day,ex[1]));
   if(o.answer){
-   add(state.name,o.answer.label,true);add(p,spokenCall(p,'npc',v.day,o.answer.reply));
+   add(state.name,o.answer.label,true).dataset.triangleAnswer='1';add(p,spokenCall(p,'npc',v.day,o.answer.reply));
    add(q,spokenCall(q,'npc',v.day,o.answer.otherReply));
    add('이야기',o.answer.ending);
    choiceButton('일정 계속하기',finishEvent);return true;
@@ -10216,7 +10216,7 @@ function renderExTriangle(ev){
  }
  add('이야기',a[2]);add(q,a[3]);add('이야기',b[0]);add(p,b[o.level>=2?3:1]);
  if(x.known&&x.remaining>=3)add(q,a[4]);
- if(o.answer){add(state.name,o.answer.label,true);add(q,o.answer.otherReply);add(p,o.answer.reply);return false}
+ if(o.answer){add(state.name,o.answer.label,true).dataset.triangleAnswer='1';add(q,o.answer.otherReply);add(p,o.answer.reply);return false}
  const opts=[['지금의 연인이라고 소개하고 자연스럽게 인사한다',0],['서로 가볍게 인사만 나눈다',1],['전 연인에게 따로 이야기할 시간을 제안한다',2]];
  for(const [label,i] of opts)choiceButton(label,()=>{
   if(o.answer)return;
@@ -18467,7 +18467,13 @@ function renderStoryPlayback(){
  const ev=state?.sim?.activeEvent;
  const key=ev??state?.scene;
  const lines=Array.from(storyLog.children).filter(line=>!isInlineStoryAffection(line));
- if(key!==storyPlaybackKey){
+ // A date encounter can change the earlier date recall when its answer is recorded.
+ // Resume at the answer even when those earlier lines no longer match.
+ const answer=ev?.triangle?.answer?lines.find(line=>line.dataset.triangleAnswer):null;
+ const previousAnswer=answer&&storyPlaybackLines.find(line=>line.dataset.triangleAnswer);
+ if(answer&&(key!==storyPlaybackKey||!previousAnswer)){
+  visibleStoryLine=answer;
+ }else if(key!==storyPlaybackKey){
   const savedIndex=ev?.christmasEvent==='ending'&&Number.isInteger(ev.endingReadIndex)?Math.max(0,Math.min(lines.length-1,ev.endingReadIndex)):0;
   visibleStoryLine=lines[savedIndex]||null;
  }else if(!storyLog.contains(visibleStoryLine)){
@@ -18477,7 +18483,7 @@ function renderStoryPlayback(){
         sameStoryLine(lines[common],storyPlaybackLines[common]))common++;
   const appended=common===storyPlaybackLines.length&&lines.length>common;
   const index=appended&&previous===common-1?common:Math.max(0,Math.min(previous,common,lines.length-1));
-  visibleStoryLine=lines[index]||null;
+  visibleStoryLine=lines[Math.max(index,lines.indexOf(answer))]||null;
  }else if(lines.length>storyPlaybackLines.length&&visibleStoryLine===storyPlaybackLines.at(-1)&&
           lines[storyPlaybackLines.length-1]===visibleStoryLine){
   visibleStoryLine=nextStoryLine(visibleStoryLine);

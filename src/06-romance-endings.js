@@ -581,7 +581,7 @@ function renderExTriangle(ev){
   add(p,spokenCall(p,'npc',v.day,current[0]));
   if(x.remaining>=3)add(q,spokenCall(q,'npc',v.day,ex[1]));
   if(o.answer){
-   add(state.name,o.answer.label,true);add(p,spokenCall(p,'npc',v.day,o.answer.reply));
+   add(state.name,o.answer.label,true).dataset.triangleAnswer='1';add(p,spokenCall(p,'npc',v.day,o.answer.reply));
    add(q,spokenCall(q,'npc',v.day,o.answer.otherReply));
    add('이야기',o.answer.ending);
    choiceButton('일정 계속하기',finishEvent);return true;
@@ -614,7 +614,7 @@ function renderExTriangle(ev){
  }
  add('이야기',a[2]);add(q,a[3]);add('이야기',b[0]);add(p,b[o.level>=2?3:1]);
  if(x.known&&x.remaining>=3)add(q,a[4]);
- if(o.answer){add(state.name,o.answer.label,true);add(q,o.answer.otherReply);add(p,o.answer.reply);return false}
+ if(o.answer){add(state.name,o.answer.label,true).dataset.triangleAnswer='1';add(q,o.answer.otherReply);add(p,o.answer.reply);return false}
  const opts=[['지금의 연인이라고 소개하고 자연스럽게 인사한다',0],['서로 가볍게 인사만 나눈다',1],['전 연인에게 따로 이야기할 시간을 제안한다',2]];
  for(const [label,i] of opts)choiceButton(label,()=>{
   if(o.answer)return;

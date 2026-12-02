@@ -702,7 +702,13 @@ function renderStoryPlayback(){
  const ev=state?.sim?.activeEvent;
  const key=ev??state?.scene;
  const lines=Array.from(storyLog.children).filter(line=>!isInlineStoryAffection(line));
- if(key!==storyPlaybackKey){
+ // A date encounter can change the earlier date recall when its answer is recorded.
+ // Resume at the answer even when those earlier lines no longer match.
+ const answer=ev?.triangle?.answer?lines.find(line=>line.dataset.triangleAnswer):null;
+ const previousAnswer=answer&&storyPlaybackLines.find(line=>line.dataset.triangleAnswer);
+ if(answer&&(key!==storyPlaybackKey||!previousAnswer)){
+  visibleStoryLine=answer;
+ }else if(key!==storyPlaybackKey){
   const savedIndex=ev?.christmasEvent==='ending'&&Number.isInteger(ev.endingReadIndex)?Math.max(0,Math.min(lines.length-1,ev.endingReadIndex)):0;
   visibleStoryLine=lines[savedIndex]||null;
  }else if(!storyLog.contains(visibleStoryLine)){
@@ -712,7 +718,7 @@ function renderStoryPlayback(){
         sameStoryLine(lines[common],storyPlaybackLines[common]))common++;
   const appended=common===storyPlaybackLines.length&&lines.length>common;
   const index=appended&&previous===common-1?common:Math.max(0,Math.min(previous,common,lines.length-1));
-  visibleStoryLine=lines[index]||null;
+  visibleStoryLine=lines[Math.max(index,lines.indexOf(answer))]||null;
  }else if(lines.length>storyPlaybackLines.length&&visibleStoryLine===storyPlaybackLines.at(-1)&&
           lines[storyPlaybackLines.length-1]===visibleStoryLine){
   visibleStoryLine=nextStoryLine(visibleStoryLine);

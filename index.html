@@ -9800,7 +9800,7 @@ function yearFigures(parent,entries){
 }
 function renderYearRecord(panel,b){
  const head=yearElement(panel,'div',null,'year-cover');
- yearElement(head,'small',b.name+'의 생활일지 · 2월 28일');
+ yearElement(head,'small',b.name+'의 생활일지 · '+(b.day===secondSpringEnd?'5월 31일':'2월 28일'));
  yearElement(head,'h2','한 해의 결산').id='yearHeading';
  yearElement(head,'p',b.title,'year-ending-title');
  yearElement(head,'p',b.line);
@@ -9846,7 +9846,7 @@ function renderYearRecord(panel,b){
 }
 function renderYearCredits(panel,b){
  const end=yearElement(panel,'div',null,'year-colophon');
- yearElement(end,'small','2월 28일 밤 · 마지막 일기');
+ yearElement(end,'small',(b.day===secondSpringEnd?'5월 31일':'2월 28일')+' 밤 · 마지막 일기');
  yearElement(end,'h2','연화동 생활일지').id='yearHeading';
  yearElement(end,'p','작년 이맘때 이 주소를 택배 기사님한테 불러 주려고 종이에 적어 놨었다. 오늘은 빌라 앞에서 길을 묻는 사람한테 몇 번째 골목에서 꺾어야 하는지까지 알려 줬다.');
  yearElement(end,'p','이사 오던 날의 나한테 한마디 해 줄 수 있다면, 길은 금방 외운다고 말해 주고 싶다. 좋아하는 곳이 생기면 거기까지 가는 길부터 외우게 된다고.');
@@ -18854,7 +18854,13 @@ function showDateRecovery(v){const floor=completedDayFloor(v);if(v.day>=floor)re
 const completed=(v.journal||[]).some(e=>e.day===floor&&String(e.text||'').startsWith('DAY '+(floor-1)+' 일정 결과\n'));
 if(completed&&!v.running&&!v.activeEvent&&floor<=lastPlayableDay(v)){const btn=document.createElement('button');btn.textContent='기록 기준 DAY '+floor+' 날짜 복구';btn.onclick=()=>{if(!confirm('현재 세이브를 별도 백업하고 날짜만 DAY '+floor+'로 복구할까요?'))return;try{const raw=localStorage.getItem(KEY);if(!raw)throw Error('원본 저장 없음');const fixed=JSON.parse(raw);if(fixed.sim.day!==v.day||completedDayFloor(fixed.sim)!==floor)throw Error('저장 상태가 변경되었습니다. 새로고침 후 확인하세요.');localStorage.setItem(KEY+'-date-recovery-backup-'+Date.now(),portableAutoJSON(raw));fixed.sim.day=floor;localStorage.setItem(KEY,JSON.stringify(fixed));location.reload()}catch(e){warning.append(document.createTextNode('\n복구 실패: '+e.message))}};warning.append(btn)}return true}
 
-let savedRaw=null;try{savedRaw=localStorage.getItem(KEY);const old=JSON.parse(savedRaw||'null');if(old&&old.name&&Number.isInteger(old.scene)&&old.scene>=0&&old.scene<scenes.length){state=old;state.boundaries=state.boundaries||{};const loadedSim=initSim();if(repairSavedSchedule(loadedSim))save();albumMigrate();$('setup').classList.add('hide');$('game').classList.remove('hide');if(showDateRecovery(initSim())){switchTab('life');}else if(old.introDone===false){showIntro()}else if(initSim().activeEvent&&typeof initSim().activeEvent.description==='string'){renderChoiceEvent();renderSim();syncSchedule()}else if(yearReady(loadedSim)){renderSim();syncSchedule();drawTown();renderYearView(loadedSim.yearBook?.page)}else if(initSim().running){if(initSim().running.outing){drawTown();switchTab('map')}else advanceDay()}else if(!loadedSim.finished&&loadedSim.pendingDayStart===loadedSim.day){playDay();renderSim();syncSchedule()}else if(initSim().day>1){renderSim();syncSchedule();drawTown();switchTab('life')}else{scene()}if(!loadedSim.finished)add('시스템','이전 진행 상태를 불러왔습니다.')}else if(savedRaw){throw Error('저장 데이터 형식 확인 필요')}}catch(e){$('setup').classList.remove('hide');$('game').classList.add('hide');$('start').disabled=true;const warning=document.createElement('div');warning.style.cssText='padding:16px;border:1px solid #b66;border-radius:8px;margin:12px 0;white-space:pre-wrap';warning.textContent='기존 진행을 불러오지 못했습니다. 새 게임 시작을 잠갔습니다. 저장 데이터는 삭제하지 않았습니다. 세이브 옮기기에서 백업하거나 기존 창의 세이브를 가져오세요. 오류: '+e.message; $('setup').prepend(warning);console.error(e)}
+let savedRaw=null;try{savedRaw=localStorage.getItem(KEY);const old=JSON.parse(savedRaw||'null');if(old&&old.name&&Number.isInteger(old.scene)&&old.scene>=0&&old.scene<scenes.length){state=old;state.boundaries=state.boundaries||{};const loadedSim=initSim();
+if(loadedSim.secondSpring&&loadedSim.day===secondSpringEnd&&loadedSim.finished&&loadedSim.yearBook?.day!==secondSpringEnd&&loadedSim.activeEvent?.christmasEvent!=='ending'){
+ delete loadedSim.yearBook;
+ loadedSim.activeEvent={place:'home',day:secondSpringEnd,description:'5월 31일, 마지막 하루.',christmasEvent:'ending'};
+ save();
+}
+if(repairSavedSchedule(loadedSim))save();albumMigrate();$('setup').classList.add('hide');$('game').classList.remove('hide');if(showDateRecovery(initSim())){switchTab('life');}else if(old.introDone===false){showIntro()}else if(initSim().activeEvent&&typeof initSim().activeEvent.description==='string'){renderChoiceEvent();renderSim();syncSchedule()}else if(yearReady(loadedSim)){renderSim();syncSchedule();drawTown();renderYearView(loadedSim.yearBook?.page)}else if(initSim().running){if(initSim().running.outing){drawTown();switchTab('map')}else advanceDay()}else if(!loadedSim.finished&&loadedSim.pendingDayStart===loadedSim.day){playDay();renderSim();syncSchedule()}else if(initSim().day>1){renderSim();syncSchedule();drawTown();switchTab('life')}else{scene()}if(!loadedSim.finished)add('시스템','이전 진행 상태를 불러왔습니다.')}else if(savedRaw){throw Error('저장 데이터 형식 확인 필요')}}catch(e){$('setup').classList.remove('hide');$('game').classList.add('hide');$('start').disabled=true;const warning=document.createElement('div');warning.style.cssText='padding:16px;border:1px solid #b66;border-radius:8px;margin:12px 0;white-space:pre-wrap';warning.textContent='기존 진행을 불러오지 못했습니다. 새 게임 시작을 잠갔습니다. 저장 데이터는 삭제하지 않았습니다. 세이브 옮기기에서 백업하거나 기존 창의 세이브를 가져오세요. 오류: '+e.message; $('setup').prepend(warning);console.error(e)}
 
 
 // Opt-in developer view: ?debug=events. No changes to game progress.

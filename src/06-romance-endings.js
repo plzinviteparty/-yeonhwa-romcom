@@ -198,7 +198,7 @@ function yearFigures(parent,entries){
 }
 function renderYearRecord(panel,b){
  const head=yearElement(panel,'div',null,'year-cover');
- yearElement(head,'small',b.name+'의 생활일지 · 2월 28일');
+ yearElement(head,'small',b.name+'의 생활일지 · '+(b.day===secondSpringEnd?'5월 31일':'2월 28일'));
  yearElement(head,'h2','한 해의 결산').id='yearHeading';
  yearElement(head,'p',b.title,'year-ending-title');
  yearElement(head,'p',b.line);
@@ -244,7 +244,7 @@ function renderYearRecord(panel,b){
 }
 function renderYearCredits(panel,b){
  const end=yearElement(panel,'div',null,'year-colophon');
- yearElement(end,'small','2월 28일 밤 · 마지막 일기');
+ yearElement(end,'small',(b.day===secondSpringEnd?'5월 31일':'2월 28일')+' 밤 · 마지막 일기');
  yearElement(end,'h2','연화동 생활일지').id='yearHeading';
  yearElement(end,'p','작년 이맘때 이 주소를 택배 기사님한테 불러 주려고 종이에 적어 놨었다. 오늘은 빌라 앞에서 길을 묻는 사람한테 몇 번째 골목에서 꺾어야 하는지까지 알려 줬다.');
  yearElement(end,'p','이사 오던 날의 나한테 한마디 해 줄 수 있다면, 길은 금방 외운다고 말해 주고 싶다. 좋아하는 곳이 생기면 거기까지 가는 길부터 외우게 된다고.');

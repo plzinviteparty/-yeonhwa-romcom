@@ -131,15 +131,15 @@ function coupleChapterEnding(e){
  const p=e.active[0],last=initSim().couple?.[p]?.chapters?.[2];
  if(!last)return null;
  const [title,opening,formal,casual,bold,quiet]=coupleChapterEndings[p];
- const lines=[['이야기',opening],[p,speechRegisterIndex(p,'npc',365)?casual:formal],['이야기',last.choice===0?bold:quiet]];
+ const lines=[['이야기',opening],[p,speechRegisterIndex(p,'npc',initSim().day)?casual:formal],['이야기',last.choice===0?bold:quiet]];
  return {p,title,lines};
 }
 function yearReady(v){
- return !v.secondSpring && v.day>=firstYearEnd && !!(v.finished||v.christmas?.endingDone) && !v.activeEvent;
+ return (v.secondSpring ? v.day===secondSpringEnd : v.day===firstYearEnd) && !!(v.finished||v.christmas?.endingDone) && !v.activeEvent;
 }
 function makeYearRecord(ev){
  const v=initSim(), ending=ev?.lifeEnding||lifeEnding(), career=ev?.careerEnding||annualCareerEnding();
- const partners=yearPartners(365);
+ const partners=yearPartners(v.day);
  const development=developmentRecord();
  const goals=new Set(career.results);
  for(const [key,count] of Object.entries(development.completed)){
@@ -151,10 +151,10 @@ function makeYearRecord(ev){
   }
  }
  return {
-  name:state.name, title:ending.title, line:ending.line, code:ending.code,
-  partners:partners.map(row=>({name:row.p,days:row.days,lines:yearPartnerLines(row,365)})),
+  day:v.day,name:state.name, title:ending.title, line:ending.line, code:ending.code,
+  partners:partners.map(row=>({name:row.p,days:row.days,lines:yearPartnerLines(row,v.day)})),
   featuredPartner:partners[0]?.p||null,
-  friends:friendCandidates().filter(name=>!partners.some(row=>row.p===name)).map(name=>({name,line:friendFarewell(name,365)})),
+  friends:friendCandidates().filter(name=>!partners.some(row=>row.p===name)).map(name=>({name,line:friendFarewell(name,v.day)})),
   career:{title:career.title,line:career.line,profession:ev?.professionEnding||professionEnding()},
   job:state.job,money:v.money,energy:v.energy,fatigue:healthRecord().fatigue,
   skills:{...v.skills},inner:{...v.innerGrowth},traits:{...state.identity?.traits},
@@ -272,7 +272,7 @@ function continueSecondSpring(){
  save();switchTab('life');renderSim();syncSchedule();drawTown();
 }
 function renderYearView(page){
- const v=initSim();if(!yearReady(v)&&!(v.secondSpring&&v.yearBook))return;
+ const v=initSim();if(!yearReady(v))return;
  if(!v.yearBook){
   checkLifeAchievements(true);
   v.yearBook=makeYearRecord();save();
@@ -289,9 +289,9 @@ function renderYearView(page){
  else if(page==='credits')renderYearCredits(panel,b);
  else renderYearRecord(panel,b);
  if(!v.secondSpring)yearButton(panel,'continueSecondSpring','2년 차 봄 이어하기',continueSecondSpring);
- else yearButton(panel,'backToSpring','2년 차 봄으로 돌아가기',()=>switchTab('life'));
- $('progress').textContent='365일 · '+b.title;
- $('where').textContent='연화빌라';$('clock').textContent=displayDate(firstYearEnd);
+
+ $('progress').textContent=(b.day||365)+'일 · '+b.title;
+ $('where').textContent='연화빌라';$('clock').textContent=displayDate(b.day||365);
  switchTab('yearFinale');
  const heading=$('yearHeading');heading.tabIndex=-1;heading.focus({preventScroll:true});
  panel.scrollIntoView({block:'start'});
@@ -336,11 +336,11 @@ function migrateEndingCgs(){
   if(!Array.isArray(book.partners))continue;
   for(const p of book.partners){
    if(!p?.name||!p.lines?.length)continue;
-   captureEndingCg(p.name,p.lines,365,book.name||state.name);
+   captureEndingCg(p.name,p.lines,book.day||365,book.name||state.name);
   }
  }
 }
-function lifeEndingRender(ev){const v=initSim(),e=savedYearEnding(ev);$('progress').textContent='365일 · '+e.title;add('이야기',e.title);add('이야기',e.line);const chapterEnd=coupleChapterEnding(e),partners=yearPartners(ev.day??365);
+function lifeEndingRender(ev){const v=initSim(),e=savedYearEnding(ev);$('progress').textContent=v.day+'일 · '+e.title;add('이야기',e.title);add('이야기',e.line);const chapterEnd=coupleChapterEnding(e),partners=yearPartners(ev.day??365);
  if(partners.length){
   add('이야기','마지막 날에도 곁에 있는 연인 · '+partners.map(row=>row.p).join(', '));
   for(const row of partners){
@@ -349,7 +349,7 @@ function lifeEndingRender(ev){const v=initSim(),e=savedYearEnding(ev);$('progres
   }
  }
  if(chapterEnd){add('이야기','다음 봄 · '+chapterEnd.title).dataset.endingCg=chapterEnd.p;for(const [who,line] of chapterEnd.lines)add(who,line).dataset.endingCg=chapterEnd.p}
- add('시스템','연화동 365일의 기록 · 교제한 사람 '+e.summary.names.length+'명 · 교제 시작 '+e.summary.starts+'회 · 이별 '+e.summary.ends+'회 · 재결합한 사람 '+e.summary.reunited.length+'명');const c=ev.careerEnding||(ev.careerEnding=annualCareerEnding());add('이야기','직업과 자기계발 · '+c.title);add('이야기',c.line);for(const result of c.results)add('시스템','완성한 목표 · '+result);add('이야기',c.balance);const friends=friendCandidates().filter(name=>!e.active.includes(name));if(friends.length){add('이야기','오래 이어질 우정');for(const p of friends)add(p,friendFarewell(p,ev.day??365))}const pr=ev.professionEnding||(ev.professionEnding=professionEnding());if(pr){add('이야기',pr.ready?'이후의 이야기 · '+professionDisplayName(pr):'앞으로의 목표 · '+professionDisplayName(pr));add('이야기',pr.line);for(const p of e.active){const scene=professionScene(pr,p);if(scene){add('이야기',scene[2]);if(pr.name==='창업가'&&pr.field!=='반려동물')add(p,professionSceneReply(pr,p,scene,ev.day??365),false,false,undefined,true);else add(p,formatSpeech(p,scene[3],'npc',undefined,ev.day??365))}}}add('시스템','현재 직업: '+state.job+' · 소지금 '+v.money.toLocaleString()+'원 · 자기계발 성취 '+c.summary.projects+'개');if(!v.yearBook){checkLifeAchievements(true);v.yearBook=makeYearRecord(ev);save()}choiceButton('한 해의 결산 보기',()=>finishYear(ev));setStoryStanding(null);$('log').scrollTop=0}
+ add('시스템','연화동 '+v.day+'일의 기록 · 교제한 사람 '+e.summary.names.length+'명 · 교제 시작 '+e.summary.starts+'회 · 이별 '+e.summary.ends+'회 · 재결합한 사람 '+e.summary.reunited.length+'명');const c=ev.careerEnding||(ev.careerEnding=annualCareerEnding());add('이야기','직업과 자기계발 · '+c.title);add('이야기',c.line);for(const result of c.results)add('시스템','완성한 목표 · '+result);add('이야기',c.balance);const friends=friendCandidates().filter(name=>!e.active.includes(name));if(friends.length){add('이야기','오래 이어질 우정');for(const p of friends)add(p,friendFarewell(p,ev.day??365))}const pr=ev.professionEnding||(ev.professionEnding=professionEnding());if(pr){add('이야기',pr.ready?'이후의 이야기 · '+professionDisplayName(pr):'앞으로의 목표 · '+professionDisplayName(pr));add('이야기',pr.line);for(const p of e.active){const scene=professionScene(pr,p);if(scene){add('이야기',scene[2]);if(pr.name==='창업가'&&pr.field!=='반려동물')add(p,professionSceneReply(pr,p,scene,ev.day??365),false,false,undefined,true);else add(p,formatSpeech(p,scene[3],'npc',undefined,ev.day??365))}}}add('시스템','현재 직업: '+state.job+' · 소지금 '+v.money.toLocaleString()+'원 · 자기계발 성취 '+c.summary.projects+'개');if(!v.yearBook){checkLifeAchievements(true);v.yearBook=makeYearRecord(ev);save()}choiceButton('한 해의 결산 보기',()=>finishYear(ev));setStoryStanding(null);$('log').scrollTop=0}
 
 function romanceNetwork(){const v=initSim();return v.romanceNetwork||(v.romanceNetwork={pairs:{},history:[],offers:{},lastOffer:0})}
 function pairKey(a,b){return [a,b].sort().join('|')}

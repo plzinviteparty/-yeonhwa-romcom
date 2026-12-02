@@ -152,7 +152,7 @@ async function verifyEnding(page,api='__release',expectedPartners=null){
   const a=window[api],v=a.v?a.v():a.get();
   return {day:v.day,active:v.activeEvent?.christmasEvent,code:v.activeEvent?.lifeEnding?.code,player:document.querySelector('#name').value};
  },api);
- assert.equal(before.day,365);
+ assert.equal(before.day,api==='__annual'||before.day>365?457:365);
  assert.equal(before.active,'ending','Ending should still be awaiting its final choice');
  await clickChoice(page,'한 해의 결산 보기');
  await page.locator('#yearFinale.active').waitFor({state:'visible'});
@@ -1717,8 +1717,8 @@ async function secondSpringPlay(browser,html){
   assert.deepEqual(initial,[366,40,1800000,'오빠','반말',1800000,'dating']);
   await page.locator('[data-tab="planner"]').click();assert.match(await page.locator('#monthTitle').innerText(),/2년 차 3월/);
   await page.locator('#monthNext').click();await page.locator('#monthNext').click();assert(await page.locator('#monthNext').isDisabled());assert(await page.locator('[data-day="457"]').count());
-  await page.locator('[data-tab="life"]').click();await page.locator('#yearReopen').click();assert.equal(await page.locator('#continueSecondSpring').count(),0);
-  await page.locator('#backToSpring').click();
+  await page.locator('[data-tab="life"]').click();assert(await page.locator('#yearReopen').isHidden());
+
   const tripDay=await page.evaluate(p=>{
    const a=__release,v=a.v(),root=document.createElement('div');document.body.append(root);a.tripControls(p,root);
    const days=root.querySelector('[aria-label="여행 날짜"]'),time=root.querySelector('[aria-label="여행 출발 시간대"]');
@@ -1756,8 +1756,8 @@ async function secondSpringPlay(browser,html){
   assert.deepEqual(await page.evaluate(p=>{const v=__release.v();return [v.day,v.couple[p].since,v.money<v.yearBook.money,__release.specialRecord().trips.some(t=>t.status==='complete'&&t.day>=366)]},p),[tripDay+2,40,true,true]);
   await page.evaluate(()=>{const a=__release,v=a.v();v.activeEvent=null;v.day=457;v.slot=3;v.running={slot:4,doorBooked:true,notes:[],plan:['휴식','휴식','휴식','휴식']};a.advanceDay();});
   assert.match(await page.locator('#clock').innerText(),/2년 차 5월 31일 \(화\)/);
-  await page.locator('#scheduleResult button').click();await page.reload();
-  assert(await page.locator('#springComplete').isVisible());assert.equal(await page.evaluate(()=>__release.v().day),457);
+  await verifyEnding(page,'__release',[p]);await page.reload();
+  assert.equal(await page.evaluate(()=>__release.v().yearBook.day),457);assert.equal(await page.evaluate(()=>__release.v().day),457);
   assert.deepEqual(errors,[]);console.log('RELEASE second spring: legacy ending, date header, planner, photo memory, two-day trip, save import and season end passed');
  }finally{await ctx.close()}
 }

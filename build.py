@@ -60,6 +60,8 @@ mug_prelude=("const ijunCoupleMugReplies="+json.dumps(ijun_mugs,ensure_ascii=Fal
 spring_lines=json.loads((root/"data/approved-second-spring.json").read_text(encoding="utf-8"))
 spring_prelude=("const springTripPhotoRecall="+json.dumps(spring_lines["springTripPhotoRecall"],ensure_ascii=False)+";\n").encode("utf-8")
 # All modules share a single private game scope, including the BGM controller.
-script=b"(function(){\n"+room_prelude+doorway_prelude+phone_prelude+jihan_prelude+cafe_prelude+taeo_prelude+alley_prelude+mug_prelude+spring_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
+contact_copy=json.loads((root/"data/approved-friend-contacts.json").read_text(encoding="utf-8"))
+contact_prelude=("const friendContactCopy="+json.dumps(contact_copy,ensure_ascii=False,separators=(",",":"))+";\n").encode("utf-8")
+script=b"(function(){\n"+contact_prelude+room_prelude+doorway_prelude+phone_prelude+jihan_prelude+cafe_prelude+taeo_prelude+alley_prelude+mug_prelude+spring_prelude+b"".join(p.read_bytes() for p in sorted(src.glob("*.js")))+b"\n})();\n"
 html=(src/"template.html").read_bytes().replace(b"@@STYLE@@",(src/"style.css").read_bytes()).replace(b"@@SCRIPT@@",script)
 (root/"index.html").write_bytes(html)

@@ -1333,12 +1333,12 @@ function friendBookingText(p,m){
  const mode=phoneSpeechMode(p,m,'npc',true),day=phoneLineDay(m,'player');
  return friendBookingReplies[p][mode==='반말'||(mode==='혼용'&&day%2===0)?1:0];
 }
-function bookFriend(p,day,chosenSlot){
+function bookFriend(p,day,chosenSlot,logMessage=true){
  const v=initSim(),a=friendshipVoices[p],options=friendBookingSlots(p,day),slot=chosenSlot??preferredSlot(options);
  if(!a||v.finished||day<=v.day||!options.includes(slot))return false;
  dateBook()[day]={p,slot,venue:a[0],friendOuting:true};
  const t=phoneData().threads[p]||(phoneData().threads[p]=[]),when=calendarDate(day).label+' '+dayLabels[slot];
- t.push({day:v.day,booking:true,playerLine:when+'에 같이 놀아요. '+a[0]+' 어때요?',npcLine:friendBookingReplies[p][speechRegisterIndex(p,'npc',v.day)],reply:1});
+ if(logMessage)t.push({day:v.day,booking:true,playerLine:when+'에 같이 놀아요. '+a[0]+' 어때요?',npcLine:friendBookingReplies[p][speechRegisterIndex(p,'npc',v.day)],reply:1});
  writeJournal(p+' · '+when+' 친구 외출 약속');save();return true;
 }
 const yuriFriendTexts=[

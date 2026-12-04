@@ -1817,10 +1817,24 @@ async function residentProfileBookPlay(browser,html){
  }finally{await ctx.close()}
 }
 
+async function friendContactPlay(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage();
+ try{
+  await openHook(page,html,'__friendContacts',bindings+',initSim,people,deliverPhone,optionalContactDay,phoneData,show:p=>{phoneSelected=p;switchTab("phone")}');
+  await startNew(page,'연화','__friendContacts');
+  console.log(await page.evaluate(()=>{const a=window.__friendContacts,v=a.initSim(),d=a.phoneData();v.day=130;v.activeEvent=null;v.running=null;
+ for(const p of a.people){a.socialRecord(p).contact=false}
+ function prep(p){v.met[p]=true;v.affection[p]=100;v.talkCount[p]=10;Object.assign(a.socialRecord(p),{contact:true,friendship:8});}
+ const p='한시우';prep(p);a.deliverPhone(v.day);a.show(p);const group=()=>document.querySelector('#phoneThread .phone-message-group:last-child');if(!group().textContent.includes('기록 깨러')||d.threads[p].at(-1).unreadNote)throw Error('Invite/read');group().querySelector('button').click();if(Object.values(a.dateBook()).filter(x=>x.friendOuting&&x.p===p).length!==1)throw Error('booking');if(a.optionalContactDay(130,d))throw Error('duplicate');
+ a.socialRecord(p).contact=false;for(const who of ['서이준','백지한','강도윤']){v.day+=10;prep(who);const z=a.socialRecord(who);v.romance[who]='ended';z.exRelationship={day:80};z.aftermath={status:'friend',friendDay:95,history:[]};Object.assign(a.memoryFor(who).address,{offerDay:40,npcSpeech:'반말',playerSpeech:'존댓말',playerToNpc:{서이준:'오빠',백지한:'지한 씨',강도윤:'사장님'}[who]});a.deliverPhone(v.day);a.show(who);const g=group();if(!d.threads[who].at(-1)?.socialContact)throw Error('missing '+who);const btn=g.querySelector('button');if(!btn||!btn.textContent.includes({서이준:'오빠는요?',백지한:'지한 씨는',강도윤:'사장님은'}[who]))throw Error('address '+g.textContent);btn.click();z.contact=false;}
+ return '친구 예약, 읽음, 일일 제한과 전 연인 3명 호칭·선택 통과'}));
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['resident-profile-book',residentProfileBookPlay],['second-spring',secondSpringPlay],['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['friend-contacts',friendContactPlay],['resident-profile-book',residentProfileBookPlay],['second-spring',secondSpringPlay],['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

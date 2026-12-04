@@ -1762,10 +1762,55 @@ async function secondSpringPlay(browser,html){
  }finally{await ctx.close()}
 }
 
+
+async function residentProfileBookPlay(browser,html){
+ const ctx=await browser.newContext(),page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await openHook(page,html);
+  const open=page.locator('#residentBookOpen'),dialog=page.locator('#residentBookDialog');
+  await open.click();
+  assert.equal(await page.locator('#residentBookCount').innerText(),'해금 0 / 10명');
+  assert.equal(await page.locator('#residentBookName').innerText(),'???');
+  assert.deepEqual(await page.locator('#residentBookData dd').allTextContents(),Array(5).fill('??'));
+  assert.equal(await page.locator('#residentBookPortrait').getAttribute('alt'),'미해금 주민 실루엣');
+  assert.equal(await page.locator('#residentBookPortrait').evaluate(el=>getComputedStyle(el).filter),'brightness(0)');
+  assert.equal(await page.locator('#residentBookIndex button').count(),10);
+  await page.locator('#residentBookPrev').click();
+  assert.equal(await page.locator('#residentBookPosition').innerText(),'10 / 10');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('#residentBookPosition').innerText(),'1 / 10');
+  await page.locator('#residentBookClose').click();
+  assert(!(await dialog.isVisible()));
+  await startNew(page,'도감 검사');
+  const met=await page.evaluate(()=>Object.entries(__release.v().met).filter(([,yes])=>yes).map(([p])=>p));
+  await open.click();
+  assert.equal(await page.locator('#residentBookCount').innerText(),'해금 '+met.length+' / 10명');
+  await page.locator('#residentBookClose').click();
+  await page.evaluate(()=>{const a=__release,v=a.v();v.met={'서이준':true};a.save()});
+  await open.click();
+  assert.equal(await page.locator('#residentBookName').innerText(),'서이준');
+  assert.deepEqual(await page.locator('#residentBookData dd').allTextContents(),['29세','181 cm','IT 보안 엔지니어','INTJ','1월 12일']);
+  assert.equal(await page.locator('#residentBookPortrait').evaluate(el=>getComputedStyle(el).filter),'none');
+  await page.locator('#residentBookPortrait').evaluate(el=>el.decode());
+  await page.locator('#residentBookNext').click();
+  assert.equal(await page.locator('#residentBookName').innerText(),'???');
+  assert.deepEqual(await page.locator('#residentBookData dd').allTextContents(),Array(5).fill('??'));
+  await page.locator('#residentBookPortrait').evaluate(el=>el.decode());
+  await page.locator('#residentBookClose').click();
+  await page.reload();await dismissNotices(page);
+  await open.click();
+  assert.equal(await page.locator('#residentBookName').innerText(),'서이준');
+  assert.equal(await page.locator('#residentBookCount').innerText(),'해금 1 / 10명');
+  assert.deepEqual(errors,[]);
+  console.log('RELEASE RESIDENT BOOK: locked silhouettes, profile fields, pagination, meeting flags and reload passed');
+ }finally{await ctx.close()}
+}
+
 async function main(){
  const browser=await chromium.launch({headless:true}),html=fs.readFileSync('index.html','utf8'),failures=[];
  try{
-  for(const [name,run] of [['second-spring',secondSpringPlay],['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
+  for(const [name,run] of [['resident-profile-book',residentProfileBookPlay],['second-spring',secondSpringPlay],['alley-kiss-witness',alleyWitnessPlay],['story-cursor',storyCursorPlay],['ijun-watch-gift',ijunWatchGiftPlay],['gift-preferences',giftPreferencesPlay],['phone-context-trip',phoneContextAndTrip],['taeo-dialogue-audit',taeoDialogueAudit],['conversational-outing-choices',conversationalOutingChoices],['doyun-cafe-registers',doyunCafeRegisters],['taeo-phone-speech',taeoPhoneSpeech],['doyun-dating-player',doyunDatingPlayerSpeech],['jihan-daily-player',jihanDailyPlayerSpeech],['relationship-corrections',relationshipCorrectionsPlay],['free-outing-residents',freeOutingResidentPlay],['outing-continuity',outingContinuityPlay],['resident-rooms',residentRoomPlay],['doorway-kiss',doorwayKissPlay],['parcel-sms',parcelSmsPlay],['household-shop',householdShoppingPlay],['monthly-planner',monthlyPlannerPlay],['screenshot-fixes',screenshotFixes],['legacy-save',legacySave],['multi-play',multiPlay],['ending-cg',endingCgPlay]]){
    try{await run(browser,html)}catch(e){failures.push(name+': '+e.stack);console.error('RELEASE '+name+' failed',e)}
   }
  }finally{await browser.close()}

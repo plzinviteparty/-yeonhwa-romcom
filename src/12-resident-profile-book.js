@@ -17,9 +17,13 @@ style.textContent=`
 #residentBookDialog .rb-heading h2{margin:0}
 #residentBookDialog .rb-heading button{width:auto;margin:0}
 #residentBookDialog .rb-card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:center;background:#edf1eb;border:1px solid #d7ded7;border-radius:14px;padding:12px}
-#residentBookDialog .rb-portrait{margin:0;min-width:0;height:clamp(220px,46vh,420px);display:grid;place-items:center;overflow:hidden;border-radius:10px;background:linear-gradient(150deg,#e0e9df,#f8f5eb)}
-#residentBookDialog .rb-portrait img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;min-height:0}
-#residentBookDialog .rb-portrait img[data-standing="siwoo"]{width:140%;max-width:none}
+#residentBookDialog .rb-portrait{margin:0;min-width:0;height:clamp(220px,46vh,420px);position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(150deg,#e0e9df,#f8f5eb)}
+#residentBookDialog .rb-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--face-x,50%) top;transform:scale(var(--zoom,1.35));transform-origin:var(--face-x,50%) top}
+#residentBookDialog .rb-portrait img[data-standing="siwoo"]{--zoom:1.55}
+#residentBookDialog .rb-portrait img[data-standing="taeo"]{--zoom:1.6}
+#residentBookDialog .rb-portrait img[data-standing="hana"]{--face-x:65%;--zoom:1.18}
+#residentBookDialog .rb-portrait img[data-standing="doyun"],
+#residentBookDialog .rb-portrait img[data-standing="serin"]{--face-x:40%}
 #residentBookDialog .rb-portrait.locked img{filter: brightness(0) saturate(0);}
 #residentBookDialog .rb-name{font-size:clamp(21px,4vw,30px);margin:0 0 10px;overflow-wrap:anywhere}
 #residentBookDialog .rb-data{margin:0}

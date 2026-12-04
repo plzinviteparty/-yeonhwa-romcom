@@ -1774,8 +1774,16 @@ async function residentProfileBookPlay(browser,html){
   assert.equal(await page.locator('#residentBookName').innerText(),'???');
   assert.deepEqual(await page.locator('#residentBookData dd').allTextContents(),Array(5).fill('??'));
   assert.equal(await page.locator('#residentBookPortrait').getAttribute('alt'),'미해금 주민 실루엣');
-  assert.equal(await page.locator('#residentBookPortrait').evaluate(el=>getComputedStyle(el).filter),'brightness(0)');
+  assert.equal(await page.locator('#residentBookPortrait').evaluate(el=>getComputedStyle(el).filter),'brightness(0) saturate(0)');
   assert.equal(await page.locator('#residentBookIndex button').count(),10);
+  for(const file of ['ijun','doyun','siwoo','taeo','jihan','hana','yuri','serin','jian','jaehee']){
+   const portrait=page.locator('#residentBookPortrait');
+   assert.equal(await portrait.getAttribute('src'),'assets/story-busts/'+file+'.webp');
+   await portrait.evaluate(el=>el.decode());
+   assert.equal(await page.locator('#residentBookName').innerText(),'???');
+   assert.deepEqual(await page.locator('#residentBookData dd').allTextContents(),Array(5).fill('??'));
+   await page.locator('#residentBookNext').click();
+  }
   await page.locator('#residentBookPrev').click();
   assert.equal(await page.locator('#residentBookPosition').innerText(),'10 / 10');
   await page.keyboard.press('ArrowRight');

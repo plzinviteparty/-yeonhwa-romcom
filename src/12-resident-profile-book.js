@@ -24,6 +24,8 @@ style.textContent=`
 #residentBookDialog .rb-portrait img[data-standing="hana"]{--face-x:65%;--zoom:1.18}
 #residentBookDialog .rb-portrait img[data-standing="doyun"],
 #residentBookDialog .rb-portrait img[data-standing="serin"]{--face-x:40%}
+#residentBookDialog .rb-portrait:not(.locked){aspect-ratio:3/5;width:100%;max-width:252px;height:auto;justify-self:center}
+#residentBookDialog .rb-portrait:not(.locked) img{transform:none;object-position:center}
 #residentBookDialog .rb-portrait.locked img{filter: brightness(0) saturate(0);}
 #residentBookDialog .rb-name{font-size:clamp(21px,4vw,30px);margin:0 0 10px;overflow-wrap:anywhere}
 #residentBookDialog .rb-data{margin:0}
@@ -56,7 +58,7 @@ function render(){
  img.alt=unlocked?p+' 반신 스탠딩':'미해금 주민 실루엣';
  const file=standingPortraitFiles[p];
  img.dataset.standing=file;
- const src=storyPortraitSource(file);
+ const src=unlocked?'assets/resident-cards/'+file+'.webp':storyPortraitSource(file);
  if(img.getAttribute('src')!==src)img.src=src;
  data.replaceChildren();
  const rows=[['나이',x.age+'세'],['키',x.height+' cm'],['직업',x.job],['MBTI',x.mbti],['생일',birthdayLabel(npcBirthdays[p])]];

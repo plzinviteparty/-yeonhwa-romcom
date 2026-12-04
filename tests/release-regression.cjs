@@ -1797,6 +1797,7 @@ async function residentProfileBookPlay(browser,html){
   await page.locator('#residentBookClose').click();
   await page.evaluate(()=>{const a=__release,v=a.v();v.met={'서이준':true};a.save()});
   await open.click();
+  assert.equal(await page.locator('#residentBookPortrait').getAttribute('src'),'assets/resident-cards/ijun.webp');
   assert.equal(await page.locator('#residentBookName').innerText(),'서이준');
   assert.deepEqual(await page.locator('#residentBookData dd').allTextContents(),['29세','181 cm','IT 보안 엔지니어','INTJ','1월 12일']);
   assert.equal(await page.locator('#residentBookPortrait').evaluate(el=>getComputedStyle(el).filter),'none');
@@ -1808,6 +1809,7 @@ async function residentProfileBookPlay(browser,html){
   await page.locator('#residentBookClose').click();
   await page.reload();await dismissNotices(page);
   await open.click();
+  assert.equal(await page.locator('#residentBookPortrait').getAttribute('src'),'assets/resident-cards/ijun.webp');
   assert.equal(await page.locator('#residentBookName').innerText(),'서이준');
   assert.equal(await page.locator('#residentBookCount').innerText(),'해금 1 / 10명');
   assert.deepEqual(errors,[]);
